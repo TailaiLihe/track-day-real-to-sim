@@ -1,0 +1,102 @@
+/* Track Day Real to SIM · © 2026 Tailai Lihe · MIT */
+.reading {max-width:1190px;display:grid;grid-template-columns:minmax(160px,22%) minmax(0,1fr);gap:7%;padding:56px 0 94px;align-items:start}
+.reading aside {position:sticky;top:32px;max-height:calc(100dvh - 64px);overflow:auto}
+.reading .tag {margin:6px 0 20px}
+.reading nav,.onpage {display:grid;align-items:start;gap:4px}
+.reading nav a {display:block;padding:11px 13px;border-radius:4px;font-size:16px}
+.reading nav a[aria-current] {background:var(--ink);color:white}
+.onpage {border-top:1px solid var(--line);margin-top:23px;padding:23px 13px 15px;font-size:14px;line-height:1.6;gap:9px}
+.onpage strong {font-size:14px;margin-bottom:3px}
+.onpage a {color:var(--muted)}
+.onpage a:hover {color:var(--accent)}
+.reading article {line-height:1.9;font-size:17px;overflow-wrap:anywhere;color:#292d2d}
+.reading article h1 {font-size:clamp(31px,3.25vw,50px);letter-spacing:-.045em;color:var(--ink);margin:0 0 .6em;line-height:1.25}
+.reading h2 {border-top:1px solid var(--line);margin:38px 0 16px;padding-top:32px;font-size:clamp(24px,2.1vw,34px);line-height:1.4;letter-spacing:-.025em;scroll-margin:12px}
+.reading h3 {font-size:22px;margin:24px 0 10px}
+.reading p {margin:15px 0}
+.reading article a {color:#9c2e13;text-decoration:underline;text-decoration-color:#d7a398;text-underline-offset:4px}
+.reading article a:hover {color:var(--accent);text-decoration-color:currentColor}
+.reading blockquote {padding:12px 18px;border-left:3px solid var(--accent);background:#eeeee9;margin:12px 0;font-size:16px}
+.reading blockquote p {margin:0}
+.reading li+li {margin-top:9px}
+.reading pre {background:#171b1b;color:#f6f7f3;border-radius:5px;overflow:auto;padding:18px 21px;white-space:pre;line-height:1.75}
+.reading article>pre:last-child {white-space:pre-wrap}
+.reading article pre code {color:inherit;background:transparent;padding:0}
+.reading article p code,.reading article li code,.reading article td code {overflow-wrap:anywhere}
+.reading ul,.reading ol {padding-left:1.35em}
+.reading table {border-collapse:collapse;width:100%;margin:0;text-align:left;font-size:15px;line-height:1.7}
+.reading th {background:#e7e8e2;color:var(--ink)}
+.reading th,.reading td {border:1px solid var(--line);padding:12px 14px;vertical-align:top}
+.scroll-x,.images {overflow-x:auto;margin:21px auto}
+.images {overflow:hidden;border-radius:5px}
+.images td {padding:0}
+.images th,.images td {width:50%;border:0}
+.images tr>:first-child {border-right:2px solid var(--bg)}
+.images img {width:100%}
+@media (max-width:860px) {
+ .reading {display:block;padding:24px 0 56px}
+ .reading aside {position:static;max-height:none;overflow:visible;margin-bottom:26px}
+ .reading .onpage,.reading .tag {display:none}
+ .reading nav {display:flex;flex-wrap:wrap;gap:5px}
+ .reading nav a {padding:9px 10px;font-size:14px;border:1px solid var(--line)}
+ .reading article {font-size:16px;line-height:1.82}
+ .reading pre {padding:14px 15px}
+ .reading article table {font-size:14px}
+ .reading .scroll-x table {min-width:510px}
+ .reading th,.reading .scroll-x td {padding:9px}
+ .reading h2 {padding-top:24px;margin-top:29px}
+ .reading article .images table {font-size:12px}
+ .reading article .images th {padding:7px 9px}
+}
+
+/* Fixed columns keep the camera and both passes on a common baseline. */
+.reading .triptych {border-radius:5px;margin:15px auto 23px}
+.reading .triptych table {table-layout:fixed}
+.reading .triptych td,.reading .triptych th {width:33.333%;text-align:left;border:0}
+.reading .triptych tr>*+* {border-left:3px solid var(--bg)}
+.reading .triptych th {padding:10px 12px;background:#171c1e;color:#fff;font-size:14px;vertical-align:middle}
+.reading .triptych th:last-child {color:#d6fa46}
+.reading .triptych a {display:block;cursor:zoom-in}
+.reading .triptych img {width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
+.reading .triptych a:focus-visible {outline-offset:-4px}
+.reading .triptych a:hover img {opacity:.9}
+.reading .triptych+p {margin-top:12px}
+.reading .onpage a {padding:3px 0}
+.reading .onpage {gap:5px}
+.reading article h3 {line-height:1.45}
+.reading article img {display:block}
+.reading h3:not(:first-of-type) {margin-top:38px}
+@media(max-width:600px){
+  .reading .triptych table,.reading .triptych tbody,.reading .triptych tr,.reading .triptych td {display:block;width:100%}
+  .reading .triptych thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .reading .triptych tr>*+* {border:0;border-top:6px solid var(--bg)}
+  .reading .triptych td {position:relative}
+  .reading .triptych td::before {content:attr(data-stage);background:#0c1015d9;color:white;position:absolute;top:10px;left:10px;pointer-events:none;font-size:12px;padding:4px 9px;line-height:1.5;font-weight:600;border-radius:2px;z-index:1}
+  .reading .triptych td:last-child::before {color:#d6fa46}
+}
+@media print{
+ .reading {display:block;width:100%;max-width:none}
+ .reading aside,.header,footer {display:none}
+ .triptych,.triptych table {break-inside:avoid}
+ .reading article h2,.reading article h3,.reading article p:has(+.triptych) {break-after:avoid}
+}
+:root {--bg:#f6f6f3;--accent:#485b0a;--ink:#131719;--electric:#d6fa46}
+.header {background:#101416;color:#fff;border:0}
+.nav {min-height:70px}
+.brand strong {font-size:21px;font-style:italic}
+.brand img {width:34px;filter:brightness(0) saturate(100%) invert(92%) sepia(88%) saturate(741%) hue-rotate(16deg) brightness(106%)}
+.nav-action {border:1px solid #ffffff50;color:#fff;border-radius:3px}
+.nav-action:hover {color:var(--ink);background:var(--electric)}
+.reading .tag i {background:repeating-linear-gradient(to right,var(--ink) 0 5px,transparent 5px 8px);width:20px;height:10px}
+.reading nav a[aria-current] {color:var(--electric)}
+.reading article a {color:#405116;text-decoration-color:#91a464}
+.reading article a:hover {color:#25320a}
+.reading article blockquote {background:#e9ede1}
+.reading aside a {font-weight:500}
+@media(max-width:720px){
+ .nav {min-height:58px}
+ .brand strong {font-size:18px}
+ .brand img {width:28px}
+ .reading {padding-top:19px}
+ .reading nav a {padding:7px 9px}
+}

@@ -1,0 +1,31 @@
+This is version 0.6 of the Laguna Seca track for Assetto Corsa. This is still a
+work in progress, but arguably out of the alpha stage at this point. I consider the layout essentially final, but graphical improvements (additional objects
+and better texturing) are at least planned.
+
+The model was created by Bernd Schmidt and is available under a Creative
+Commons license, CC-NC-BY-SA. See
+  http://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Many thanks to everyone who helped:
+
+The sections, map, and original cameras were kindly provided by NightEye.
+Additional cameras were made by Black Wagtail.
+
+An improved AI line was contributed by heavyweight1413.
+
+Thanks to Lilski for beta testing and providing advice and examples. Check out
+his tracks too, Riverside is awesome.
+
+The Mothers logo was kindly provided by the folks at mothers.com.
+
+Various resources made by other people were used, primarily textures from
+this thread:
+
+http://www.assettocorsa.net/forum/index.php?threads/shared-content-for-all-track-builder-to-use-share-yours-too.20610/
+
+made by Linolafett, Snoopy, Nyowa225 and Nobby76. Rigel provided some
+additional asphalt textures. Also, textures made by
+deviantart user agf81, available under another Creative Commons license:
+  http://creativecommons.org/licenses/by/3.0/
+Some logos are from the wikia.com Logopedia, which states that their content
+is also available under CC-BY-SA.

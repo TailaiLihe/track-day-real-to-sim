@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>项目说明 · Track Day Real to SIM</title>
+<link rel="icon" type="image/svg+xml" href="../web/marque.svg">
+<link rel="stylesheet" href="../web/style.css">
+<link rel="stylesheet" href="../web/docs.css">
+</head>
+<body id="top">
+<header class="header"><div class="wrap nav">
+<a class="brand" href="../index.html"><img alt="" src="../web/marque.svg" width="38" height="22"><strong>Real to SIM</strong></a>
+<a class="nav-action" href="../index.html">← 项目首页</a>
+</div></header>
+<main class="wrap reading">
+<aside>
+<div class="tag"><i></i>使用文档</div>
+<nav aria-label="使用文档"><a aria-current="page" href="index.html">项目说明</a><a href="gallery.html">完整镜头图集</a><a href="gallery.en.html">Camera gallery</a><a href="first-lap.html">接入第一圈</a><a href="publishing.html">发布与部署</a><a href="contributing.html">参与维护</a><a href="notice.html">许可与署名</a><a href="english.html">English</a></nav>
+<div class="onpage"><strong>本页目录</strong><a href="#s1">从车载到车外</a><a href="#s2">打开交互网站</a><a href="#s3">选用哪套 Skill</a><a href="#s4">安装到 Codex</a><a href="#s5">在本机复做练习</a><a href="#s6">文件与许可</a></div>
+</aside>
+<article><h1>Track Day Real to SIM</h1>
+<p>用车载视频和遥测数据，在 Blender 里重建一圈驾驶。三套开源 Skill 分别处理单圈回放、车辆建模和赛道建模。完成重建后，可以从车外看压路肩，也可以把相机抬到赛道正上方，看完整的过弯路线。</p>
+<p><strong><a href="english.html">English</a></strong>　·　<a href="gallery.html">24 组镜头图集</a>　·　<a href="#s4">安装到 Codex</a>　·　<a href="first-lap.html">接入自己的数据</a>　·　<a href="notice.html">图像署名</a></p>
+<h2 id="s1">从车载到车外</h2>
+<p><strong>看 7 秒同步回放</strong>　<a href="../web/motion/vp.mp4">打开 Laguna Seca 过桥与压路肩</a>　·　<a href="../web/motion/carousel.mp4">打开 Sonoma 的 Carousel</a></p>
+<p>上排从左到右是车载实拍、前摄白模、前摄渲染。下排的两个车外机位画面跟着同一圈内时间切换。两段都是静音短片。用<a href="../index.html#sync-vp">网页播放器</a>可以暂停在过桥、弯心或压路肩的一帧，再换机位。</p>
+<p><strong>Laguna Seca · VP 桥</strong>　<code>44.708 s</code>　先用前摄核对桥洞、右侧路肩和机盖的位置。</p>
+<div class="images triptych" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">车载实拍</th>
+<th style="text-align: left;">白模预演 · 前摄</th>
+<th style="text-align: left;">最终渲染 · 前摄</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-stage="车载实拍" style="text-align: left;"><a href="../web/stills/ls-1074-real.webp"><img alt="Laguna Seca B4 · VP 桥 · 车载实拍" decoding="async" loading="lazy" src="../web/stills/ls-1074-real.webp"/></a></td>
+<td data-stage="白模预演 · 前摄" style="text-align: left;"><a href="../web/stills/ls-1074-front-clay.webp"><img alt="Laguna Seca B4 · VP 桥 · 白模预演 · 前摄" decoding="async" loading="lazy" src="../web/stills/ls-1074-front-clay.webp"/></a></td>
+<td data-stage="最终渲染 · 前摄" style="text-align: left;"><a href="../web/stills/ls-1074-front-render.webp"><img alt="Laguna Seca B4 · VP 桥 · 最终渲染 · 前摄" decoding="async" loading="lazy" src="../web/stills/ls-1074-front-render.webp"/></a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>仍是刚才那一帧</strong>　<code>44.708 s</code>　实拍保持不动，把虚拟相机移到车尾，观察右轮和白线的距离。</p>
+<div class="images triptych" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">车载实拍</th>
+<th style="text-align: left;">白模预演 · 车尾追拍</th>
+<th style="text-align: left;">最终渲染 · 车尾追拍</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-stage="车载实拍" style="text-align: left;"><a href="../web/stills/ls-1074-real.webp"><img alt="Laguna Seca B4 · VP 桥 · 车载实拍" decoding="async" loading="lazy" src="../web/stills/ls-1074-real.webp"/></a></td>
+<td data-stage="白模预演 · 车尾追拍" style="text-align: left;"><a href="../web/stills/ls-1074-rig-clay.webp"><img alt="Laguna Seca B4 · VP 桥 · 白模预演 · 车尾追拍" decoding="async" loading="lazy" src="../web/stills/ls-1074-rig-clay.webp"/></a></td>
+<td data-stage="最终渲染 · 车尾追拍" style="text-align: left;"><a href="../web/stills/ls-1074-rig-render.webp"><img alt="Laguna Seca B4 · VP 桥 · 最终渲染 · 车尾追拍" decoding="async" loading="lazy" src="../web/stills/ls-1074-rig-render.webp"/></a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Laguna Seca · T6</strong>　<code>48.375 s</code>　路肩已被机盖挡住，左前方的低机位能看见车轮压过红白带。</p>
+<div class="images triptych" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">车载实拍</th>
+<th style="text-align: left;">白模预演 · 左前低机位</th>
+<th style="text-align: left;">最终渲染 · 左前低机位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-stage="车载实拍" style="text-align: left;"><a href="../web/stills/ls-1162-real.webp"><img alt="Laguna Seca T6 · 左轮压肩 · 车载实拍" decoding="async" loading="lazy" src="../web/stills/ls-1162-real.webp"/></a></td>
+<td data-stage="白模预演 · 左前低机位" style="text-align: left;"><a href="../web/stills/ls-1162-rig-clay.webp"><img alt="Laguna Seca T6 · 左轮压肩 · 白模预演 · 左前低机位" decoding="async" loading="lazy" src="../web/stills/ls-1162-rig-clay.webp"/></a></td>
+<td data-stage="最终渲染 · 左前低机位" style="text-align: left;"><a href="../web/stills/ls-1162-rig-render.webp"><img alt="Laguna Seca T6 · 左轮压肩 · 最终渲染 · 左前低机位" decoding="async" loading="lazy" src="../web/stills/ls-1162-rig-render.webp"/></a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Sonoma · Carousel</strong>　<code>41.000 s</code>　从上方看车身和弯心的距离。</p>
+<div class="images triptych" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">车载实拍</th>
+<th style="text-align: left;">白模预演 · 高位俯跟</th>
+<th style="text-align: left;">最终渲染 · 高位俯跟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-stage="车载实拍" style="text-align: left;"><a href="../web/stills/so-0985-real.webp"><img alt="Sonoma T6 · Carousel 弯心 · 车载实拍" decoding="async" loading="lazy" src="../web/stills/so-0985-real.webp"/></a></td>
+<td data-stage="白模预演 · 高位俯跟" style="text-align: left;"><a href="../web/stills/so-0985-rig-clay.webp"><img alt="Sonoma T6 · Carousel 弯心 · 白模预演 · 高位俯跟" decoding="async" loading="lazy" src="../web/stills/so-0985-rig-clay.webp"/></a></td>
+<td data-stage="最终渲染 · 高位俯跟" style="text-align: left;"><a href="../web/stills/so-0985-rig-render.webp"><img alt="Sonoma T6 · Carousel 弯心 · 最终渲染 · 高位俯跟" decoding="async" loading="lazy" src="../web/stills/so-0985-rig-render.webp"/></a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Sonoma · Carousel</strong>　<code>42.417 s</code>　换到车尾看出弯，路缘和后翼可以一起作参照。</p>
+<div class="images triptych" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">车载实拍</th>
+<th style="text-align: left;">白模预演 · 低位追车</th>
+<th style="text-align: left;">最终渲染 · 低位追车</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-stage="车载实拍" style="text-align: left;"><a href="../web/stills/so-1019-real.webp"><img alt="Sonoma T6 · Carousel 出弯 · 车载实拍" decoding="async" loading="lazy" src="../web/stills/so-1019-real.webp"/></a></td>
+<td data-stage="白模预演 · 低位追车" style="text-align: left;"><a href="../web/stills/so-1019-rig-clay.webp"><img alt="Sonoma T6 · Carousel 出弯 · 白模预演 · 低位追车" decoding="async" loading="lazy" src="../web/stills/so-1019-rig-clay.webp"/></a></td>
+<td data-stage="最终渲染 · 低位追车" style="text-align: left;"><a href="../web/stills/so-1019-rig-render.webp"><img alt="Sonoma T6 · Carousel 出弯 · 最终渲染 · 低位追车" decoding="async" loading="lazy" src="../web/stills/so-1019-rig-render.webp"/></a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><a href="gallery.html">浏览全部 24 组对照 →</a></strong>　包括 Corkscrew 垂直俯拍、T2 轮边跟拍和 T10 长焦摇摄。车外镜头均为虚拟机位。图中实拍取自对应圈内时间最近的前摄帧，车身姿态与轮胎接触含估计值。案例图 © 2026 Tailai Lihe，详见<a href="notice.html">署名与使用范围</a>。</p>
+<h2 id="s2">打开交互网站</h2>
+<p>完整解压后，双击根目录的 <a href="../index.html"><code>index.html</code></a>。在 GitHub 文件页可直接浏览<a href="gallery.html">静态图集</a>。交互功能可在本地或发布到 GitHub Pages 后使用。</p>
+<ul>
+<li><a href="../index.html#gallery">镜头图集</a>包含两条赛道的 18 个时刻。其中 6 个可以在同一时刻切换前摄和车外镜头。点图放大，按 <code>1</code>、<code>2</code>、<code>3</code> 切换实拍、白模和渲染。用左右方向键换机位，<code>Esc</code> 退出。</li>
+<li><a href="../index.html#ls-1074-front">拉帘对照</a>可检查前摄匹配或比较白模与渲染。选中滑杆时，方向键移动分界线。另有<a href="../index.html#passes">四组材质对照</a>。</li>
+<li>在<a href="../index.html#practice">回放练习</a>中选择反打或升挡，逐帧对照方向盘、横摆、挡位和声音。可<a href="../skills/replay-track-lap/assets/practice.mp4">下载 12 秒练习</a>或<a href="../skills/replay-track-lap/assets/practice-signals.csv">查看 50 Hz 控制表</a>。</li>
+<li>在<a href="../skills/replay-track-lap/index.html">单圈手册</a>查看 Sonoma 的 33 段分镜与 39 张白模图。实际赛道案例用于讲解，随包练习使用虚构数据和几何。</li>
+</ul>
+<h2 id="s3">选用哪套 Skill</h2>
+<p>已有车辆和赛道模型，可以直接从单圈回放开始。也可以分别制作车辆与赛道，统一单位、轴向、轮心和道路接触面后再合并。三套工具都能脱离 Codex 单独运行。</p>
+<div class="scroll-x" tabindex="0"><table>
+<thead>
+<tr>
+<th>Skill</th>
+<th>需要准备</th>
+<th>能得到什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../skills/replay-track-lap/index.html">单圈回放</a> · <a href="../skills/replay-track-lap/index.html#skill">指令</a></td>
+<td>车载原片、遥测、带绑定的车模、道路表面</td>
+<td>时钟映射、轨迹与误差报告、四轮接触、车身动画、前摄和多机位回放、合成音轨</td>
+</tr>
+<tr>
+<td><a href="../skills/refine-blender-vehicle/index.html#doc-readme">车辆建模</a> · <a href="../skills/refine-blender-vehicle/index.html#doc-skill">指令</a></td>
+<td>多角度照片、尺寸、可用底模或自建网格</td>
+<td>相机匹配、车身和装配精修、轮胎间隙检查、同机位材质对照</td>
+</tr>
+<tr>
+<td><a href="../skills/build-blender-circuit/index.html#readme">赛道建模</a> · <a href="../skills/build-blender-circuit/index.html#skill">指令</a></td>
+<td>赛道布局和年份、前摄、照片，有条件可补航片和高程</td>
+<td>道路断面、路肩与标线、环境和材质、沿圈审片工具</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>实际项目要自备模型和有权使用的资料。</strong> 单个前摄看不到的区域需要补充参考或人工估计。照片尺度、镜头标定、时钟和路面接触都要检查。反打信号可以定位待复核片段，单靠它无法确定真实侧滑角。</p>
+<h2 id="s4">安装到 Codex</h2>
+<p>在解压后的仓库根目录运行。安装器使用 Python 3.10+ 标准库，默认输出计划，指定 <code>--apply</code> 才复制。遇到已有同名目录会停止。</p>
+<pre><code class="language-sh">python3 tools/install.py
+python3 tools/install.py --apply
+</code></pre>
+<p>只安装一套或使用其他目录时，选用下面的命令。与上面的全量安装二选一。</p>
+<pre><code class="language-sh">python3 tools/install.py --only replay-track-lap --dest ~/.agents/skills --apply
+</code></pre>
+<p>手动安装可将 <code>skills/</code> 下面所需的完整子目录放到 <code>~/.agents/skills/</code> 或目标项目的 <code>.agents/skills/</code> 中。确认 <code>replay-track-lap/SKILL.md</code> 直接存在，保留同级的 <code>scripts/</code>、<code>assets/</code>、<code>references/</code>、<code>agents/</code> 和其他文件。打开新会话调用。已有个人目录时只装一处。</p>
+<blockquote>
+<p>请用 $replay-track-lap 检查我的前摄、圈速记录、车模和赛道。先核实有效圈、时钟和坐标。选两个弯做同机位白模，列出可测量的量、估计值和验证误差。等我确认后再做全圈和多机位。</p>
+<p>请用 $refine-blender-vehicle 根据照片和尺寸核对现有车模。先检查轴距、车高、轮胎间隙和悬挂行程，保留原文件，在副本上精修。</p>
+<p>请用 $build-blender-circuit 确认布局和铺装年份。选一个有代表性的弯，先对齐驾驶位机位、坡度和路肩断面，交付白模与着色对照。</p>
+</blockquote>
+<h2 id="s5">在本机复做练习</h2>
+<h3>只用 Python</h3>
+<p>在仓库根目录执行。首次安装依赖可能需要联网。练习运行时不下载素材。</p>
+<pre><code class="language-sh">python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python tools/try_demo.py --out ../track-day-demo
+</code></pre>
+<p>Windows PowerShell 可用下面三行。</p>
+<pre><code class="language-powershell">py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe tools\try_demo.py --out ..\track-day-demo
+</code></pre>
+<p>脚本检查车辆照片选取、相机拟合和光位，生成虚构弯道断面，再用合成前摄标点与模拟遥测复算 12 秒轨迹。打开 <code>lap/report.json</code> 查看未参与拟合的点位误差。<code>lap/frame_map.csv</code> 应有 288 行帧映射。<code>points.avi</code> 是标定点阵。系统缺 MJPG 编码器时可追加 <code>--no-video</code>。</p>
+<h3>加上 Blender</h3>
+<p>沿用上一步的 Python 环境。需要在命令行找得到 Blender，或将最后一个 <code>blender</code> 换成带引号的可执行文件绝对路径。</p>
+<pre><code class="language-sh">.venv/bin/python tools/try_demo.py --out ../track-day-3d --blender blender
+</code></pre>
+<ul>
+<li><code>corner/study.blend</code> 是独立的虚构弯道，另有同机位 <code>clay.png</code>、<code>color.png</code> 和断面检查报告。</li>
+<li><code>lap/replay.blend</code> 是简化车辆、道路和接触测试段。<code>lap/front.blend</code> 与 <code>lap/director.blend</code> 共用这段动作，分别检查前摄和七段导演机位。</li>
+<li><code>lap/audio/mix.wav</code> 是根据镜头听点合成的立体声音轨，<code>lap/lesson/</code> 有练习表与七段独立试听。动画和音频分开保存，按<a href="../skills/replay-track-lap/index.html#ch09">导演与导出</a>合成影片。</li>
+</ul>
+<p>输出必须是仓库外的新路径。练习里的车辆检查、独立弯道和回放各有测试数据。三者不共享真实赛道坐标。真实工程如何交接，见<a href="first-lap.html">第一圈接入说明</a>。</p>
+<h2 id="s6">文件与许可</h2>
+<ul>
+<li><a href="contributing.html">维护和本地测试</a> · <a href="publishing.html">发布 ZIP 与 GitHub Pages</a> · <a href="../MANIFEST.sha256">逐文件校验清单</a></li>
+<li>原创代码、教程和通用练习采用 <a href="notice.html#mit">MIT</a>。署名 <strong>Tailai Lihe</strong>。</li>
+<li><strong>案例图和两段同步短片单独授权</strong>，仅随教程展示和分发。保留<a href="notice.html">作者、来源和第三方许可</a>。本项目不提供实际车辆或赛道的三维资产，也不分发原始车载视频、录音、整圈轨迹与真实遥测日志。</li>
+</ul></article>
+</main>
+<footer><div class="wrap"><span>© 2026 Tailai Lihe</span><div><a href="../index.html">项目首页</a><a href="#top">回到顶部 ↑</a></div></div></footer>
+</body></html>

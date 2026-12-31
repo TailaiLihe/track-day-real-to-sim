@@ -1,0 +1,16 @@
+{
+  "default": "grey",
+  "materials": {
+    "Clay": "clay",
+    "Canopy": "glass",
+    "Road": "road",
+    "Dark trim": "trim",
+    "Headlamp": "trim",
+    "Alloy": "grey",
+    "Rubber": "rubber",
+    "LampDemo": "keep",
+    "Serrated paint": "red",
+    "Crown paint": "white"
+  },
+  "objects": {}
+}

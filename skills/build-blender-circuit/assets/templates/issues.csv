@@ -1,0 +1,3 @@
+issue,station,revision,evidence,observation,likely_cause,change,verify,baseline,result,state,owner
+I01,S001,v01,教学弯俯视,中心在外但底座压线,忽略底座宽度,向外移0.43m,计算平面交集并看相邻站,0.0288m2,0m2,已复测,建模
+I02,S002,v01,测段侧视,凸肩峰高缺少标尺,仅一张车载图,保持可调,拿不同侧照核支承面,估计100mm,未实测,待补证,校对

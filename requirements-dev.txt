@@ -1,0 +1,4 @@
+-r requirements.txt
+Markdown==3.7
+beautifulsoup4==4.12.3
+av>=12,<18

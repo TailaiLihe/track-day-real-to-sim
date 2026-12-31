@@ -1,0 +1,2 @@
+photo,variant,orientation_deg,undistorted,crop_left_px,crop_top_px,width_px,height_px,anchors,principal_point,sensor_width_mm,candidate_lenses_mm,role,remark
+SYNTH-CAL,虚构标定架,0,synthetic,0,0,1600,1000,anchors.csv,center,36,35 50 70,fit,仅为演示孤立的标定点数据 无配套实拍 不对应照片表 A2

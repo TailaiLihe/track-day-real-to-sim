@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender 车辆精细建模"
+  short_description: "用实拍校准车型、轮组和悬挂行程，核查法线、车漆与同机位渲染"
+  default_prompt: "用 $refine-blender-vehicle 盘点现有车型、照片和底模，参考实拍局部精修，在同机位交付白模、光泽素面和彩色对照。"

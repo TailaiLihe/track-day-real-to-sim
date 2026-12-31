@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title lang="en">Real to Sim · From Track Telemetry and Video to Simulation</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<a class="skip" href="#manual">跳到技术手册</a>
+<header class="bar"><div class="shell barin">
+<a class="brand" href="#shots" aria-label="Real to Sim 赛道回放手册首页"><svg width="45" height="32" viewBox="0 0 49 32" aria-hidden="true"><path fill="currentColor" d="M0 28 12 4h9L9 28zm13 0L25 4h9L22 28zm13 0L38 4h9L35 28z"/></svg><b lang="en">Real to Sim</b></a>
+<nav aria-label="页内导航">
+<a href="#shots" class="on">白模分镜</a><a href="#workshop">机位图解</a><a href="#practice">动手练习</a><a href="#manual">技术手册</a></nav>
+<button class="search" id="search" title="查章节和术语" aria-label="搜索手册"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.9"/><path d="M16 16 22 22"/></svg><span>搜索</span><kbd>/</kbd></button>
+</div></header>
+<main>
+<section class="shell" id="shots">
+<div class="head"><div>
+<div class="over"><i></i> SONOMA LONG <span>/</span> 98.980 S <span>/</span> 24 FPS</div>
+<h1 lang="en">Real to Sim</h1>
+<p lang="en" class="subtitle">From Track Telemetry and Video to Simulation</p></div>
+<div class="presets" id="quick"><button data-f="535">制动灯</button><button data-f="1024">T6 反打</button><button data-f="1201">T7 俯拍</button><button data-f="1808">T10 压肩</button></div>
+</div>
+<div class="theater">
+<div class="monitor">
+<button id="still" class="screen" aria-label="查看当前白模原图"><img id="frame" src="assets/stills/f1808.jpg" alt="低位斜侧面看左前轮压锯齿路肩"><span class="bug">CLAY PREVIEW</span><span class="zoom">⤢ 放大</span></button>
+<div class="control"><div class="time"><b id="clock">01:15.292</b> <span id="flabel">F1808</span></div>
+<div id="samples"></div>
+<div class="arrows"><button id="prev" aria-label="上一张图" title="上一张图（左方向键）">←</button><span id="count"></span><button id="next" aria-label="下一张图" title="下一张图（右方向键）">→</button></div></div>
+</div>
+<aside class="sheet" aria-live="polite">
+<div class="sheetTop"><label for="pick" class="tiny" id="cut"></label><select id="pick" title="按分镜跳转" aria-label="选择分镜">@@OPTIONS@@</select></div>
+<div><h2 id="shotTitle">左前胎压锯齿肩</h2><div id="shotMode"></div></div>
+<div class="meters"><div>焦距<b id="mm"></b></div><div>光圈<b id="iris"></b></div><div id="shuter" title="帧周期 × 1000 / 24">曝光时间<b id="ms"></b></div></div>
+<div class="note"><h3>这一镜要看什么</h3><p id="why"></p></div>
+<div class="note"><h3>机位怎么动</h3><p id="how"></p></div>
+<a id="recipe" class="arrowlink" href="#ch09">读这段拆解 ↘</a>
+</aside>
+</div>
+<div class="railhead"><b>全圈分镜 <span>33</span></b><span id="interval"></span><span class="shortcut">← → 逐图看</span><a href="assets/shot-list.csv" download="shot-list.csv" class="file">导出镜头表 ↓</a></div>
+<div id="ticks" aria-label="镜头时长比例"></div>
+<div id="rail" aria-label="白模缩略图"></div>
+<p class="source">这些静帧来自 Sonoma 的白模预演。保留路缘颜色和刹车灯，方便判断轮胎落点与制动时刻。
+<span>37 张导演帧 · 2 张前摄帧 · 照片可放大</span></p>
+<noscript>离线互动需要浏览器启用 JavaScript。完整操作步骤和关键帧请见下方技术手册。</noscript>
+</section>
+
+<section id="workshop" class="darkblock"><div class="shell">
+<div class="head"><div><div class="over"><i></i> CAMERA BLOCKING <span>/</span> 01</div><h2>机位跟着谁走？</h2></div><div class="presets" id="diagramTabs"><button data-mode="mount">T6 翼子板</button><button data-mode="track">T4 追车</button><button data-mode="pass">T2 摇摄</button><button data-mode="flight">T6 俯跟</button><button data-mode="top">T7 垂直</button></div></div>
+<div class="figuregrid">
+<div class="diagram"><div class="plothead"><b id="diagramTitle"></b><span id="refFrame"></span></div><div id="plot"></div><div class="legend"><span>● 光心</span><span>✚ 瞄点</span><span>车头朝右 · 俯视示意</span></div></div>
+<div class="diagramRead"><div id="diagramText"></div><p id="diagramNote"></p><a class="arrowlink" id="showAngle" href="#shots">查看对应的白模帧 ↑</a></div>
+</div>
+<div class="experiments">
+<article>
+<div class="over">T6 <span>/</span> 反打前后</div><h3>比较轮缘和翼子板</h3>
+<button class="screen" id="wheelPic" aria-label="放大右前轮"><img id="wheel" src="assets/stills/f1024.jpg" alt="右翼子板机位"></button>
+<div class="segments" id="wheelSteps"><button data-i="0">左转</button><button data-i="1">反打峰值附近</button><button data-i="2">回正</button></div>
+<div class="compareStats" id="wheelStats"></div>
+<p>看轮缘角度，忽略高速旋转的轮辐。手轮向右时，车身仍在向左转。单看这张图无法量出绝对侧偏角。</p>
+<a class="arrowlink" href="#t6">读反打的证据与机位参数 ↘</a>
+</article>
+<article>
+<div class="over">T7 <span>/</span> 飞行轨迹</div><h3>让车转，画面不跟着转</h3>
+<button class="screen" id="skyPic" aria-label="放大俯拍画面"><img id="sky" src="assets/stills/f1201.jpg" alt="垂直向下看岛弯"><span id="dot"></span></button>
+<div class="segments" id="skySteps"><button data-i="0">50.00 s</button><button data-i="1">52.79 s</button><button data-i="2">55.00 s</button><button data-i="3">56.58 s</button></div>
+<div class="compareStats" id="skyStats"></div>
+<p>圆圈标出车辆基准点的投影。机高相对于车身基准点计算。上下黑边不计入画幅。四帧都用 25 mm。</p>
+<a class="arrowlink" href="#t7">看俯拍高度与构图的换算 ↘</a>
+</article>
+</div>
+<article id="study">
+<div class="head"><div><div class="over">FRAME CHECK <span>/</span> 白模读图</div><h3>这张图能证明什么？</h3></div>
+<div class="presets" id="studyTabs"><button data-i="0">前摄 · 直道</button><button data-i="1">T10 · 入弯</button><button data-i="2">T10 · 弯心</button></div></div>
+<div class="studygrid">
+<div><div class="studyphoto">
+<button id="studyPic" class="screen" aria-label="放大未标注的白模帧"><img id="studyImage" src="assets/stills/onboard-start.jpg" alt="起点附近的虚拟前摄"></button>
+<div id="pins" aria-label="画面检查点"></div></div>
+<div class="studyfoot"><span id="studyId"></span><span>点数字看说明 · 点画面看原图</span></div></div>
+<div><div id="pinNotes"></div><p id="studyConclusion" aria-live="polite"></p><a class="arrowlink" id="studyLink" href="#ch07">查看检查方法 ↘</a></div>
+</div></article>
+</div></section>
+
+<section id="practice" class="shell">
+<div class="head"><div><div class="over"><i></i> BLENDER LAB <span>/</span> 02</div><h2>用 12 秒练习切机位</h2></div><div class="links"><a id="labDownload" href="@@LAB@@" download="replay-lab.zip">练习源码 ZIP ↓</a><a href="assets/try-shots.json" download="try-shots.json">7 段练习计划 ↓</a><a href="assets/practice-signals.csv" download="practice-signals.csv">虚构通道 ↓</a></div></div>
+<p class="explainer">这是由公开脚本生成的虚构片段。播放短片或点下面的事件，看看转向、压力、转速与镜头如何同时变化。声音为程序合成，建议从低音量开始。</p>
+<div class="lab">
+<div class="vPanel"><video controls playsinline preload="auto" id="demo" src="assets/practice.mp4" aria-label="虚构车辆的十二秒七镜头练习"></video><div id="jumps" class="segments"><button data-t="4.04">刹车</button><button data-t="6.52">反打</button><button data-t="7.3">齿肩</button><button data-t="8.4">升挡</button><button data-t="9.44">凸肩</button></div></div>
+<div class="dashboard">
+<div class="time"><b id="dt">00:00.000</b> <span id="df">F0001</span></div>
+<div id="demoName"></div><div id="readout"></div>
+<div class="chartBox"><svg id="signal" viewBox="0 0 360 98" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" min="0" max="11999" step="1" value="0" aria-label="按时间定位练习片" id="seek"></div>
+<div class="keyline"><span>手轮 ±90°</span><span>制动 0–30 bar</span><span>0–12 s</span></div>
+<div class="footread">每帧取当时最近的已记录样点 · 50 Hz / 24 fps</div>
+</div></div>
+<div id="earLab">
+<div class="head"><div><div class="over">LISTEN <span>/</span> 合成分轨</div><h3>听同一个动作里的不同声音</h3></div><a class="arrowlink" href="#ch06">查看触发条件和合成方法 ↘</a></div>
+<div id="earSteps" class="segments" aria-label="选择合成声音片段"></div>
+<div class="eargrid">
+<div class="solo">
+<div class="plothead"><b id="soundFile"></b><span id="soundLevel"></span></div>
+<div class="wavebox"><svg id="wave" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"></svg><input id="audioscrub" aria-label="试听分轨位置" type="range" min="0" max="1000" step="1" value="0"></div>
+<div class="keyline" id="ears"><span id="earStart"></span><span id="earPosition"></span><span id="earEnd"></span></div>
+<div class="audioaction"><button id="hear">▶ 听分轨</button><button id="whole">▶ 看对应画面，听混音 ↑</button><span id="monitorGain"></span></div>
+<audio id="solo" preload="metadata"></audio></div>
+<div class="earcopy" aria-live="polite"><div class="over" id="earAt"></div><p id="earNote"></p><small>波形按各自峰值显示。右上角是试听放大前的峰值。前轮、后轮、凸肩使用同一试听增益，方便比较。建议小音量试听。</small></div></div>
+</div>
+<div class="optics" id="lampLab"><div>
+<div class="over">F0081 – F0119 <span>/</span> 制动开关</div>
+<h3>只差一帧，灯该亮了吗？</h3>
+<p>先看两盏灯，再读压力。制动压力连续变化，灯只在接通和释放时切换。比较两次切换前后的相邻帧。</p>
+<div class="segments" id="lampRenderer"><button data-i="0">Workbench</button><button data-i="1">Cycles</button></div>
+<div class="stack" id="lampSteps"><button data-i="0"><b>F0081</b><span>亮灯前一帧</span></button><button data-i="1"><b>F0082</b><span>亮灯</span></button><button data-i="2"><b>F0118</b><span>松开前一帧</span></button><button data-i="3"><b>F0119</b><span>熄灭</span></button></div>
+<a class="arrowlink" href="#ch10">查看开关、压力和快门的计算 ↘</a></div>
+<div><button class="screen" id="lampPic" aria-label="放大本帧尾灯"><img id="lampFrame" width="1280" height="720" src="assets/switch/cycles-0082.jpg" alt="练习车的制动灯亮起"></button><p id="lampCap" class="footread" aria-live="polite"></p></div></div>
+<div class="optics" id="insertLab"><div>
+<div class="over">F0143 – F0167 <span>/</span> 插镜练习</div>
+<h3>切走的相机，还在动吗？</h3>
+<p>同一辆练习车，换一种剪法。先看两张第 155 帧，再切到第 167 帧。特写结束时，远景里的车已经驶近红色路面。</p>
+<div class="stack" id="insertSteps"><button data-i="0"><b>F0143</b><span>切走前的俯跟</span></button><button data-i="1"><b>F0155</b><span>此刻看到的右前轮</span></button><button data-i="2"><b>F0155</b><span>同一时刻的俯跟</span></button><button data-i="3"><b>F0167</b><span>切回后的俯跟</span></button></div>
+<a class="arrowlink" href="#insert">自己做一次插镜 ↘</a></div>
+<div><button class="screen" id="insertPic" aria-label="放大插镜画面"><img id="insertView" src="assets/insert/frame_0155.jpg" alt="插镜特写里的右前轮"></button><p id="insertCap" aria-live="polite"></p></div></div>
+<div class="optics" id="clayLab"><div>
+<div class="over">F0096 <span>/</span> 白模输出</div>
+<h3>先看运镜，再查灯光</h3>
+<p>拖动分隔线，比较同一帧的两次渲染。左边看车身轮廓与灯色，右边检查发光材质和地面阴影。两张图都关闭了运动模糊与景深。</p>
+<div class="segments" id="wipeSteps"><button data-p="100">Workbench</button><button data-p="50" aria-pressed="true">拉帘对照</button><button data-p="0">Cycles</button></div>
+<a class="arrowlink" href="#clay">用自己的模型生成两种白模 ↘</a>
+</div><div>
+<div class="wipe" id="wipe">
+<img src="assets/render/cycles.jpg" alt="第 96 帧，Cycles 四采样">
+<img id="wb" src="assets/render/workbench.jpg" alt="第 96 帧，Workbench">
+<span class="wl">WORKBENCH</span><span class="wr">CYCLES · 4 SPP</span><span class="rule"><b>‹　›</b></span>
+<input id="slider" aria-label="Workbench 所占画面宽度百分比" type="range" min="0" max="100" step="1" value="50">
+</div><p id="wipeCap">F0096　/　3.958 s　·　40 mm　·　1280 × 720</p></div></div>
+<div class="optics"><div>
+<div class="over">F0132 <span>/</span> 构图实验</div>
+<h3>变焦和后移，有什么区别？</h3>
+<p>固定同一时刻，先只改焦距，再把镜头移远。比较车身宽度、车顶露出的面积与前景虚线。三张都是 Blender 独立渲染。</p>
+<div class="stack" id="lensSteps"><button data-i="0"><b>45 mm</b><span>侧距 14 m</span></button><button data-i="1"><b>70 mm</b><span>机位不动</span></button><button data-i="2"><b>70 mm</b><span>退到 21.78 m</span></button></div>
+<a class="arrowlink" href="#exercise">照着改机位，自己渲一张 ↘</a></div>
+<div><button class="screen" id="opticPic" aria-label="放大练习机位"><img id="optic" src="assets/optics/45-near.jpg" alt="45 mm 焦距下的小车"></button><p id="opticCaption"></p></div></div>
+</section>
+
+<section id="manual">
+<div class="shell book">
+<aside class="toc"><div class="over">FIELD MANUAL <span>/</span> 03</div>
+<h2>技术手册</h2>
+<nav aria-label="章节">@@NAV@@</nav>
+<a class="return" href="#shots">↑ 返回分镜</a>
+</aside>
+<div class="chapters"><div class="readingintro"><span lang="en">REAL TO SIM　/　BLENDER</span><h2>从赛道遥测与车载视频到驾驶模拟</h2><p>先用同机位白模核实轨迹，再用外景讲清楚驾驶动作。第一次跑示例，从<a href="#practice">动手练习</a>下载源码，按第 01 章准备工程，再到第 09 章验镜头、混音和导出。换一圈数据时，看<a href="#ch10">第 10 章</a>的接入检查与排错。</p></div>
+@@CHAPTERS@@</div>
+</div>
+<div class="shell"><details id="credits" style="margin-top:2rem;line-height:1.8;overflow-wrap:anywhere"><summary style="cursor:pointer">许可与署名　© 2026 Tailai Lihe</summary>@@CREDITS@@<pre id="mit" style="white-space:pre-wrap"><code class="language-text">@@MIT@@</code></pre></details></div>
+<footer class="shell"><span>Real to Sim　 /　 © 2026 Tailai Lihe</span><a href="#shots">回到开头 ↑</a></footer>
+</section>
+</main>
+<dialog class="viewer" id="modal"><form method="dialog"><button aria-label="关闭原图">×</button></form><img id="big" alt=""><div id="alttext"></div></dialog>
+<dialog id="find"><form method="dialog"><button aria-label="关闭搜索">×</button></form><label for="query">查找章节或关键词</label><input type="search" id="query" placeholder="反打、齿距、camera.json …" autocomplete="off"><div id="hits"></div></dialog>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>@@JS@@</script>
+</body></html>

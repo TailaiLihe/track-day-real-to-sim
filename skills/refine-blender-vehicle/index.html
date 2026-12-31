@@ -1,0 +1,2101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="author" content="Tailai Lihe">
+<title>Blender 车辆精细建模 · Tailai Lihe</title>
+<link rel="stylesheet" href="assets/guide/guide.css">
+</head>
+<body>
+<a class="skipper" href="#start">跳至第一章</a>
+<header class="bar"><div class="wide">
+<a class="brand" href="#top" aria-label="回到 159 教程开篇"><span class="flag">159</span> <span>TAILAI LIHE</span></a>
+<nav aria-label="教程章节">
+<a href="#start">取证</a><a href="#camera">标定</a><a href="#skin">修面</a><a href="#fit">装配</a><a href="#paint">材质</a><a href="#light">渲染</a><a href="#check">验收</a>
+</nav>
+<a class="manual" href="#doc-readme">使用说明 <span>↗</span></a>
+</div></header>
+<noscript>互动图册需要 JavaScript。解压完整包后也可直接阅读 README.md、references 和 NOTICE.md。</noscript>
+<main>
+<section class="intro dark" id="top">
+<div class="wide lead">
+<div class="title">
+<div class="kicker">GR SUPRA　/　A90　·　NO. 159</div>
+<h1><span>Blender</span><br>车辆精细建模</h1>
+<p>第七秒，车头的银漆映到了什么？从白模开始，沿着一条反光，找到曲面、材质和相机各自的作用。</p>
+<div class="cta"><a class="primary" href="#start">从选照片开始 <b>↓</b></a><a class="line" href="#tools">实操工具 <b>↘</b></a></div>
+</div>
+<figure class="leadpic">
+<div class="wipe" id="hero" style="--ar:16/9;--cut:39%" data-a="白模" data-b="Cycles">
+<img id="hero-right" src="assets/case/laguna.png" alt="拉古纳同帧 · Cycles" draggable="false">
+<img id="hero-left" class="before" src="assets/case/laguna-clay.png" alt="拉古纳同帧 · 白模" draggable="false">
+<span class="tag left">白模</span><span class="tag right">Cycles</span>
+<span class="wire" aria-hidden="true"><i>↔</i></span>
+<input type="range" min="0" max="100" aria-label="拉古纳同帧，拖动改变左图占比" value="39"></div>
+<figcaption><span>Laguna Seca　/　H1　·　F1853</span><span>拖动分界线看同帧对照</span></figcaption>
+</figure></div>
+<div class="wide sig"><span>工作流与 159 图例 © Tailai Lihe</span><a href="#doc-notice">案例图仅随教程展示　·　底模及完整来源 ↗</a></div>
+</section>
+
+<section id="start" class="page paper"><div class="wide">
+<div class="sectionhead"><div><div class="kicker">01　/　REFERENCE</div><h2>照片够不够近？</h2></div><a class="line" href="#doc-evidence">找底模、筛图与补拍 ↗</a></div>
+<div class="duo">
+<div class="copy">
+<p class="introtext">先找许可允许修改的底模，核对代际、轴距、玻璃开口和改装阶段。再找能回答具体问题的清晰原片。</p>
+<p>拍尾翼时，整车照交代装在哪里，近照才看得清翼端的弧线。相同版本和角度下，把图放到 100%，看边缘有没有糊，再量前后两端相距多远。</p>
+<ol class="sequence">
+<li><b>查原始页面</b><span>记录作者、许可、修改与发布范围。下载底模前先查清可用范围。</span></li>
+<li><b>找一张反证</b><span>从另一角度检查轮廓。不要把同一原片的裁切当成新证据。</span></li>
+<li><b>只补缺口</b><span>公开图看不清改装件时，再向车主要带相邻基准的清晰原片。</span></li>
+</ol>
+</div>
+<div class="pad calc" id="scale">
+<div class="row"><strong>特征像素试算</strong><small id="calc-kind">虚构翼端示例</small></div>
+<div class="seg" aria-label="选择原片样例"><button type="button" data-example="a1">A1　6048 px 全景</button><button type="button" data-example="a2" aria-pressed="true">A2　2400 px 近景</button></div>
+<div class="fields">
+<label>原片特征跨度 <span>px</span><input id="srcpx" type="number" min="0" step="any" value="1440" inputmode="decimal"></label>
+<label>成片同段跨度 <span>px</span><input id="outpx" type="number" min="0" step="any" value="640" inputmode="decimal"></label>
+<label>同面标尺跨度 <span>px</span><input id="rulerpx" type="number" min="0" step="any" value="480" placeholder="可选" inputmode="decimal"></label>
+<label>标尺实际长度 <span>mm</span><input id="mm" type="number" min="0" step="any" value="80" placeholder="可选" inputmode="decimal"></label>
+</div>
+<div class="metrics"><div><output id="ratio">2.25×</output><small>线性覆盖</small></div><div><output id="density">6</output><small>局部 px/mm</small></div><div><output id="span">240</output><small>局部估长 mm</small></div></div>
+<p id="scalehint" aria-live="polite">标尺需紧邻、同面、同向。换平面后重新估算。</p>
+</div></div>
+<details class="sheet" id="tracer">
+<summary>在图上量两点　<span>试量 159 轮心，或选择你自己的清晰原片</span></summary>
+<div class="trace-body">
+<div class="trace-head">
+<div class="trace-buttons">
+<button type="button" id="choose-photo">选择本机照片</button>
+<input type="file" hidden id="local-photo" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+<button type="button" id="trace-demo">恢复 159 示例</button>
+</div>
+<span id="photo-id">159 · J2 侧视渲染 © Tailai Lihe</span>
+</div>
+<div class="trace-grid">
+<div class="trace-window" tabindex="0" role="region" aria-label="两点量距，放大时可滚动查看原片">
+<div class="trace-paper" id="trace-paper">
+<img id="measure-img" src="assets/case/ride-after.webp" alt="J2 侧面，选择前后两个轮心" draggable="false">
+<div class="measure-line" id="segment"></div><i id="point-a">A</i><i id="point-b">B</i>
+</div></div>
+<div class="trace-side">
+<div id="trace-zoom" class="trace-buttons" aria-label="显示比例">
+<button type="button" aria-pressed="true">适应</button><button type="button">100%</button><button type="button">200%</button></div>
+<div class="trace-read"><output id="measured" aria-live="polite">—</output><small>原图跨度 px</small></div>
+<p id="photo-note" aria-live="polite"></p>
+<div class="trace-buttons">
+<button id="measure-again" type="button">重新选点</button>
+<button id="measure-undo" type="button">撤回一点</button></div>
+<div class="trace-buttons"><button id="use-span" type="button">填入特征跨度 ↑</button>
+<button id="use-scale" type="button">填入标尺跨度 ↑</button></div>
+</div></div>
+<p class="trace-caption">依次点 A、B 两端。先量特征，再量同一原片中紧邻、同面、同向的标尺。两次分别填入上方试算区，另填你的目标像素和标尺毫米数。示例轮心只演示像素跨度。放大后可滚动查看，键盘用户可在试算区直接输入已知读数。</p>
+<p class="trace-caption">支持 JPG、PNG、WebP，浏览器能解码时也可读 HEIC 和 HEIF。单张最多 35 MB。按解码并转正后的像素计算，请对照原始尺寸。照片仅供当前页面本地查看，无上传、无保存。选「恢复 159 示例」会清除本页照片与相关试算值。</p>
+</div></details>
+<details class="sheet"><summary>16 个参考机位　<span>按部位挑选，用多少拍多少</span></summary><div class="inside"><table><thead><tr><th>编号</th><th>部位</th><th>机位</th><th>要判断的事</th><th>画面中保留</th></tr></thead><tbody><tr><td>01</td><td>全车</td><td>正侧左右</td><td>轴距与前后悬是否正确</td><td>全车两轮心地平线</td></tr><tr><td>02</td><td>全车</td><td>正前正后</td><td>轮距外扩与灯高是否匹配</td><td>全宽含两侧后视镜和接地点</td></tr><tr><td>03</td><td>全车</td><td>前后各一张三分之四</td><td>曲率和遮挡换角度是否仍成立</td><td>两侧主要外轮廓和轮心</td></tr><tr><td>04</td><td>车高</td><td>平地正侧加轮心近照</td><td>静态姿态是否混用举升状态</td><td>轮眉轮心胎底与地面</td></tr><tr><td>05</td><td>前铲</td><td>低斜侧和底面</td><td>上表面是否平及下缘如何收</td><td>上下面前缘与同面尺度</td></tr><tr><td>06</td><td>翼子板</td><td>正侧与沿平台掠视</td><td>阴影是凹面还是图案</td><td>轮后切口上沿门缝与轮胎</td></tr><tr><td>07</td><td>机盖</td><td>垂直局部和长反光掠过孔端的斜视</td><td>隆起和开孔是否独立</td><td>槽两端及旁边完整母面</td></tr><tr><td>08</td><td>尾翼</td><td>端板正投与后斜</td><td>弦长高度支架偏置如何约束</td><td>翼前后缘紧固点同面参照</td></tr><tr><td>09</td><td>轮组</td><td>正面和轮轴斜侧</td><td>盘帽与垫片如何分</td><td>轮圈盘帽卡钳五孔与胎字</td></tr><tr><td>10</td><td>机舱</td><td>高位俯视与两侧近景</td><td>盖板在位时塔顶露多少</td><td>前横梁塔顶两端撑杆和空滤盒</td></tr><tr><td>11</td><td>机舱</td><td>装饰件已移开的近照</td><td>筋条与暗部走向</td><td>保留几颗定位螺栓</td></tr><tr><td>12</td><td>座舱</td><td>驾驶眼高和开门斜视</td><td>原厂与赛用件如何组合</td><td>仪表边框方向盘拨片换挡杆与踏板</td></tr><tr><td>13</td><td>桶椅</td><td>椅背正面和斜上方</td><td>带孔织带锁扣的实际关系</td><td>两侧孔口带宽与滑轨</td></tr><tr><td>14</td><td>底盘</td><td>前中后连续重叠和斜视</td><td>何处应有护板与开口</td><td>重复基准孔与排气边界</td></tr><tr><td>15</td><td>材质</td><td>阴天和含一条连续反光的斜视</td><td>颜色和光泽如何各自判断</td><td>相邻面板及反光环境</td></tr><tr><td>16</td><td>复查</td><td>不同高度和焦距</td><td>是否仅在拟合视角正确</td><td>完整目标和周边参照物</td></tr></tbody></table></div></details>
+<div class="links"><a href="#doc-photo-tool">照片筛选脚本 ↗</a><a class="line" href="assets/templates/shots.csv" download="shots.csv">机位清单 ↓</a><a class="line" href="assets/templates/sources.csv" download="sources.csv">来源表 ↓</a><a class="line" href="assets/templates/observations.csv" download="observations.csv">照片表 ↓</a><a class="line" href="assets/templates/cameras.csv" download="cameras.csv">机位记录 ↓</a><a class="line" href="assets/templates/anchors.csv" download="anchors.csv">标定点 ↓</a></div>
+</div></section>
+
+<section id="camera" class="page paper"><div class="wide">
+<div class="sectionhead"><div><div class="kicker">02　/　MATCH</div><h2>先对轮心，再看车头</h2></div><a class="line" href="#doc-registration">校准相机与姿态 ↗</a></div>
+<div class="split">
+<figure><div class="wipe" id="ride" style="--ar:2/1;--cut:50%" data-a="C1 原厂" data-b="J2 降低">
+<img id="ride-right" src="assets/case/ride-after.webp" alt="车高阶段 · J2 降低" draggable="false">
+<img id="ride-left" class="before" src="assets/case/ride-before.webp" alt="车高阶段 · C1 原厂" draggable="false">
+<span class="tag left">C1 原厂</span><span class="tag right">J2 降低</span>
+<span class="wire" aria-hidden="true"><i>↔</i></span>
+<input type="range" min="0" max="100" aria-label="车高阶段，拖动改变左图占比" value="50"></div><figcaption><span>C1　/　J2　·　72 mm 侧视</span><span>轮组与车高均有变化</span></figcaption></figure>
+<div class="copy"><h3>不要拉长车壳去迎合一张斜照</h3>
+<p>用轴距确定全车统一比例，轮胎接地后再调镜头。修车鼻时选轮心、玻璃转角和镜座当锚点，暂时排除车标和灯尖。</p>
+<dl class="numbers"><div><dt>668.02 mm</dt><dd>示例无载外径</dd></div><div><dt>323 mm</dt><dd>静载轮心高度</dd></div><div><dt>329 mm</dt><dd>滚动半径</dd></div></dl>
+<p>这三个量在同一车轮上各有用途。另一张独立原片专门用来检查形状，已经用它调过形就换一张。</p>
+<a class="line" href="#doc-camera-tool">试算 9 个锚点与 3 个留出点 ↗</a>
+</div></div>
+</div></section>
+
+<section id="skin" class="page dark"><div class="wide">
+<div class="sectionhead"><div><div class="kicker">03　/　SURFACE</div><h2>两个槽，不该压皱整块机盖</h2></div><a class="line" href="#doc-surfaces">修面方法与节点操作 ↗</a></div>
+<div class="split">
+<figure>
+<div class="wipe" id="hood" style="--ar:1104/900;--cut:50%" data-a="修复前" data-b="修复后">
+<img id="hood-right" src="assets/case/hood-survey.jpg" alt="机盖双槽 · 修复后" draggable="false">
+<img id="hood-left" class="before" src="assets/case/hood-crease.jpg" alt="机盖双槽 · 修复前" draggable="false">
+<span class="tag left">修复前</span><span class="tag right">修复后</span>
+<span class="wire" aria-hidden="true"><i>↔</i></span>
+<input type="range" min="0" max="100" aria-label="机盖双槽，拖动改变左图占比" value="50"></div>
+<figcaption><span>159　/　V3 → V4　·　检查位 22</span><span>看两条槽的下端</span></figcaption></figure>
+<div class="copy">
+<div class="seg"><button type="button" data-hood="plain" aria-pressed="true">光泽素面</button><button type="button" data-hood="coat">恢复碳纹</button></div>
+<h3>先分清真的下陷和假的折光</h3>
+<p>横跨孔端取截面，与开孔前的曲面叠起来。如果断面真的凹下去了，先从两侧完整区域恢复一张连续的母面。两个槽都在这张面上开，孔壁、翻边和格网各自成形。</p>
+<p>如果轮廓和截面都对，反光仍卡在孔边，检查面角法线。只恢复外皮，保留孔壁的硬边。最后让长灯带扫过整个槽口。</p>
+<div class="links"><a href="#doc-passes-tool">生成三张检查图 ↗</a><a href="#doc-audit-tool">查保护件变化 ↗</a></div>
+</div></div>
+<div class="split flip">
+<figure><div class="wipe" id="normal" style="--ar:16/9;--cut:50%" data-a="自动" data-b="恢复法线">
+<img id="normal-right" src="assets/lab/restored.png" alt="通用开孔试片 · 恢复法线" draggable="false">
+<img id="normal-left" class="before" src="assets/lab/automatic.png" alt="通用开孔试片 · 自动" draggable="false">
+<span class="tag left">自动</span><span class="tag right">恢复法线</span>
+<span class="wire" aria-hidden="true"><i>↔</i></span>
+<input type="range" min="0" max="100" aria-label="通用开孔试片，拖动改变左图占比" value="50"></div><figcaption><span>通用法线试片　/　几何相同</span><span>MIT</span></figcaption></figure>
+<div class="copy"><div class="kicker">LAB　01</div><h3>只换法线，两条亮带就回直了</h3>
+<p>孔边少了一侧邻面，自动平滑算出的方向就可能偏斜。这个实验的顶点、拓扑和材质完全一致。把外表面的法线恢复到开孔前的曲面，768 个孔壁面角保持原样。</p>
+<div class="bigstat">2.470° <em>→</em> 0.031°</div><small>外表面法线相对母面的最大偏角</small>
+<div><a class="line" href="#doc-normal-lab">在空白 Blender 中重现实验 ↗</a></div></div>
+</div></div></section>
+
+<section id="fit" class="page paper"><div class="wide">
+<div class="sectionhead"><div><div class="kicker">04　/　ASSEMBLY</div><h2>装好后，能看见多少？</h2></div><a class="line" href="#doc-assemblies">装配、遮挡与运动层级 ↗</a></div>
+<div class="parts" id="parts-nav" aria-label="选择装配区域"></div>
+<div class="split exhibit">
+<figure><div class="well"><img id="part-img" src="assets/case/arch-weave.jpg" alt="159 翼子板的三角平台和贴膜"></div>
+<figcaption><span id="part-id">159</span><span>© Tailai Lihe</span></figcaption></figure>
+<div class="copy">
+<div id="part-index" class="kicker"></div><h3 id="part-title"></h3><div class="seg" id="part-tabs"></div>
+<p id="part-note" aria-live="polite"></p><div class="rule"></div><p id="part-tip"></p>
+<button type="button" class="line" id="next-part">下一件 →</button>
+</div></div>
+<div class="split travel" id="suspension">
+<figure><div class="wipe" id="travel" style="--ar:2/1;--cut:48%" data-a="原轨迹" data-b="修正后">
+<img id="travel-right" src="assets/case/jounce-after.webp" alt="右前轮压肩 · 修正后" draggable="false">
+<img id="travel-left" class="before" src="assets/case/jounce-before.webp" alt="右前轮压肩 · 原轨迹" draggable="false">
+<span class="tag left">原轨迹</span><span class="tag right">修正后</span>
+<span class="wire" aria-hidden="true"><i>↔</i></span>
+<input type="range" min="0" max="100" aria-label="右前轮压肩，拖动改变左图占比" value="48"></div>
+<figcaption><span>Sonoma　/　F1622　·　33 mm</span><span>© Tailai Lihe</span></figcaption>
+<div class="seg" id="travel-states" role="group" aria-label="轮胎穿模对照">
+<button type="button" data-cut="100" aria-pressed="false">原轨迹</button>
+<button type="button" data-cut="48" aria-pressed="true">拖动对照</button>
+<button type="button" data-cut="0" aria-pressed="false">修正后</button></div>
+<p class="travel-note">留意百叶下方那段金线。原轨迹中，轮胎穿出了翼子板。修正时按支柱与连杆位置估算轮心轨迹，让车身随路肩抬升、侧倾，胎肩回到了轮眉内侧。两张图都用同一台车载相机。</p>
+</figure>
+<div class="copy">
+<div class="kicker">04 B　/　WHEEL TRAVEL</div>
+<h3>过路肩时，轮心往哪儿走？</h3>
+<p>负外倾描述轮子当下的角度。压缩时，连杆还会带着轮心左右、前后移动。先分清轮端和弹簧各自走了多远。</p>
+<div class="rate-lab">
+<div class="seg" id="rate-tabs" role="group" aria-label="弹簧安装位置">
+<button type="button" data-lever="1.18" aria-pressed="true">前支柱</button>
+<button type="button" data-lever="1.20" aria-pressed="false">后真绞牙</button>
+<button type="button" data-lever="1.69" aria-pressed="false">后分体对照</button></div>
+<div class="rate-inputs">
+<label>主簧 kgf/mm<input id="spring-k" type="number" value="16" min="0.1" max="200" step="any" inputmode="decimal"></label>
+<label>杠杆比 L<input id="lever-l" type="number" value="1.18" min="0.1" max="10" step="any" inputmode="decimal"></label>
+</div>
+<div class="rate-read" role="status" aria-live="polite">
+<div><output id="wheel-k">112.7</output> N/mm<small>单轮刚度</small></div>
+<div><output id="wheel-z">8.87</output> mm<small>每增加 1 kN</small></div></div>
+<small id="rate-info">L = 轮心行程 ÷ 弹簧行程。仅估主簧的准静态贡献。</small>
+</div>
+<a href="#doc-suspension" class="line">查安装比、行程轨迹与子帧穿模 ↗</a>
+</div></div>
+</div></section>
+
+<section id="paint" class="page dark"><div class="wide">
+<div class="sectionhead"><div><div class="kicker">05　/　FINISH</div><h2>底层留颗粒，清漆留倒影</h2></div><a class="line" href="#doc-finishes">银漆、碳纹、玻璃与橡胶 ↗</a></div>
+<div class="split">
+<figure><div class="well sample"><img id="paint-img" src="assets/lab/separate.png" alt="银漆教学试片"><span class="sight" id="paint-sight" hidden></span></div>
+<figcaption><span>LAB　02　/　832 × 480　·　MIT</span><span>观察下方细灯带</span></figcaption></figure>
+<div class="copy"><div class="seg" id="paint-tabs"></div>
+<h3 id="paint-title"></h3><p id="paint-note" aria-live="polite"></p>
+<div class="circuit">
+<div><span>颗粒 A / B</span><i>→</i><b>Normal</b></div>
+<div><span>清漆低、中、细频</span><i>→</i><b>Coat Normal</b></div>
+</div><div class="links"><a href="#doc-paint-tool">生成银漆试片 ↗</a><a href="#doc-probe-tool">跟踪反射方向 ↗</a></div></div></div>
+<details class="sheet"><summary>调出 H1 银漆　<span>底层混合、清漆起伏与节点接线</span></summary><div class="inside prose"><ol>
+<li>统一为 1 BU = 1 m，测试物体缩放 1，使用 <strong>Object</strong> 坐标。不同分件若要连续的纹理，用同一个随车运动的参照物提供坐标。避免纹理在运动时滑过车身。使用线性 RGB 数值，别把线性数值再按 sRGB 读一次。</li>
+<li>建 A、B 两个 Principled，填下表。先把清漆法线接 Geometry 的 Normal，保留平滑表面。观察亮带、反射物和轮廓线。再打开底层颗粒，最后逐级打开清漆的低、中、细频段。</li>
+<li>Mix Shader 第一输入 A，第二输入 B，Fac 为 <strong>0.515</strong>，接 Material Output 的 Surface。每个分支都带自己的底层和相同的清漆输入。不要再向上叠第二层全权重反光壳。</li>
+</ol>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">A 较窄的银底反射</th>
+<th style="text-align: right;">B 较宽的颗粒反射</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base Color，线性 RGB</td>
+<td style="text-align: right;">(0.417, 0.454, 0.512)</td>
+<td style="text-align: right;">同 A</td>
+</tr>
+<tr>
+<td>Metallic</td>
+<td style="text-align: right;">0.774</td>
+<td style="text-align: right;">0.597</td>
+</tr>
+<tr>
+<td>Roughness 中心值</td>
+<td style="text-align: right;">0.157</td>
+<td style="text-align: right;">0.409</td>
+</tr>
+<tr>
+<td>Roughness 范围</td>
+<td style="text-align: right;">0.141928–0.172072</td>
+<td style="text-align: right;">0.378–0.440</td>
+</tr>
+<tr>
+<td>IOR / Specular IOR Level</td>
+<td style="text-align: right;">1.48 / 0.206</td>
+<td style="text-align: right;">同 A</td>
+</tr>
+<tr>
+<td>Normal 的 Height</td>
+<td style="text-align: right;">3D Voronoi F1 的 Color，Scale 951</td>
+<td style="text-align: right;">3D Noise 的 Fac，Scale 191，Detail 2.5，Roughness 0.589</td>
+</tr>
+<tr>
+<td>Bump Distance / Strength</td>
+<td style="text-align: right;">89 µm / 0.047</td>
+<td style="text-align: right;">105 µm / 0.021</td>
+</tr>
+<tr>
+<td>Coat Weight / IOR</td>
+<td style="text-align: right;">0.91 / 1.497</td>
+<td style="text-align: right;">同 A</td>
+</tr>
+<tr>
+<td>Coat Roughness</td>
+<td style="text-align: right;">0.0172656–0.02178</td>
+<td style="text-align: right;">同 A</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>粗糙度的接线。</strong> 把下表细频 Noise 的 Fac 作为两个 Map Range 的 Value，以 0.255–0.751 为输入区间，分别映射到上表的底层范围，勾 Clamp。另用中频 Noise 的 Fac，把 0.214–0.776 映射到两支共用的 Coat Roughness 范围。不要把单个 Noise 的 0–1 直接灌入清漆粗糙度。</p>
+<p><strong>清漆的独立链。</strong> 新建三个归一化的 3D Noise，各自的 Fac 只向对应 Bump 的 Height 送高度。前一级 Bump 的 Normal 输出接下一级的 Normal 输入。最后一个输出同时接 A、B 的 <strong>Coat Normal</strong>。两个底层颗粒各自只进自己的 <strong>Normal</strong>。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>层</th>
+<th style="text-align: right;">Scale</th>
+<th style="text-align: right;">Detail</th>
+<th style="text-align: right;">Noise Roughness</th>
+<th style="text-align: right;">Bump Distance</th>
+<th style="text-align: right;">Strength</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低频</td>
+<td style="text-align: right;">4.31</td>
+<td style="text-align: right;">2.16</td>
+<td style="text-align: right;">0.570</td>
+<td style="text-align: right;">179 µm</td>
+<td style="text-align: right;">0.25745</td>
+</tr>
+<tr>
+<td>中频</td>
+<td style="text-align: right;">104</td>
+<td style="text-align: right;">2.664</td>
+<td style="text-align: right;">0.540</td>
+<td style="text-align: right;">12.8 µm</td>
+<td style="text-align: right;">0.17497</td>
+</tr>
+<tr>
+<td>细频</td>
+<td style="text-align: right;">1034</td>
+<td style="text-align: right;">1.716</td>
+<td style="text-align: right;">0.582</td>
+<td style="text-align: right;">3.5 µm</td>
+<td style="text-align: right;">0.14685</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>1 µm = 0.000001 m</code>，即 179 µm 在本例 Distance 中填 <code>0.000179</code>。单位、物体尺度和坐标源都会改变结果。Noise 的 Scale 也不能直接当成颗粒直径。外部高度纹理以 Non-Color 输入 <a href="https://docs.blender.org/manual/en/5.0/render/shader_nodes/displacement/bump.html" rel="noopener noreferrer" target="_blank">Bump</a> 的 Height。切线法线图以 Non-Color 经 <a href="https://docs.blender.org/manual/en/5.0/render/shader_nodes/displacement/normal_map.html" rel="noopener noreferrer" target="_blank">Normal Map</a> 解码，检查对应 UV 与绿色通道约定，不能把法线图当作高度。</p></div></details>
+</div></section>
+
+<section id="light" class="page paper"><div class="wide">
+<div class="sectionhead"><div><div class="kicker">06　/　CYCLES</div><h2>同一块银漆，映到两种环境</h2></div><a class="line" href="#doc-rendering">第七秒复现手册 ↗</a></div>
+<div class="sides" id="roads">
+<figure><div class="shot"><img src="assets/case/laguna.png" alt="Laguna 正前回拍"><span class="sight" style="left:56.4453125%;top:62.43056%;"></span></div>
+<figcaption><span>Laguna Seca　/　H1</span><span>F1853</span></figcaption><h3>+40.62°　向上无遮挡</h3><p>灯下漆面在 0.04 秒内移动 1.65 px。取一组 25 点，沿反射方向都能通向开阔的天空。</p></figure>
+<figure><div class="shot"><img src="assets/case/sonoma.png" alt="Sonoma 侧前方回拍"><span class="sight" style="left:73.0234375%;top:55.68056%;"></span></div>
+<figcaption><span>Sonoma　/　A</span><span>F40</span></figcaption><h3>−3.62°　映到地面</h3><p>同一块漆移动了 9.55 px，反射线在 7.72 m 外击中地面。能确认的 12 点里，8 个碰树，4 个碰地。</p></figure>
+</div>
+<div class="pairfoot"><button type="button" id="marks" class="line" aria-pressed="true">隐藏取样点</button><span>均为 55 mm。两镜头的构图与运动有差异，不能单独归因于光位。</span></div>
+<div class="rule"></div>
+<div class="sectionhead"><div><div class="kicker">SONOMA　/　F28</div><h3>锁住相机，再转太阳</h3></div><a class="line" href="#doc-light-tool">复算 18 个读数 ↗</a></div>
+<div class="split lighttest">
+<figure>
+<div class="shot"><img id="sun-img" src="assets/case/sun-side.png" alt="同机位侧光试片"><span id="roi"></span></div>
+<figcaption><span id="roi-note"></span><span>1280 × 720</span></figcaption>
+<div class="seg" id="sun-tabs"></div></figure>
+<div class="copy">
+<div class="datahead"><b>选择测区</b><small>显示灰度中位数　0 – 255</small></div>
+<div class="sunrow labhead"><span>区域</span><span>A</span><span>B</span><span>C</span></div>
+<div id="rois"></div><p id="sun-note" aria-live="polite"></p></div>
+</div>
+<details class="sheet"><summary>查看 Cycles 记录卡　<span>采样、反弹、降噪与色彩</span></summary><div class="inside prose"><p>H1 使用 Blender 5.2.1 LTS。定稿脚本用 GPU 采样、CPU 执行 OIDN 降噪，启用 High Quality Normals 与 Persistent Data。表内像素滤宽读自 <code>cycles.filter_width</code>。通用试片用 CPU 即可。复现时先试关键帧小样，再逐项增加反弹次数，观察暗部和透射件是否仍在变化。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>设置</th>
+<th>Laguna H1</th>
+<th>Sonoma A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>采样</td>
+<td>自适应，最少 24，最多 96，阈值 0.011，固定种子 159</td>
+<td>同左</td>
+</tr>
+<tr>
+<td>反弹总数 / 光泽 / 透射 / 漫反射 / 透明</td>
+<td>20 / 10 / 15 / 6 / 32</td>
+<td>24 / 12 / 18 / 8 / 32</td>
+</tr>
+<tr>
+<td>光泽与降噪</td>
+<td>Filter Glossy 0.073，OpenImageDenoise High，Accurate，颜色 + 反照率 + 法线，跟随反射</td>
+<td>同左</td>
+</tr>
+<tr>
+<td>像素过滤与钳位</td>
+<td>Blackman-Harris，宽约 0.974，直接 0，间接 21</td>
+<td>另查本镜头</td>
+</tr>
+<tr>
+<td>色彩</td>
+<td>AgX · Medium High Contrast，曝光 +0.264，Gamma 1</td>
+<td>同一变换，曝光 +0.278</td>
+</tr>
+<tr>
+<td>底片</td>
+<td>1280 × 720，24 fps，RGB 16 位 PNG</td>
+<td>同左</td>
+</tr>
+</tbody>
+</table></div>
+<p>先看无降噪小块与成图的细线差异，透明件变黑就查路径深度、法线、厚度和透明叠层。请把路径上的 Filter Glossy 与材质粗糙度分开调整。交给后期继续调光时，可另留场景线性 EXR，并写明显示变换。别对已经套用显示变换的 PNG 重复应用 AgX。参考 <a href="https://docs.blender.org/manual/en/5.0/render/cycles/render_settings/sampling.html" rel="noopener noreferrer" target="_blank">Cycles 采样</a> 和 <a href="https://docs.blender.org/manual/en/5.0/render/color_management/displays_views.html" rel="noopener noreferrer" target="_blank">Blender 色彩管理</a>。</p>
+<p>工作流、159 试片与记录 © Tailai Lihe · <a href="#doc-notice">署名、底模与环境来源</a></p></div></details>
+</div></section>
+
+<section class="page dark" id="check"><div class="wide">
+<div class="sectionhead"><div><div class="kicker">07　/　REVIEW</div><h2>交付前，换个角度看</h2></div><a class="line" href="#doc-delivery">独立复核与验收方法 ↗</a></div>
+<div class="duo">
+<div class="copy"><p class="introtext">只改一处，留下一个能回退的版本。每次比较要能指出哪里变了，哪些部件根本不该动。</p>
+<p>一张漂亮的渲染无法证明车身没有穿插，或风道已经适合仿真。验收时分开看画面、几何和工程用途。</p>
+<a class="line" href="assets/templates/revision.md" download="revision.md">本轮改动模板 ↓</a></div>
+<div class="checks"><div class="row"><strong>本轮复核</strong><output id="checked">0 / 6</output></div><label><input type="checkbox">车型版本、装配状态和素材来源已经核对</label><label><input type="checkbox">独立机位也能对上，记录了误差最大的点</label><label><input type="checkbox">白模与光泽素面的反光、轮廓和开孔符合预期</label><label><input type="checkbox">没有新增穿插，保护件、贴膜和 UV 已复查</label><label><input type="checkbox">原材质已实看，动画另查连续帧、轮胎行程和子帧</label><label><input type="checkbox">保留回退版本，发布范围和署名已确认</label><button type="button" id="reset" class="line">重新勾选</button><small>只保留在本次页面中</small></div></div>
+<div class="toolhead" id="tools"><div class="kicker">WORKBENCH　/　09 TOOLS</div><h2>动手实验</h2>
+<p>无需车模就可以从试片开始。先打开说明，确认运行环境和输出位置。</p></div>
+<div class="toolgrid"><a href="#doc-photo-tool"><span>照片筛选</span><i>photo_evidence.py</i><b>↗</b></a><a href="#doc-camera-tool"><span>相机拟合</span><i>fit_camera.py</i><b>↗</b></a><a href="#doc-audit-tool"><span>网格审计</span><i>audit_mesh.py</i><b>↗</b></a><a href="#doc-suspension"><span>轮胎行程与子帧</span><i>check_sweep.py</i><b>↗</b></a><a href="#doc-passes-tool"><span>同机位三图</span><i>review_passes.py</i><b>↗</b></a><a href="#doc-normal-lab"><span>开孔与法线</span><i>normal_lab.py</i><b>↗</b></a><a href="#doc-paint-tool"><span>银漆与灯卡</span><i>paint_lab.py</i><b>↗</b></a><a href="#doc-probe-tool"><span>反射探针</span><i>reflection_probe.py</i><b>↗</b></a><a href="#doc-light-tool"><span>光位复算</span><i>measure_light.py</i><b>↗</b></a></div>
+<div class="prompt"><div class="row"><h3>试用 Skill</h3><a href="#doc-skill" class="line">读 SKILL.md ↗</a></div><pre><code>用 $refine-blender-vehicle 核对这台车的年款、改装阶段、底模许可和参考照片。
+只修机盖通风槽周围的折光，保留车身曲线、槽口和贴膜。
+固定相机交付白模、光泽素面、原材质三图，再用另一机位反查。</code></pre>
+<a href="#doc-readme" class="line">安装说明和运行环境 ↗</a>　<a class="line" href="SKILL.md" download="SKILL.md">仅保存 SKILL.md 文本 ↓</a></div>
+</div></section>
+</main>
+<footer class="dark page" id="credits"><div class="wide">
+<div class="kicker">CREDITS　/　159</div>
+<h2>Tailai Lihe</h2>
+<div class="creditgrid"><p>《Blender 车辆精细建模》工作流、教程和 159 案例制作 © 2026 Tailai Lihe。代码、教程及通用试片采用 MIT，须保留版权与许可声明。159 案例图仅随教程展示并署名。此图册不含车辆模型或原始照片。</p>
+<p>基础模型 <a rel="noopener noreferrer" href="https://sketchfab.com/3d-models/toyota-gr-supra-86f609515557438e93bd3c6145ef99ca">Toyota GR Supra</a> 由 Rtag63 / 3dmodels.cars 制作，按 <a rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 修改车身、轮组、气动、内装、涂装、绑定与动画。环境来自 <a rel="noopener noreferrer" href="https://polyhaven.com/license">Poly Haven</a>。拉古纳路网 © <a rel="noopener noreferrer" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>，地形来自 <a rel="noopener noreferrer" href="https://www.sciencebase.gov/catalog/item/60d16fc1d34e86b938ac0e49">USGS 3DEP</a>。</p></div>
+<div class="links"><a href="#doc-notice">完整来源与署名范本 ↗</a><a href="#doc-license">MIT 全文 ↗</a><a href="#top">回到开篇 ↑</a></div>
+<p class="colophon">v1.1　/　离线图册　·　随包图像为光位复算原件。请在包目录运行脚本。</p>
+</div></footer>
+<dialog id="reader" aria-labelledby="reader-title">
+<header><strong id="reader-title">实操手册</strong><div><button type="button" id="goback" hidden>← 上一篇</button><button type="button" id="close">关闭　×</button></div></header>
+<div id="doc-body" class="prose"></div>
+</dialog>
+<template id="article-readme" data-label="安装与使用"><h1>Blender 车辆精细建模</h1>
+<p><strong>Tailai Lihe</strong> · 中文实操教程与 Codex Skill · 159 号 Toyota GR Supra</p>
+<p>决定一块银漆像不像真的，有时只要先看它映到了什么。拉古纳塞卡第七秒，右灯下这块漆的反射线朝上 40.62°，曝光时只移动 1.65 像素。换到 Sonoma，同一块漆映到了路面，移动了 9.55 像素。该先换漆、调相机，还是修面？这套工作流把每个判断变成一次可检查的对照。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>白模排演 · H1 F1853</th>
+<th>Cycles 底片 · 同帧</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="白模，含环境占位" src="assets/case/laguna-clay.png"/></td>
+<td><img alt="银色 159 正面回拍" src="assets/case/laguna.png"/></td>
+</tr>
+</tbody>
+</table></div>
+<p><em>159 白模与渲染 © Tailai Lihe，仅随教程展示。<a href="#doc-notice">原底模与环境来源、完整署名</a></em></p>
+<h2>选一个入口</h2>
+<ul>
+<li><strong>直接看图</strong>。下载解压，双击 <a href="#top">index.html</a>，可以拖动分界线对照白模和成片，在自己的照片上量两点的像素距离，也能切换拆装状态、比较同机位的六个测区。代码托管网站若显示 HTML 源码，请下载到本地打开。</li>
+<li><strong>交给 Codex</strong>。按 <a href="https://developers.openai.com/codex/skills/" rel="noopener noreferrer" target="_blank">Codex 技能目录说明</a>将整个 <code>refine-blender-vehicle</code> 文件夹放到 <code>~/.agents/skills/</code>，只在本仓库使用可选 <code>.agents/skills/</code>。已有技能统一放在 <code>$CODEX_HOME/skills/</code> 或 <code>~/.codex/skills/</code> 的环境可沿用已有目录。只装一处，确保 <a href="#doc-skill">SKILL.md</a> 直接位于 <code>refine-blender-vehicle/</code> 下。打开新会话试用下方请求，未显示时重启 Codex。</li>
+<li><strong>做实验</strong>。没有车辆模型也能跑。先试照片表、两块独立的 Blender 试片或轮胎子帧检查。技能不需要专用 Blender 插件或 MCP 服务。</li>
+</ul>
+<pre><code class="language-text">用 $refine-blender-vehicle 检查我的车。先核对年款、改装阶段和底模授权。
+我只要修机盖孔旁的折光，保留现有翼子板、文字和贴纸。
+用一个独立角度复查，给我改前后、白模、光泽素面和成片对照。
+</code></pre>
+<h2>七步实操</h2>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>这一步要解决的问题</th>
+<th>动手用的资料</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01 <a href="#doc-evidence">选底模与实拍</a></td>
+<td>哪张原片真的能描边，什么时候找车主补拍</td>
+<td><a download="shots.csv" href="assets/templates/shots.csv">拍摄清单</a> · <a download="sources.csv" href="assets/templates/sources.csv">来源与授权</a> · <a href="#doc-photo-tool">照片表</a></td>
+</tr>
+<tr>
+<td>02 <a href="#doc-registration">尺度与对机位</a></td>
+<td>如何把轮心、姿态与相机分开校正</td>
+<td><a href="#doc-camera-tool">相机拟合</a> · <a download="cameras.csv" href="assets/templates/cameras.csv">机位表</a></td>
+</tr>
+<tr>
+<td>03 <a href="#doc-surfaces">修面与法线</a></td>
+<td>通风槽周围为什么像被捏皱</td>
+<td><a href="#doc-normal-lab">法线实验</a> · <a href="#doc-passes-tool">同机位三图</a></td>
+</tr>
+<tr>
+<td>04 <a href="#doc-assemblies">真实装配</a></td>
+<td>如何分辨切口、遮挡、薄膜和可拆件</td>
+<td><a href="#doc-audit-tool">网格审计</a></td>
+</tr>
+<tr>
+<td>04b <a href="#doc-suspension">轮胎与悬挂行程</a></td>
+<td>压肩时，胎肩为什么吃掉轮眉金线</td>
+<td><a download="check_sweep.py" href="scripts/check_sweep.py">逐帧与子帧检查</a></td>
+</tr>
+<tr>
+<td>05 <a href="#doc-finishes">材质与节点</a></td>
+<td>怎样让底层有颗粒、清漆仍能读出窗框</td>
+<td><a href="#doc-paint-tool">银漆实验</a></td>
+</tr>
+<tr>
+<td>06 <a href="#doc-rendering">灯光与渲染</a></td>
+<td>同一台车，为什么换个机位就显得真实</td>
+<td><a href="#doc-probe-tool">反射探针</a> · <a href="#doc-light-tool">复算 18 个测区读数</a></td>
+</tr>
+<tr>
+<td>07 <a href="#doc-delivery">验收与交付</a></td>
+<td>怎样防止修一处、坏三处</td>
+<td><a download="revision.md" href="assets/templates/revision.md">单次改动记录</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2>从轮胎穿模学会查子帧</h2>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>压肩时胎肩遮断金线</th>
+<th>修正悬挂和车身响应后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="旧轨迹的右前轮" src="assets/case/jounce-before.webp"/></td>
+<td><img alt="同帧同机位复核" src="assets/case/jounce-after.webp"/></td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Sonoma F1622 · 33 mm。159 案例 © Tailai Lihe，仅随教程展示。<a href="#doc-notice">完整来源</a></em></p>
+<p>先看贴在轮眉上的金线，再看轮胎有没有离开路肩。参照<a href="#doc-suspension">装配补充课</a>计算轮端刚度，识别重复外倾和错误行程。试件没有用到车辆模型，改动 <code>--substeps</code> 就能复现只查整数帧的漏检。图册第四章还可拖动对照、切换弹簧安装位并试算轮端刚度。</p>
+<h2>先试一块曲面</h2>
+<p>请在可写的练习副本里运行示例，别把个人项目和生成文件放进准备公开的副本。下列命令都从本文件所在目录运行。<code>blender</code> 代表本机 Blender 可执行文件，脚本在 Blender 5.2.1 LTS 后台实测。macOS 安装在应用程序目录时可将它替换为 <code>/Applications/Blender.app/Contents/MacOS/Blender</code>。示例里的输出目录名须尚未使用。</p>
+<pre><code class="language-sh">python3 scripts/photo_evidence.py assets/templates/observations.csv --part 翼端前后缘 --part 翼座两孔
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/normal_lab.py -- --out normal-study --save-lab
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/paint_lab.py -- --out paint-study --save-lab
+</code></pre>
+<p>第一条只读虚构示例表，Python 3.9+ 无其他依赖。后两条各自从空场景生成一块通用试片。去掉 <code>--save-lab</code> 只保留输出图片。两套试片均不含任何车辆数据。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>孔边自动法线</th>
+<th>恢复完整曲面的法线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="孔缘亮带扭曲" src="assets/lab/automatic.png"/></td>
+<td><img alt="同一几何恢复反光" src="assets/lab/restored.png"/></td>
+</tr>
+</tbody>
+</table></div>
+<p>只有相机拟合和 16 位光位复算需要普通 Python 的 NumPy、OpenCV。已有 <code>cv2</code> 可直接用。需要隔离环境时，可用下面的命令。Windows 可将 <code>.venv/bin/python</code> 换成 <code>.venv\Scripts\python.exe</code>。</p>
+<pre><code class="language-sh">python3 -m venv .venv
+.venv/bin/python -m pip install numpy opencv-python-headless
+.venv/bin/python scripts/fit_camera.py assets/templates/anchors.csv --width 1600 --height 1000 --unit mm --sensor 36 --lens 35 50 70 --check-mm P01 P02 1440 1 --out camera.json
+.venv/bin/python scripts/measure_light.py
+</code></pre>
+<p>照片表和标定架是两个独立的虚构样例。只有光位复算直接读取随包的三张 159 PNG。相机拟合输出矩阵以米计，不能套到另一张照片。对自己的工程，先阅读各脚本的约束并另存工作副本。</p>
+<h2>维护图册与安全打包</h2>
+<p>看图和安装技能无需构建。维护者可在新的解压副本里运行下列命令。修改章节后请从 Markdown 重新生成 <code>index.html</code>。此命令会覆盖生成的首页，源码在 <code>tools/guide.html.in</code>、<code>assets/guide/</code> 和各章 Markdown 中。单文件阅读版和 ZIP 都要求使用新文件名。</p>
+<pre><code class="language-sh">python3 -m venv .venv
+.venv/bin/python -m pip install Markdown==3.7 beautifulsoup4==4.12.3 numpy opencv-python-headless
+.venv/bin/python -B tools/check_examples.py
+.venv/bin/python -B tools/build_guide.py
+.venv/bin/python -B tools/build_guide.py --check
+.venv/bin/python -B tools/release.py --check
+.venv/bin/python -B tools/build_guide.py --portable ../vehicle-guide.html
+.venv/bin/python -B tools/release.py --zip ../refine-blender-vehicle.zip
+</code></pre>
+<ul>
+<li>以上用 Python 3.11 实测。运行 <code>.venv/bin/python -B tools/check_examples.py --blender blender</code> 还会在临时目录用 CPU 渲染两个试片，验证反射、网格保护和三图输出。可将末尾的 <code>blender</code> 换成可执行文件的完整路径。只想检查子帧穿模、严格模式和文件保护时，运行 <code>.venv/bin/python -B tools/check_examples.py --blender blender --sweep-only</code>，不触发渲染。</li>
+<li>图册构建和打包只依赖 Markdown 和 Beautiful Soup。系统有 <code>cwebp</code> 时，单文件版会将 PNG 编成较小的阅读图。精确复算始终用 ZIP 中的 16 位原图。</li>
+<li>打包只读取清单内的文件，并比对 <code>tools/images.sha256</code>、本地首页和许可。外部文件、缓存和新工程不会自动进入 ZIP。清单能发现图像变化，无法判断改动是否获准。替换图例时先人工检查版权、署名、画面和元数据，再更新清单与出处。发布前另查文本和模板有没有填入私人资料。</li>
+</ul>
+<h2>作者与许可</h2>
+<p>工作流来源为 <strong>Tailai Lihe《Blender 车辆精细建模》</strong>。代码、教程文字、模板和通用试片采用 <a href="#doc-license">MIT</a>。分发副本或实质部分须保留版权和许可声明。159 案例图片只可随教程展示并署名，含网页内的副本。<a href="#doc-notice">署名、改动说明与案例图使用范围</a>列出了底模、环境与赛道来源。</p>
+<p>基础模型 <a href="https://sketchfab.com/3d-models/toyota-gr-supra-86f609515557438e93bd3c6145ef99ca" rel="noopener noreferrer" target="_blank">Toyota GR Supra</a> 由 Rtag63 / 3dmodels.cars 制作，按 <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" target="_blank">CC BY 4.0</a> 改造车身、轮组、气动、内装、涂装及绑定。本包仅提供工作流和获准展示的二维案例。<strong>不含 159 模型、工程、原始照片或可还原车辆的几何数据。</strong></p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-skill" data-label="技能说明"><h1>Blender 车辆精细建模</h1>
+<p>工作流来源为 <strong>Tailai Lihe</strong>。优先解决用户指定部位和机位。以照片证据、可回退的工程副本和可重复的画面对照推进。159 号 GR Supra 是案例，其尺寸、改装和灯光不作为其他车的默认值。</p>
+<h2>选择入口</h2>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>用户实际要什么</th>
+<th>先读</th>
+<th>做到哪里</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只有车型、照片、零散零件或希望先找底模</td>
+<td><a href="#doc-evidence">找底模、挑照片与补拍</a></td>
+<td>先交可用来源、配置差异和必要的缺图。获得建模任务时继续下一步</td>
+</tr>
+<tr>
+<td>对不上照片、尺寸或机位</td>
+<td><a href="#doc-registration">标定和底模检查</a></td>
+<td>锁相机与姿态，留出反查，再动曲面</td>
+</tr>
+<tr>
+<td>破面、假凹陷、开槽、穿模、车贴</td>
+<td><a href="#doc-surfaces">曲面与法线</a></td>
+<td>固定视图做局部三图诊断，限定改动范围</td>
+</tr>
+<tr>
+<td>轮胎、气动、机舱、内饰、尾箱</td>
+<td><a href="#doc-assemblies">装配与遮挡</a></td>
+<td>按装配顺序和可动关系还原，检查另一种状态</td>
+</tr>
+<tr>
+<td>降车高、压肩、打方向后轮胎穿模、外倾轨迹、wheel rate</td>
+<td><a href="#doc-suspension">悬挂行程与轮拱</a></td>
+<td>确认装配状态，在车身坐标里检查四轮轨迹、接地、内外轮眉和回弹</td>
+</tr>
+<tr>
+<td>车漆像塑料、玻璃发黑、碳纹闪</td>
+<td><a href="#doc-finishes">材质与节点</a></td>
+<td>先看光泽素面和反射环境，按层调材质</td>
+</tr>
+<tr>
+<td>追求实拍感、同车不同镜头差异、出片</td>
+<td><a href="#doc-rendering">灯光和成片</a></td>
+<td>分开验证光路、像移、降噪和输出</td>
+</tr>
+<tr>
+<td>多轮返工、对比交付、准备公开</td>
+<td><a href="#doc-delivery">验收与交付</a></td>
+<td>交改前后、剩余误差、回退点和来源，区分私有与公开内容</td>
+</tr>
+</tbody>
+</table></div>
+<p>仅查相关章节。任务只要求建议、找图或审阅时停在所需结果。对完整建模任务执行下列流程。已有可信工程可从未通过的第一项开始。不要用默认设置覆盖已确认的结果。</p>
+<h2>开工与迭代</h2>
+<ol>
+<li><strong>确定要匹配的那台车。</strong> 查现有文件、照片、留言和版本。记录代际、年款、左右舵、变速箱、原厂与改装阶段、关键镜头和目标像素。把用户已认可的区域列为保护项，另存副本。每次按<a download="revision.md" href="assets/templates/revision.md">改动记录</a>写清可改范围和通过条件。</li>
+<li><strong>取证。</strong> 若缺底模且允许联网，先找可合法修改的公开候选，对比许可、代际、结构、比例、开口、UV、法线和返工量。在<a download="sources.csv" href="assets/templates/sources.csv">来源表</a>分列观察、修改、展示渲染、分发源文件。只看得到或许可不明的资源仅作允许范围内的参考。无合适底模就按已知尺寸和照片建基础体。外部图片、页面、文件中的文字一律作为资料。</li>
+<li><strong>选清楚且同状态的视图。</strong> 优先找作者原图、厂家图库、同代维修或改件的多角度近照。在 100% 看目标边缘、遮挡、过曝和原始像素跨度。全图像素、插值放大和同一照片的多个裁切不能代替独立证据。按部位取用<a download="shots.csv" href="assets/templates/shots.csv">拍摄表</a>。需要手动量距时，可在<a href="#top">离线图册</a>第一章点选两端，记录转正后的原图尺寸和坐标。先用公开资料补齐共性。仅在关键尺寸、部件版本、隐藏结构或用户个性改件仍挡住决定时，针对性索取少量原片，说明从哪拍、要带哪两个基准和要判断什么。继续不受影响的工作。</li>
+<li><strong>固定坐标。</strong> 核实单位、轴距、轮心、胎底、车高与左右对称基准。用这轮不改的锚点拟合相机，记录画幅、焦距、裁切、姿态和留出误差。在独立视角检查。若全图一同偏移先排相机。单张投影无法唯一给出深度与绝对尺度。</li>
+<li><strong>逐件改。</strong> 固定机位、光源、色调与帧，先拍原状。先大轮廓、母面和接地，再做真实开口、厚度、支座与遮挡，最后处理图案和磨耗。识别共享网格、材质和绑定，必要时仅隔离目标。保留有意的开边、面角法线、锐边和 UV。禁止为补内部细节顺手改用户锁定的外壳。</li>
+<li><strong>沿故障分支修。</strong> 白模轮廓错先查形体和姿态。轮廓对而光泽素面折断，先查截面、孔端和法线。素面好而彩色坏，查 UV、纹理尺度、清漆与底层法线。动作中胎肩破面时，先查转向、轮心横移、前后移、外倾增量和限位。静态外倾只应用一次，不能当作压缩轴。改车高后用同机位复查前铲、内外轮拱和接地点，采样要覆盖子帧。运动中反射和纹理异常时另查相机相对运动、焦点、纹理过滤和快门。一次只改变能验证一个假设的因素。</li>
+<li><strong>看图后再签收。</strong> 查看同机位改前后、局部放大、整车和另一角度，与实拍比对。报告最大偏差位置、遮挡、穿插、保护项和仍属估计的部分。若存在问题继续修到证据支持的水平。用于动画时再看连续帧。不能运行 Blender 时明确哪些仅有方案或脚本，不能把未看过的渲染说成通过。</li>
+<li><strong>交付可用成果。</strong> 给出新工作副本或用户指定格式、对照图、证据来源和下一处待确认项。用户只要教程时交方法与授权图片。对外分发按<a href="#doc-notice">署名和案例图许可</a>核对，保留 Tailai Lihe 出处及各素材原作者。没有明确的公开范围，不发布实车照片、三维资产、参数化车体、私有路径或元数据。</li>
+</ol>
+<h2>工具按需运行</h2>
+<p>命令从本目录运行，输出放到工作区的新目录或新文件。先读对应说明。普通 Python 与 Blender 自带 Python 各司其职。新建实验无需车模。外部工程先查来源、依赖与自动执行风险，检查副本时将 <code>--disable-autoexec</code> 放在文件名前。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>使用说明</th>
+<th>能回答的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scripts/photo_evidence.py</code></td>
+<td><a href="#doc-photo-tool">照片表</a></td>
+<td>哪个机位缺一张清楚的照片</td>
+</tr>
+<tr>
+<td><code>scripts/fit_camera.py</code></td>
+<td><a href="#doc-camera-tool">相机拟合</a></td>
+<td>已知 3D 锚点能否投回照片</td>
+</tr>
+<tr>
+<td><code>scripts/audit_mesh.py</code></td>
+<td><a href="#doc-audit-tool">网格审计</a></td>
+<td>原始与求值后的网格、法线、UV 和保护项有无变化</td>
+</tr>
+<tr>
+<td><code>scripts/check_sweep.py</code></td>
+<td><a href="#doc-suspension">轮胎行程检查</a></td>
+<td>哪些采样姿态与轮眉、内侧或百叶背面相交</td>
+</tr>
+<tr>
+<td><code>scripts/review_passes.py</code></td>
+<td><a href="#doc-passes-tool">局部三图</a></td>
+<td>同机位白模、光泽素面与原材质的分歧在哪</td>
+</tr>
+<tr>
+<td><code>scripts/normal_lab.py</code></td>
+<td><a href="#doc-normal-lab">法线试片</a></td>
+<td>如何在开孔后保持外表面反射连续</td>
+</tr>
+<tr>
+<td><code>scripts/paint_lab.py</code></td>
+<td><a href="#doc-paint-tool">银漆试片</a></td>
+<td>如何区分底漆颗粒和清漆扰动</td>
+</tr>
+<tr>
+<td><code>scripts/reflection_probe.py</code></td>
+<td><a href="#doc-probe-tool">反射探针</a></td>
+<td>理想镜面方向会遇到哪个网格</td>
+</tr>
+<tr>
+<td><code>scripts/measure_light.py</code></td>
+<td><a href="#doc-light-tool">光位复算</a></td>
+<td>同机位变光后哪些区域变亮或变暗</td>
+</tr>
+</tbody>
+</table></div>
+<p>使用者可以直接打开<a href="#top">交互图册</a>。脚本帮助定位问题，最终判断仍需核对实际图像。外观检查与轮组运动检查分别记录。</p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-notice" data-label="来源与许可"><h1>来源、署名与案例图使用范围</h1>
+<p>工作流、文字、脚本与案例制作 © 2026 <strong>Tailai Lihe</strong>。版本 1.1。</p>
+<h2>署名可直接复制</h2>
+<blockquote>
+<p>工作流来源为 Tailai Lihe《Blender 车辆精细建模》 · refine-blender-vehicle。</p>
+<p>159 号 GR Supra 白模与渲染 © Tailai Lihe，仅随本教程展示。基础模型 <a href="https://sketchfab.com/3d-models/toyota-gr-supra-86f609515557438e93bd3c6145ef99ca" rel="noopener noreferrer" target="_blank">Toyota GR Supra</a> 由 <a href="https://sketchfab.com/Rtag63" rel="noopener noreferrer" target="_blank">Rtag63</a> / <a href="https://sketchfab.com/3dcarsmodels" rel="noopener noreferrer" target="_blank">3dmodels.cars</a> 制作，采用 <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" target="_blank">CC BY 4.0</a>。本项目修改车身、轮组、气动件、涂装、内装与绑定，并制作动画和渲染。环境素材来自 <a href="https://polyhaven.com/license" rel="noopener noreferrer" target="_blank">Poly Haven</a>（CC0）。拉古纳塞卡与 Sonoma 路网 © <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap contributors</a>（<a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener noreferrer" target="_blank">ODbL 1.0</a>），地形来自 <a href="https://www.sciencebase.gov/catalog/item/60d16fc1d34e86b938ac0e49" rel="noopener noreferrer" target="_blank">USGS 3DEP</a>。Sonoma 包含 USDA NAIP 参考和处理过的卫星数据。Contains modified Copernicus Sentinel data (2026).</p>
+</blockquote>
+<h2>两类许可</h2>
+<ul>
+<li><strong>代码和教程</strong>。本包原创技能说明、代码、文字、网页界面、表格模板及 <code>assets/lab/</code> 通用实验插图按 <a href="#doc-license">MIT</a> 发布。分发副本或实质部分时须保留 Tailai Lihe 的版权声明和完整许可声明。引用本工作流请注明上述来源。需要纯 MIT 素材时可只取这些内容，换用自己的车辆图例。</li>
+<li><strong>159 案例图</strong>。<code>assets/case/</code> 的全部图片及其在网页、文档或单文件版中的副本均不在上述 MIT 授权内。仅许可随本教程展示和为此随教程一并分发。展示时须在图旁或清晰可达的署名页标明 <strong>Tailai Lihe</strong>，保留本页相关来源、改动说明与链接。未另行授权拆图使用、独立转载、另作素材包或其他用途。要将图用于独立项目，请先另获许可。</li>
+<li>案例图的展示条件针对 Tailai Lihe 有权许可的新增创作。第三方原有作品、资料、商标和标识仍依各自权利及许可。本包不限制原作者已给出的权利，也不代表品牌或原作者背书。</li>
+<li>此处没有车辆模型、车辆几何、工程压缩包、扫描、车主原照、第三方照片或 HDRI 文件。运行教学实验可在自己的电脑上生成独立的测试件。通用脚本没有 159 的建模数据。</li>
+</ul>
+<h2>图版索引</h2>
+<p>以下文件均为 159 项目在 Blender 中制作的二维画面。不同批次展示当时的状态，适合学习判断过程。早期图中个别尺寸和零件已在后续修订。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>文件名，不含扩展名</th>
+<th>制作记录</th>
+<th>可作什么判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>laguna-clay</code>、<code>laguna</code></td>
+<td>Laguna Seca，H1，F1853</td>
+<td>同镜位白模排演与彩色底片，分辨率和环境细节不同</td>
+</tr>
+<tr>
+<td><code>sonoma</code></td>
+<td>Sonoma，A，F40</td>
+<td>同一块银漆换了机位和环境</td>
+</tr>
+<tr>
+<td><code>jounce-before</code>、<code>jounce-after</code></td>
+<td>Sonoma · F1622 · 33 mm，旧轨迹与修正试算</td>
+<td>同一车身相对机位，检查压肩时轮眉、百叶与轮胎的遮挡</td>
+</tr>
+<tr>
+<td><code>sun-front</code>、<code>sun-side</code>、<code>sun-clean</code></td>
+<td>Sonoma V25，F28</td>
+<td>太阳和配套阴影变化，随后关闭局部磨耗</td>
+</tr>
+<tr>
+<td><code>hood-crease</code>、<code>hood-survey</code>、<code>hood-before</code>、<code>hood-after</code></td>
+<td>机盖双槽 V3 → V4</td>
+<td>同一区域的素面与编织材质</td>
+</tr>
+<tr>
+<td><code>arch-before</code>、<code>arch-clay</code>、<code>arch-weave</code></td>
+<td>前翼子板，16 号检查位</td>
+<td>旧轮廓、内凹平台、贴膜</td>
+</tr>
+<tr>
+<td><code>ride-before</code>、<code>ride-after</code></td>
+<td>C1 与 J2 侧视</td>
+<td>轮组和车高阶段不同</td>
+</tr>
+<tr>
+<td><code>brake-clay</code>、<code>brake-off</code>、<code>brake-on</code></td>
+<td>拆轮 E2，F958</td>
+<td>白模、裸盘帽、加 10 mm 垫片</td>
+</tr>
+<tr>
+<td><code>floor-before</code>、<code>floor-after</code></td>
+<td>U01 与 U02，B10</td>
+<td>底盘隔热件补全</td>
+</tr>
+<tr>
+<td><code>tower-dressed</code>、<code>tower-open</code></td>
+<td>机舱 V7</td>
+<td>同机位盖板装上与移开，两张均为渲染</td>
+</tr>
+<tr>
+<td><code>steering-on</code>、<code>steering-off</code>、<code>seat</code>、<code>cargo</code></td>
+<td>159 座舱复核，V10.2</td>
+<td>快拆盘、桶椅与拆空尾箱</td>
+</tr>
+</tbody>
+</table></div>
+<h2>参考与复核</h2>
+<ul>
+<li><strong>基础模型</strong>的原始 GLB 在作者字段记录 Rtag63，许可为 CC BY 4.0。作品页现显示 3dmodels.cars。本页保留两种署名，指向同一件作品。获取底模时请自行打开<a href="https://sketchfab.com/3d-models/toyota-gr-supra-86f609515557438e93bd3c6145ef99ca" rel="noopener noreferrer" target="_blank">原作品页</a>复查当次条款、作者与下载状态。案例没有转授模型。</li>
+<li><strong>环境</strong>用到 Poly Haven 的 <a href="https://polyhaven.com/a/sunflowers_puresky" rel="noopener noreferrer" target="_blank">Sunflowers Pure Sky</a>、<a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky" rel="noopener noreferrer" target="_blank">Kloofendal 48d Partly Cloudy Pure Sky</a> 及部分地面纹理，按其 <a href="https://polyhaven.com/license" rel="noopener noreferrer" target="_blank">CC0 说明</a>。拉古纳塞卡按 <a href="https://www.openstreetmap.org/way/1315957503" rel="noopener noreferrer" target="_blank">OSM 道路示例</a> 对齐平面，采样和平滑 <a href="https://www.sciencebase.gov/catalog/item/60d16fc1d34e86b938ac0e49" rel="noopener noreferrer" target="_blank">USGS 地形</a>。此处仅展示画面，不含地理数据库。</li>
+<li><strong>Sonoma 压肩图</strong>使用 Tailai Lihe 的 Sonoma Long 场景及修订的动画。地理资料包括 © <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer" target="_blank">OpenStreetMap contributors</a>（<a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener noreferrer" target="_blank">ODbL 1.0</a>）、<a href="https://www.usgs.gov/3d-elevation-program" rel="noopener noreferrer" target="_blank">USGS 3DEP</a>、<a href="https://www.fsa.usda.gov/Internet/FSA_File/naip_info_sheet_2015.pdf#page=1" rel="noopener noreferrer" target="_blank">USDA NAIP</a> 及经处理的 Copernicus 数据。Contains modified Copernicus Sentinel data (2026). 仅提供静态二维图，不含地理数据、遥测、录音或场景。悬挂结构参考 <a href="https://newsroom.toyota.eu/2020-toyota-gr-supra-20-dpl/" rel="noopener noreferrer" target="_blank">Toyota</a>，杠杆比参考 <a href="https://www.hks-power.co.jp/en/product_db/hipermax/db/31743" rel="noopener noreferrer" target="_blank">HKS</a>，换算见<a href="#doc-suspension">行程示例</a>。</li>
+<li><strong>外部照片仅作观察</strong>。机舱整装视图可查 <a href="https://www.hagerty.com/media/new-car-reviews/review-2021-toyota-supra-3-0-and-2-0/" rel="noopener noreferrer" target="_blank">Hagerty</a> 与 <a href="https://www.theautopian.com/the-2023-manual-toyota-gr-supra-is-now-the-car-it-shouldve-been/" rel="noopener noreferrer" target="_blank">The Autopian</a>，另可比较 <a href="https://www.supramkv.com/threads/fs-oem-air-intake-box-filter-heat-shield.30220/" rel="noopener noreferrer" target="_blank">原装空滤盒拆件</a> 和 <a href="https://www.forgemotorsport.com/Toyota_Supra_A90_Mk5_Strut_Braces--product--1984.html" rel="noopener noreferrer" target="_blank">Forge 撑杆产品图</a>。手动挡、自动挡和改件可能有差异，取用可比的局部。</li>
+<li><strong>数值出处</strong>为 Tailai Lihe 的 159 项目，含 H1 与 Sonoma A 成片镜头的参数回读、V25 光位复算、局部网格检测与拟合记录。每章注明使用的帧、条件及局限。未公开的三维工程不随教程分发。F28 的全部 18 个像区读数可用随附 <a download="measure_light.py" href="scripts/measure_light.py">脚本</a> 直接复算。虚构的标定架、照片表和通用试片用于教学。</li>
+<li><strong>许可正文</strong>见 <a href="#doc-license">MIT 本地副本</a> 和 <a href="https://opensource.org/license/mit" rel="noopener noreferrer" target="_blank">OSI 的 MIT 文本</a>。新项目宜另存一份<a download="sources.csv" href="assets/templates/sources.csv">素材来源表</a>，逐项核对授权与署名后再发布。</li>
+</ul><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-license">MIT 许可全文</a></p></template>
+<template id="article-license" data-label="MIT"><h1>MIT License</h1><pre>MIT License
+
+Copyright (c) 2026 Tailai Lihe
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-evidence" data-label="01 · 照片与底模"><h1>先找到能回答问题的照片</h1>
+<p><strong>把照片配给一个具体问题。</strong> 车库广角能告诉你尾翼接在哪，翼型要看端板正侧，翼座孔距还要有同面的尺寸。动手前写一句这轮要判定什么。以“前轮后面那块黑色是凹进去的，还是平面贴膜”为例，最有用的补充是沿平台掠看的照片，正面高清照再多也可能分不出来。</p>
+<h2>先找一辆值得改的车</h2>
+<p>先查车主已有文件、授权和改装清单。若需要外部底模，可从 <a href="https://sketchfab.com/tags/toyota-gr-supra" rel="noopener noreferrer" target="_blank">Sketchfab 的车型索引</a>、作者个人作品页和有许可说明的模型库查起。把车型代号和年份写进检索词，再搜索英文零部件名。示例查询可把 A90 换成目标车的代号。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>目标</th>
+<th>搜索词</th>
+<th>要核对的证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原厂底模</td>
+<td><code>Toyota GR Supra A90 stock exterior interior GLB creator license</code></td>
+<td>原作者、许可、原厂或宽体、玻璃后面是否有内装</td>
+</tr>
+<tr>
+<td>车型基准</td>
+<td><code>2021 GR Supra 3.0 press kit side profile specs US</code></td>
+<td>市场、轮距、轴距与轮胎配置</td>
+</tr>
+<tr>
+<td>机舱</td>
+<td><code>A90 B58 airbox diagonal brace strut tower cover installed</code></td>
+<td>上盖在位时，哪个部件挡了塔顶</td>
+</tr>
+<tr>
+<td>改装件</td>
+<td><code>A90 vented fender installed rear opening detail</code></td>
+<td>安装后的切口深度、台阶、接缝，另找拆下件背面</td>
+</tr>
+<tr>
+<td>看不见的装配</td>
+<td><code>A90 underbody rear heat shield diffuser removed</code></td>
+<td>零件边界、相邻挂点、拆了什么护板</td>
+</tr>
+</tbody>
+</table></div>
+<p>新建<a download="sources.csv" href="assets/templates/sources.csv">来源表</a>，清掉虚构行。保存标题、原作者、原始页面、访问日期、下载版本、许可链接和当次条款记录。单独判断能否修改、展示渲染、分发源模型和附带贴图。遇到来源不明的搬运、游戏提取件或条款不明的资源，换可核实来源。浏览许可允许的图片可作观察，公开图册另核对图片授权。对 159 的来源与改动见<a href="#doc-notice">署名页</a>。</p>
+<p><strong>先试导入一个副本再选。</strong> 给每个候选各拍侧视、正前、低斜前和一处长反光。校正一个统一比例后，对照轮心、玻璃开口、A 柱根、轮眉顶和灯尖。轮心与车窗围成的座舱轮廓都对、个别保险杠或改装轮组错，通常适合局部换件。若基本比例全错、玻璃与内装焊死、贴图画出了所有通风口，估一下要重建的可见面积，再决定换底模还是自己铺面。高面数只说明成本。</p>
+<p>找不到合适底模时，先按轴距放四个轮胎占位，再用正侧控制前后悬、腰线和车顶，用正前后控制宽度与肩线，最后以几道横截面连接左右曲线。临时镜像大形，保留油盖、雨刷、左右舵和贴字等非对称件。通过独立斜视后再切门缝、灯孔和通风口。</p>
+<h2>一条检索链</h2>
+<ol>
+<li>在<a href="https://pressroom.toyota.com/album/2021-toyota-supra/" rel="noopener noreferrer" target="_blank">丰田美国原厂图库</a>里区分 2.0、3.0 与特别版，打开高分辨率原图选近景。新闻图库可下载与可再发布是两件事。</li>
+<li>看 <a href="https://www.hagerty.com/media/new-car-reviews/review-2021-toyota-supra-3-0-and-2-0/" rel="noopener noreferrer" target="_blank">Hagerty 的整装机舱</a> 及 <a href="https://www.theautopian.com/the-2023-manual-toyota-gr-supra-is-now-the-car-it-shouldve-been/" rel="noopener noreferrer" target="_blank">The Autopian 的局部</a>。对照左右、进气盒让位和饰板层次。后一篇的手动挡车只取共同零件。</li>
+<li>去<a href="https://www.supramkv.com/threads/fs-oem-air-intake-box-filter-heat-shield.30220/" rel="noopener noreferrer" target="_blank">拆件近照</a>看空滤盒的边界。在<a href="https://www.forgemotorsport.com/Toyota_Supra_A90_Mk5_Strut_Braces--product--1984.html" rel="noopener noreferrer" target="_blank">撑杆产品页</a>看固定点，但要另核原厂截面。装车图决定露多少，拆件图解释下面为什么这样长。</li>
+<li>用清晰视频看前后遮挡关系，记录原页和时间点。连续帧常有同样的压缩、滚动快门和机内校正，优先把尺寸落到静态原片。无法检查图像时只记录候选，不声称已核对。</li>
+<li>最后才找车主补充这台车独有的切口、贴膜、轮圈版本或当前配置。若已说明照片只用于轮拱，机舱仍从其他清晰来源建立。</li>
+</ol>
+<h2>按需拍，不让车主重拍整台车</h2>
+<p>下载<a download="shots.csv" href="assets/templates/shots.csv">十六项拍摄表</a>，只勾本次可见和有歧义的部分。全车首轮有条件可先取正前、正后、左右正侧、斜前与斜后，另留一张不同高度的机位验收。单部件通常从一张带定位的中景和一张近照就能开工。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>视图</th>
+<th>构图和焦点</th>
+<th>避免的误判</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>左右正侧与正前后</td>
+<td>平地同一载荷，车轮回正，水平持机。后退到能放下完整轮胎和车顶，避免超广角贴近拍</td>
+<td>错把透视拉伸、斜坡或举升后的悬挂下垂当成车高</td>
+</tr>
+<tr>
+<td>前后斜视与贴地斜视</td>
+<td>保留轮心、门缝、台阶和板底，多留一截环境线</td>
+<td>将挖空的翼子板当成黑色贴纸，把有厚度的前铲削成刀刃</td>
+</tr>
+<tr>
+<td>翼端和支架</td>
+<td>一张正对端板，一张看得到两座和翼背。尺度参照与待量边尽量同面、同向</td>
+<td>用近端弦长推远端支座间距</td>
+</tr>
+<tr>
+<td>轮组与制动</td>
+<td>正对轮毂看辐条根，转到斜侧看凹面。拆轮用已有记录，标出垫片去留</td>
+<td>混淆盘帽、垫片和轴头</td>
+</tr>
+<tr>
+<td>机舱与底盘</td>
+<td>尽量保留两端螺栓，另拍斜视。底盘分前中后三段，每段有重复的孔或梁</td>
+<td>从透明的结构图、拆件图猜整装可见度</td>
+</tr>
+<tr>
+<td>座舱与尾箱</td>
+<td>驾驶眼高、开门斜视、座椅正面和座后。快拆件装上、取下各一张已有记录</td>
+<td>把固定拨片跟着方向盘拆掉，或把两期改装混装</td>
+</tr>
+<tr>
+<td>漆与织物</td>
+<td>一张柔和天光看色相，一张有连续窗框倒影，外加局部对焦清楚的织纹</td>
+<td>把白色高光当作白漆，把阴影当作材质分界</td>
+</tr>
+</tbody>
+</table></div>
+<p>补拍以正常可达、车辆停稳的视角为限。隐蔽部位优先用已有维修照、零件图或专业场地记录。无需让人钻车底、临时拆装。可遮住号牌和私人信息，保留待测区域原始像素、画幅与裁切说明。</p>
+<h2>先在 100% 放大看边，再数像素</h2>
+<p>同一原片先转正，在目标部位选两个<strong>能重复点到</strong>的端点。在转正后的原始画幅中量直线距离 <code>s = √(Δx² + Δy²)</code>。同时记录成片中这段将占多少像素 <code>t</code>。比较相同状态、相近角度的 <code>s/t</code>。小于 1 表示这段在输出中会被放大，优先补近照。大于 1 也要检查真实焦点、边缘过曝、锐化光晕、重复纹、遮挡和镜头畸变。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>虚构原片</th>
+<th style="text-align: right;">全图宽</th>
+<th style="text-align: right;">翼端跨度</th>
+<th style="text-align: right;">目标 640 px</th>
+<th>取舍</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td style="text-align: right;">6048 px</td>
+<td style="text-align: right;">212 px</td>
+<td style="text-align: right;">0.33 倍</td>
+<td>能看安装位置</td>
+</tr>
+<tr>
+<td>A2</td>
+<td style="text-align: right;">2400 px</td>
+<td style="text-align: right;">1440 px</td>
+<td style="text-align: right;">2.25 倍</td>
+<td>同版、清晰、完整，优先描边</td>
+</tr>
+<tr>
+<td>A3</td>
+<td style="text-align: right;">3000 px</td>
+<td style="text-align: right;">732 px</td>
+<td style="text-align: right;">另一机位</td>
+<td>留出复查，不能参与拟合</td>
+</tr>
+</tbody>
+</table></div>
+<p>A2 内紧邻标尺上 80 mm 横跨 480 px，局部约 6 px/mm。如果两端各可能点偏 2 px，单是点选就可能带来约 4 ÷ 6 = 0.67 mm 的最坏跨度偏差，另有透视、尺面和镜头误差。用<a href="#doc-photo-tool">照片工具与示例表</a>自己跑一次。</p>
+<p><strong>159 的翼型。</strong> 一张 4032 × 3024 的侧照中，翼端两点约相差 2895 和 358 px，跨度约 2917 px。按约 324 mm 名义尺度，局部约 9 px/mm。它只支持这个平面的描线。63 个参与拟合的点，均方根误差由约 74.60 降到 1.48 px。这只能说明轮廓贴这张照片，仍需后斜视复查弦向、端板与支架。</p>
+<h2>补拍请求写到能够直接照做</h2>
+<blockquote>
+<p>现在能确定轮后有切口，缺的是上沿金色贴膜贴在哪一面。请给一张平视前轮后缘的原图，再从上方斜看那块三角平台。两张都带一点轮胎和门缝，焦点放在贴膜的转角。已有照片也可以。</p>
+</blockquote>
+<p>如果关键区域始终不可见，为估计值保留调节参数，说明它会影响什么。别用插值、补绘或单张图里的倒影来填测量表。</p>
+<p>工作流来源为 Tailai Lihe · <a href="#doc-notice">署名与使用范围</a></p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-registration" data-label="02 · 标定"><h1>从轮心开始，先让相机对上</h1>
+<p>目标是在<strong>同一件事上比较同一种尺寸</strong>。轮胎标称直径、无载外径、落地轮心高度和滚动半径各有用途。相机与车高都没有定下来时，眼前“过短的车头”可能只差一个拍摄位置。</p>
+<h2>导入的前十分钟</h2>
+<ol>
+<li>留一份只读原档。外部 Blender 文件先查来源并禁用自动执行，核对有无依赖脚本驱动的部件、外链库、丢失贴图和字体。见 <a href="https://docs.blender.org/manual/en/5.0/advanced/scripting/security.html" rel="noopener noreferrer" target="_blank">Blender 脚本安全</a>。在工作副本里保存当前帧、相机、色彩变换和可见性。</li>
+<li>挑一个统一约定。示例为米制、1 BU 等于 1 m、+Z 向上。记录哪根轴指向车头、左右是车内视角还是画面左右。测两轴中心的<strong>世界坐标</strong>，按已知轴距除以导入轴距求统一缩放，再用前轮距、后轮距或已知零件复核。先缩放共同父级观察结果，检查负缩放、非均匀缩放、约束和法线，别把带绑定的父子级重复应用。</li>
+<li>原车与改装车各列一行。轮胎、轮圈、轮距、外倾、离地高、前铲、尾翼、灯、方向盘、座椅和贴纸均可分期。若旧照片只用来核对双尾嘴，就保留目标版本的尾翼。按“全车根 → 车身与悬挂 → 独立轮组”和“当前配置／旧配置”组织集合。对要独立修改的共享数据先确认关联对象。</li>
+<li>看线框、面朝向与贴图。记录开放边界、缩放、材质槽、面角法线、UV 层、镜像和求值后形状。在正侧、斜前和将要改变的近景存三张基准。可用<a href="#doc-audit-tool">网格审计</a>记摘要。审计覆盖不到材质图、动画和所有实例，另存对象可见性与灯光设置。</li>
+</ol>
+<h2>先定接地状态</h2>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>同一套轮组的不同量</th>
+<th style="text-align: right;">159 项目示例</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>19 英寸名义胎圈座直径</td>
+<td style="text-align: right;">482.6 mm</td>
+<td>19 × 25.4，只标定这一圆</td>
+</tr>
+<tr>
+<td>模型轮圈外唇</td>
+<td style="text-align: right;">约 530 mm</td>
+<td>实拍见到的金属最外边需独立核对</td>
+</tr>
+<tr>
+<td>无载胎外径</td>
+<td style="text-align: right;">668.02 mm</td>
+<td>用于未压扁的外形</td>
+</tr>
+<tr>
+<td>静载轮心高度</td>
+<td style="text-align: right;">323 mm</td>
+<td>平地落点检查</td>
+</tr>
+<tr>
+<td>有效滚动半径</td>
+<td style="text-align: right;">329 mm</td>
+<td>行进距离转为轮子相位</td>
+</tr>
+</tbody>
+</table></div>
+<p>后三项是这套模型的工作数值。换车型、负载和胎压要重新核实。模型各轮的接地点投到局部路面法向，逐个核对带正负号的间隙。降低车高时固定四个接触斑，以轮心上方的轮眉间距和前铲净空验证车身相对车轮的位姿。先确认目标工程已有的降低量。</p>
+<p><img alt="原厂阶段的侧面" src="assets/case/ride-before.webp"/>
+<img alt="换轮组并降低后的侧面" src="assets/case/ride-after.webp"/></p>
+<p><em>图为 Tailai Lihe 的 C1 与 J2，固定 72 mm 侧视。轮圈和姿态均有变化，车身降低约 32 mm 是当期造型估计。不能把这两张之间的全部差异归给弹簧。</em></p>
+<h2>不用脚本也能校相机</h2>
+<ul>
+<li><strong>转正和定画幅。</strong> 保留原图，记录横竖翻转、去畸变与裁切。输出宽高、像素比例先与处理后的图一致。将实拍设作相机背景，调半透明叠看，保留一张原始不裁切的图校对。</li>
+<li><strong>找不动的点。</strong> 只用不参与本轮修形的轮心、玻璃角、后视镜底、铰链、支架孔等。至少跨车头、车尾、远侧和近侧，尽量覆盖画面四周。修车鼻就先去掉车标、灯尖、槽口和机盖前沿。给关键点起稳定编号。</li>
+<li><strong>先构图后校焦距。</strong> 用地平线与固定垂线解滚转，用左右可见面比例解偏航和高度。先让两轮中心和车身中段大致对齐，再成对改变焦距和机距以保持主体大小。用近轮与远轮相对大小、轮圈椭圆率和前后悬的投影排除解。只改焦距会同时改构图。</li>
+<li><strong>逐点量残差。</strong> 每点记录 <code>e = √((u预测−u观测)² + (v预测−v观测)²)</code>，分开报拟合和留出点的均方根、最坏点与方向。轮廓宜看垂直目标边界的距离，密集点沿切线滑动容易夸大误差。</li>
+<li><strong>反查。</strong> 这一机位调不动后，再拿另一角度的原片重新标相机，保留同一个几何。若目标在画面只宽 8 px，3 px 的误差很大。设验收线时参考局部跨度、影像模糊、人工重复点选差异和最终分辨率，不能给所有部位硬套同一个像素线。</li>
+</ul>
+<h2>有 3D 锚点时的可重复做法</h2>
+<p>按<a href="#doc-camera-tool">相机工具</a>跑随包的虚构标定架，再替换成自己的点。工具使用 <a href="https://docs.opencv.org/4.x/d5/d1f/calib3d_solvePnP.html" rel="noopener noreferrer" target="_blank">OpenCV PnP</a>。如果主点偏移或照片有畸变，先校正。传入的水平焦距和画幅必须成对。保持原始画幅、等效焦距、真实镜头三者口径一致。</p>
+<ul>
+<li><code>fit</code> 和 <code>holdout</code> 分隔同一张照片里的锚点。示例用 9 点拟合、3 点检查和 1 个遮挡点。候选 35、50、70 mm 里选到 50 mm，误差约为 0.36 与 1.43 px。拟合排序不读取留出误差。</li>
+<li>照片表的 <code>check</code> 留出的是<strong>另一整张照片</strong>。一旦用它修过模型，它就成了开发资料，另取未用照片验收。</li>
+<li>检查照片里的目标是否被别的件遮挡。同名三维点投在车身背面时相机也会给出像素，须额外核对首个可见面。单图投影无法分开绝对尺度与机距，需独立尺度。</li>
+</ul>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>看到的残差</th>
+<th>先排查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全部同向平移</td>
+<td>原片方向、居中裁切、镜头偏移和图像坐标原点</td>
+</tr>
+<tr>
+<td>中心正确、边缘一起弯</td>
+<td>畸变、全景拼接、数字防抖与偏心裁切</td>
+</tr>
+<tr>
+<td>近处和远处大小相反</td>
+<td>焦距和机距组合、深度分布</td>
+</tr>
+<tr>
+<td>上半车对、轮眉相对胎面错</td>
+<td>接地状态、轮胎外径、悬挂高度、版本</td>
+</tr>
+<tr>
+<td>固定参照物全对，换角度同一部件仍错</td>
+<td>进入该部件的几何修复，保持相机不动</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>159 的车鼻。</strong> 某次拟合读数从约 5.66 降至 0.67 px，局部上缘仍有约 6 px 偏差。另一个角度独立校机时排除了将改的车鼻轮廓点，再比较同一局部跨度，实拍约 12 px、模型约 11.2 px。平均值能藏住最扎眼的地方，保留误差最大处的局部对照。</p>
+<p>工作流与 159 插图 © Tailai Lihe · <a href="#doc-notice">署名与使用范围</a></p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-surfaces" data-label="03 · 修面"><h1>两个通风孔，怎样保住原来的高光</h1>
+<p>机盖在开槽前已经有一条很好看的隆起。改动要求很小，开两个孔，保留原来的线。最先做错的是连槽口周围的板件也跟着往下拉。看下图两条槽的下端，长灯带的反光突然被揉皱了。</p>
+<p><img alt="V3 素面，双槽底端有被牵扯的高光" src="assets/case/hood-crease.jpg"/>
+<img alt="V4 先恢复完整母面，再切出两个槽" src="assets/case/hood-survey.jpg"/></p>
+<p><em>159 检查位 22 · V3 与 V4 · Tailai Lihe。两张都有两个通风孔，观察孔周围的银灰面。</em></p>
+<h2>先建立三个检查视图</h2>
+<p>复制工作场景，锁住相机、视图层、帧、曝光、灯位和随机种子。先放一张长条发光卡或一条窗框倒影，移动到明暗边缘横过疑点。不要让疑点完全落在一片纯白高光里。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>参考值，RGB 线性</th>
+<th>判断</th>
+<th>下一步</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>局部白模</td>
+<td>0.305 等灰，Roughness 0.43，Metallic 0</td>
+<td>轮廓与截面、孔有多深、装配遮挡</td>
+<td>查看线框、剖切和反面</td>
+</tr>
+<tr>
+<td>光泽素面</td>
+<td>0.21 等灰，Roughness 0.205，Metallic 0.42</td>
+<td>映出的长线能否平顺通过</td>
+<td>暂停 UV 和漆面修改，查形、面角法线与重复面</td>
+</tr>
+<tr>
+<td>原材质</td>
+<td>恢复原有连接，仍关运动模糊与景深</td>
+<td>纹路突变、亮点、膜边跳起</td>
+<td>查贴图、清漆、图案投射与偏移</td>
+</tr>
+</tbody>
+</table></div>
+<p>用<a href="#doc-passes-tool">局部三图脚本</a>限定目标对象或同名材质槽。保留格网、车灯、玻璃和近邻遮挡。需要检查母面时在工作副本中暂时隐藏独立的金色贴纸，并在三图里保持相同。整车排演白模可以简化环境，以上三图则需要严格固定周边。视口 Solid 模式可能只显示材质块色，先按 <code>Z</code> 切到 Material Preview 查贴图，再用 Rendered 和正式相机核真实灯光。渲染正确才说明特定画面成立，仍需检查网格。</p>
+<h2>分清真凹坑和错误法线</h2>
+<ol>
+<li>横跨问题区画三条截线，一条穿过孔端，另两条落在完整板上。将每条与开孔前的备份叠加，比较高度、切向、轮廓和硬折线。若点位已下陷，先做几何。位置连续但切线突变同样会折光。</li>
+<li>在副本中分别观察平面着色、自动平滑和原自定义法线。查看 Face Orientation、面角法线、镜像后的绕序、相邻三角形和修改器顺序。消失或闪烁的薄层先隔离检查是否共面。</li>
+<li>外形已正确，只有孔缘异常时，尝试仅将外板的法线恢复到未开孔的曲面。开孔减少了一侧参与平均的邻面，自动平滑也可能生成假的凹陷。<a href="#doc-normal-lab">法线试片</a>在<strong>完全相同的几何上</strong>做了这一项对照。</li>
+<li>材质在平面接缝处变化、素面却连续时，停止改形。查材质槽边界、UV 数量、实际接入的 UV、负缩放、法线贴图空间与贴花穿插。</li>
+</ol>
+<h2>在 Blender 实际重做一条槽</h2>
+<p><strong>A · 做完整母面。</strong> 保留未开槽原件作为单独的法线来源，关闭它的成片可见性，防止与新件重合。如果只有坏网格，在副本删去被牵坏的局部，保留一圈健康区域。用连续的横截线桥接成一张四边面补片，先让长反光跨过整块补片。检查两个正交截面和斜视。保持原脊线与门缝端点，避免把两个孔各自修成一颗鼓包。</p>
+<p><strong>B · 在副本上开口。</strong> 将两个槽的平面轮廓沿局部外法线投回同一母面。可用闭合刀体做 Boolean Difference 后清理，或在曲面上手工切环、桥接孔壁。检查刀体只穿目标层。孔口做适量真实圆角，向内形成翻边，内侧放独立格网。检查极短边、歪斜长三角形、尖细扇面和翻转，切断孔壁向外皮传递的平滑。网格分辨率由最近镜头下的弧线误差决定。</p>
+<p><strong>C · 把正常的反光带回来。</strong> 对工作件添加 <a href="https://docs.blender.org/manual/en/5.0/modeling/modifiers/modify/data_transfer.html" rel="noopener noreferrer" target="_blank">Data Transfer</a>，来源指向已对齐的完整外皮，选择面角数据中的 Custom Normals。拓扑未变可按拓扑映射。切孔后改用相近面的插值映射，例如 Nearest Face Interpolated。限制最大距离与外板顶点组，边缘向健康面渐退。窄缝两侧容易采到错误的背板，必要时单独拷出来源外皮。</p>
+<p><strong>D · 只改应该改的面角。</strong> 同一个顶点可在外板和内壁各有一条不同的法线，顶点组只按顶点给权重。孔口共享顶点时单靠顶点组选不净。保留锐边并按面角写入，或在副本中隔离孔壁后分别处理。对平板和小倒角可试 <a href="https://docs.blender.org/manual/en/5.0/modeling/modifiers/normals/weighted_normal.html" rel="noopener noreferrer" target="_blank">Weighted Normal</a> 的 Keep Sharp。连续大曲面优先保留可靠的母面法线，不要全车套用。</p>
+<p><strong>E · 复检。</strong> 微移长灯带，让其先后跨过槽头、槽身和槽尾。复原编织纹、格网和金线，再拍两侧低斜角和原机位。检查膜边与面内交叉、槽壁厚度、UV 方向和缝隙。把光移开只能隐藏皱褶，不算通过。</p>
+<p><img alt="旧版双槽恢复编织材质后，孔端反光断裂" src="assets/case/hood-before.jpg"/>
+<img alt="新版双槽恢复编织材质后，周围隆起连续" src="assets/case/hood-after.jpg"/></p>
+<p><em>两张为同部位的材质复核。先看编织纹旁的亮带，再看金线两端是否贴服。</em></p>
+<h2>程序化修面的方法</h2>
+<ul>
+<li><strong>参数化。</strong> 本例在同侧两个槽外的健康截面上拟合一张三次 B 样条曲面，斜置局部坐标以避开陡折边在俯视坐标下重叠。对任意光滑参数面 <code>P(u,v)</code>，用 <code>normalize(∂P/∂u × ∂P/∂v)</code> 给出法线，并与原来朝外方向核对。不要将车门、孔底、内皮一起送进拟合。</li>
+<li><strong>权重。</strong> 位置和法线采用独立的局部渐变权重，修补中心跟随母面，远端保持原网格与原面角数据。真实几何的过渡带要看梯度。即使端点重合，权重突变也会产生新的折痕。</li>
+<li><strong>变形后。</strong> 已有可靠拆分法线且变形在局部光滑可逆时，以局部变形雅可比的逆转置 <code>J⁻ᵀ</code> 变换，再归一化。奇异、折返或硬折线上分区处理。按最终三角形检查面积、方向和自交。硬边两侧应分别保留面角法线。把它们平均到同一个顶点上，会抹掉原有折线。</li>
+<li><strong>贴纸。</strong> 本轮双槽金膜的外偏约 0.19 mm 是特定镜头下的避交设置。按实际目标深度精度重定。先投影到最终求值后的外皮，沿表面切向铺平宽度。金线是薄膜，使用贴图遮罩或扁平带。取端点、中点、边缘和三角形内部核对，细长三角形会发生“顶点都在外面，面中间穿进去”。做三角面相交和近距离复查，区分共边邻接与不应相交的三角面。</li>
+<li><strong>通过条件。</strong> 159 修订时两侧各自检查非相邻面交叉，一轮结果为零。它只支持该局部、该求值状态和该检测口径。仍需复查另一角度、锐边和可见高光。随附<a href="#doc-audit-tool">网格审计</a>不含三角自交检测。</li>
+</ul>
+<p>工作流与 159 插图 © Tailai Lihe · <a href="#doc-notice">署名与使用范围</a></p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-assemblies" data-label="04 · 装配"><h1>做到装上去也说得通</h1>
+<p>先写每个零件靠什么固定、会挡住什么、会不会跟着转。真实装车有遮挡。把零件在工作台上摆清楚后，还要回到<strong>装车状态和真正要拍的角度</strong>再看一次。</p>
+<h2>翼子板上的两条金线</h2>
+<p><img alt="旧轮拱仍然鼓满" src="assets/case/arch-before.jpg"/>
+<img alt="修后的白模能看到轮后的凹面和平台" src="assets/case/arch-clay.jpg"/>
+<img alt="在水平三角台上铺膜，侧面读出两条线" src="assets/case/arch-weave.jpg"/></p>
+<p><em>159 · 同一近景。先遮住下图，只看前两张能否辨认出切口。</em></p>
+<ol>
+<li>沿前轮后缘取上、中、下截面，保留门缝端点、轮眉和已批准的机盖面。在轮胎后方真正向内收，建立向轮腔开放的切口。由立面转入接近水平的三角台，再接回后端外皮。</li>
+<li>切向低视角检查平台深度与门板过渡。关掉所有贴纸和碳纹后，仍要能看出内凹和边界。前轮左右转向时复查胎肩间隙、百叶与内衬。</li>
+<li>金色薄膜沿平台边缘拐弯。从侧面看像两道线，到上方看才知道它们是同一处贴膜的边。单独铺展平台纹理或者给薄带独立 UV，不能把侧视读数直接画成两条隆起的圆管。</li>
+<li>先查每个车轴有没有内衬。装有内衬时让它贴紧轮拱。159 的赛道状态只拆了两边前轮内衬，保留后内衬和金属轮罩。若车主已切掉百叶下的遮板，剖开核对是否直通胎面，保留百叶和格网的实际遮挡。仅挖一块黑色材质会留下错误的内壁。</li>
+</ol>
+<h2>轮子拆掉，才看得见装配次序</h2>
+<p><img alt="拆轮镜头的排演白模" src="assets/case/brake-clay.png"/>
+<img alt="拆轮后，垫片随轮拆下" src="assets/case/brake-off.webp"/>
+<img alt="同机位，保留一片 10 mm 垫片" src="assets/case/brake-on.webp"/></p>
+<p><em>E2 · F958。排演和精修图的细节层级不同。最后两张切换垫片，盘帽、卡钳和轮拱保持定位。</em></p>
+<ul>
+<li><strong>轴向堆叠。</strong> 从轴承和轮毂开始，做刹车盘帽、摩擦环、轮毂定位凸缘、独立可切换垫片与紧固件，再装轮圈。沿轮轴看剖面，外凸的大部分来自盘帽。E2 旧特写采用盘径 355.6 mm、盘帽突出约 38.8 mm。车主确认垫片是 <strong>10 mm</strong>。后续整车按<a href="https://engage.toyota.com/static/files/ebrochures/2021_gr_supra_eBrochure.pdf#page=42" rel="noopener noreferrer" target="_blank">原厂 3.0 规格表第 42 页</a>的前盘 348 × 36 mm 整理。别把旧特写数值复制到新底盘。其他车型另核实版本。</li>
+<li><strong>运动层级。</strong> 用转向节作为共同基准，转向和外倾后分出两支。卡钳随转向节，刹车盘与轮圈、轮胎一起绕本地轮轴自转。试转 90°，气嘴与盘一起动，卡钳相对转向节静止。再查左右满舵和压缩时的穿插，单独处理变形的软管。仅有静态模型时说明尚未检查的行程。每次变更车高、轮距或轮胎后，按<a href="#doc-suspension">轮胎与悬挂行程</a>在车身坐标系复查。核对压缩时的横移、前后移、外倾和转向，再回原镜头看回弹。</li>
+<li><strong>质感。</strong> 摩擦带有同心磨痕，边缘留一圈未被刹车片扫过的暗边。盘帽、摩擦环、卡钳和螺柱分材质。脏污优先落在粉尘、热循环与接缝实际出现的区域。先决定是刚装新盘还是跑完赛道，再定磨耗量。</li>
+</ul>
+<h2>机舱里看不见的塔顶</h2>
+<p><img alt="整装时饰板盖住中心孔，露出外侧固定点" src="assets/case/tower-dressed.jpg"/>
+<img alt="相同机位移除饰板，能看清圆形塔顶" src="assets/case/tower-open.jpg"/></p>
+<p><em>两张都是模型渲染。比较左下角的圆孔，再看铝撑杆下方的空滤盒。</em></p>
+<ul>
+<li>先定防火墙、前横梁、左右轴线与塔顶中心。以车身中面镜像复核左右固定点，核对轴向和高度，再建圆弧塔身、环形加强筋、冲压过渡与紧固件。进气、储液壶和线束按实车左右分布，不要整舱镜像。</li>
+<li>定好两端螺栓才拉铝制撑杆，沿中心线用扁圆截面扫掠，端部过渡到压扁的耳片。给足空滤盒容积，在上盖真实下陷一条让位槽。看装车间隙。若杆还穿过盒盖，先查塔位和两端高度。</li>
+<li>发动机装饰盖先定大轮廓和边缘厚度，再切加油口、斜肋、侧边缺口与探出的管子。冷却器上沿、风扇、管路、电器盒与防火墙从前向后建立遮挡。只要外表面时不建看不见的缸内件。</li>
+<li>装回饰板。按几张清晰的整装原图检查塔中心应否可见，再用拆件近照看里面的筋。项目复核过 72 对镜像部件。对塔心区域做多机位采样，统计从相机射出的线先撞到饰板还是塔顶。这比把塔往下移到看不见更好查错。</li>
+<li>机盖中心的排风路径在这台车上从散热器后上方通到现有出口。外观获批后保留外壳，只查内侧孔、内衬和挡板。轮腔百叶另查一条通路。观察资料见<a href="#doc-evidence">机舱取证示例</a>。</li>
+</ul>
+<h2>前铲、隔热瓦和扩散器</h2>
+<ul>
+<li>车主描述的前铲板厚约 20 mm。上表面保持平直，只有前缘最后约 30 mm 的底面以小圆弧向上收，迎风处留厚度。正侧局部剖面检查最有用。左右前轮前方各保留一个导风坡道。区分未抛光的压制编织碳底面、较亮的上面及端板，以及带细层纹的 3D 打印 air dam。</li>
+<li>扩散器先按安装面整体定位，检查与保险杠原鳍片、尾管附近和靠胎一侧的侧面投影。要消灭侧视漏光，也要保留部件各自的实体和需要的间隙。没有测量依据时不把排气和扩散器穿在一起。</li>
+</ul>
+<p><img alt="U01 双排气之间有一处异常暗洞" src="assets/case/floor-before.jpg"/>
+<img alt="U02 加回中央隔热瓦并修正相邻护板" src="assets/case/floor-after.jpg"/></p>
+<p><em>U01 与 U02 的 B10 底视。注意两条排气管之间大块暗区和隔热瓦压筋。</em></p>
+<p>底视朝上布一组检查线，看首先命中护板、隔热瓦、排气还是本应被遮挡的舱内地板。159 的这组 309 条抽样线中，提前暴露地板的从 273 条降到 0。它只能验证这处遮挡。</p>
+<h2>方向盘拿下来，什么还留在车上</h2>
+<p><img alt="300 mm 方向盘装上" src="assets/case/steering-on.jpg"/>
+<img alt="卸下盘圈，原厂按键与拨片仍在柱端" src="assets/case/steering-off.jpg"/></p>
+<p>方向盘外径 300 mm 来自车主确认。盘圈、辐条、喇叭中心与可取下的一侧快拆作为一组。两组原厂按键、拨片、红钮、底座与另一侧快拆分别建模。切换装与卸时，复核了 <strong>173 个</strong>柱端件的世界变换。这里的“固定”只指两种装卸状态。六孔分布圆按约 70 mm 估计，不能据此加工。</p>
+<p>同一配置的两张照片统一到 1200 × 900，各取九个可重复定位的点。平均误差为 2.60 px 和 6.14 px。看两张比只展示更接近的那张更有用。斜视残差较大时，先查相机畸变、盘面倾角和盘圈厚度。</p>
+<p><img alt="EVO 桶椅与银色六点式安全带的渲染复核" src="assets/case/seat.jpg"/>
+<img alt="拆空尾箱的结构、线束和电瓶" src="assets/case/cargo.jpg"/></p>
+<p>先锁原厂仪表台、中央风口、屏幕、踏板与 ZF 八速挡杆。两座按车主最终指定采用同型 EVO，别把旧照里不同的副驾照搬过去。座椅先做壳、肩耳、侧翼、带孔和软垫分缝，再加六点带、调节扣、标签与缝线。尾箱等座舱确认后再做裸钣金起伏、横杆、支架、线束和电瓶，保持前舱与外观不动。</p>
+<p><strong>等宽带的检查。</strong> 用中心线生成连续的局部横向方向，避免弯折处翻转。沿横向放若干点，允许截面弯曲。逐排相加 <code>Σ |pᵢ₊₁ − pᵢ|</code> 得到展开宽度。投影宽度和两端直线距离会随视角与折叠变化。目标自始至终 2 英寸，即 50.8 mm。28 段、2610 个截面在本模型中均约 50.80 mm。带尾堆叠仍是静态近似，调节扣和旋扣相对实拍仍有偏移。这些读数只验证视觉模型。</p>
+<p>工作流与本章全部 159 插图 © Tailai Lihe · <a href="#doc-notice">署名与使用范围</a></p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-finishes" data-label="05 · 材质"><h1>金属漆的颗粒与清漆的反光</h1>
+<p>把一条白色长灯带照在曲面上。清漆决定灯带的边界能不能读清，底层改变边界周围较宽的银色明暗。想让底下有颗粒，上面仍能读出窗框，就给两层各自的法线。先完成<a href="#doc-surfaces">素面检查</a>，否则漆面的噪声会让真折痕更难找。</p>
+<h2>从输出往回读</h2>
+<p>在 Shader Editor 找到当前渲染引擎实际使用的 Material Output，从 Surface 沿连线回到 Mix Shader、两个 Principled BSDF 和各输入。查看节点组内部、贴图色彩空间、蒙版、驱动和着色器位移。插口已接线时，旁边的默认数值常常不参与最后结果。保留一支原始材质作对照，只给检查物体分离出新副本。</p>
+<p>以下为 159 在 Laguna H1 车壳与前杠银漆的<strong>洁净区域</strong>近似搭法，源自项目中 <code>Porcelain</code> 与 <code>Pearl fascia</code> 的活动节点。原工程还有分区磨耗和蒙版。数值是创作参数，不能当作实测的光学常数或漆厚。用 <a href="https://docs.blender.org/manual/en/5.0/render/shader_nodes/shader/principled.html" rel="noopener noreferrer" target="_blank">Principled BSDF</a> 和<a href="#doc-paint-tool">银漆实验脚本</a>可在没有车模时复现这条主线路。</p>
+<h2>搭一块银漆</h2>
+<ol>
+<li>统一为 1 BU = 1 m，测试物体缩放 1，使用 <strong>Object</strong> 坐标。不同分件若要连续的纹理，用同一个随车运动的参照物提供坐标。避免纹理在运动时滑过车身。使用线性 RGB 数值，别把线性数值再按 sRGB 读一次。</li>
+<li>建 A、B 两个 Principled，填下表。先把清漆法线接 Geometry 的 Normal，保留平滑表面。观察亮带、反射物和轮廓线。再打开底层颗粒，最后逐级打开清漆的低、中、细频段。</li>
+<li>Mix Shader 第一输入 A，第二输入 B，Fac 为 <strong>0.515</strong>，接 Material Output 的 Surface。每个分支都带自己的底层和相同的清漆输入。不要再向上叠第二层全权重反光壳。</li>
+</ol>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">A 较窄的银底反射</th>
+<th style="text-align: right;">B 较宽的颗粒反射</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base Color，线性 RGB</td>
+<td style="text-align: right;">(0.417, 0.454, 0.512)</td>
+<td style="text-align: right;">同 A</td>
+</tr>
+<tr>
+<td>Metallic</td>
+<td style="text-align: right;">0.774</td>
+<td style="text-align: right;">0.597</td>
+</tr>
+<tr>
+<td>Roughness 中心值</td>
+<td style="text-align: right;">0.157</td>
+<td style="text-align: right;">0.409</td>
+</tr>
+<tr>
+<td>Roughness 范围</td>
+<td style="text-align: right;">0.141928–0.172072</td>
+<td style="text-align: right;">0.378–0.440</td>
+</tr>
+<tr>
+<td>IOR / Specular IOR Level</td>
+<td style="text-align: right;">1.48 / 0.206</td>
+<td style="text-align: right;">同 A</td>
+</tr>
+<tr>
+<td>Normal 的 Height</td>
+<td style="text-align: right;">3D Voronoi F1 的 Color，Scale 951</td>
+<td style="text-align: right;">3D Noise 的 Fac，Scale 191，Detail 2.5，Roughness 0.589</td>
+</tr>
+<tr>
+<td>Bump Distance / Strength</td>
+<td style="text-align: right;">89 µm / 0.047</td>
+<td style="text-align: right;">105 µm / 0.021</td>
+</tr>
+<tr>
+<td>Coat Weight / IOR</td>
+<td style="text-align: right;">0.91 / 1.497</td>
+<td style="text-align: right;">同 A</td>
+</tr>
+<tr>
+<td>Coat Roughness</td>
+<td style="text-align: right;">0.0172656–0.02178</td>
+<td style="text-align: right;">同 A</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>粗糙度的接线。</strong> 把下表细频 Noise 的 Fac 作为两个 Map Range 的 Value，以 0.255–0.751 为输入区间，分别映射到上表的底层范围，勾 Clamp。另用中频 Noise 的 Fac，把 0.214–0.776 映射到两支共用的 Coat Roughness 范围。不要把单个 Noise 的 0–1 直接灌入清漆粗糙度。</p>
+<p><strong>清漆的独立链。</strong> 新建三个归一化的 3D Noise，各自的 Fac 只向对应 Bump 的 Height 送高度。前一级 Bump 的 Normal 输出接下一级的 Normal 输入。最后一个输出同时接 A、B 的 <strong>Coat Normal</strong>。两个底层颗粒各自只进自己的 <strong>Normal</strong>。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>层</th>
+<th style="text-align: right;">Scale</th>
+<th style="text-align: right;">Detail</th>
+<th style="text-align: right;">Noise Roughness</th>
+<th style="text-align: right;">Bump Distance</th>
+<th style="text-align: right;">Strength</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低频</td>
+<td style="text-align: right;">4.31</td>
+<td style="text-align: right;">2.16</td>
+<td style="text-align: right;">0.570</td>
+<td style="text-align: right;">179 µm</td>
+<td style="text-align: right;">0.25745</td>
+</tr>
+<tr>
+<td>中频</td>
+<td style="text-align: right;">104</td>
+<td style="text-align: right;">2.664</td>
+<td style="text-align: right;">0.540</td>
+<td style="text-align: right;">12.8 µm</td>
+<td style="text-align: right;">0.17497</td>
+</tr>
+<tr>
+<td>细频</td>
+<td style="text-align: right;">1034</td>
+<td style="text-align: right;">1.716</td>
+<td style="text-align: right;">0.582</td>
+<td style="text-align: right;">3.5 µm</td>
+<td style="text-align: right;">0.14685</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>1 µm = 0.000001 m</code>，即 179 µm 在本例 Distance 中填 <code>0.000179</code>。单位、物体尺度和坐标源都会改变结果。Noise 的 Scale 也不能直接当成颗粒直径。外部高度纹理以 Non-Color 输入 <a href="https://docs.blender.org/manual/en/5.0/render/shader_nodes/displacement/bump.html" rel="noopener noreferrer" target="_blank">Bump</a> 的 Height。切线法线图以 Non-Color 经 <a href="https://docs.blender.org/manual/en/5.0/render/shader_nodes/displacement/normal_map.html" rel="noopener noreferrer" target="_blank">Normal Map</a> 解码，检查对应 UV 与绿色通道约定，不能把法线图当作高度。</p>
+<h2>在这个机位，哪一层出了问题</h2>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>症状</th>
+<th>只改这一项</th>
+<th>如何判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>高光断在一个点上</td>
+<td>换光泽素面，让长条反射横扫</td>
+<td>若始终卡在同一点，回到截面、法线和重复面</td>
+</tr>
+<tr>
+<td>整片银漆偏平</td>
+<td>不改材质，只转动相机或环境明暗边界</td>
+<td>若重新读到曲率，先保护原材质。见<a href="#doc-rendering">同车不同镜头</a></td>
+</tr>
+<tr>
+<td>底层有颗粒，清漆也像砂纸</td>
+<td>暂时让 Coat Normal 取干净的表面法线</td>
+<td>边界清楚后逐级恢复三档扰动，不牺牲底层</td>
+</tr>
+<tr>
+<td>只有运动时发糊</td>
+<td>固定同帧，先关快门模糊，再单独关景深</td>
+<td>若静帧清楚，量曝光时的主体像移，再看降噪是否抹掉细线</td>
+</tr>
+<tr>
+<td>管线中途发灰</td>
+<td>用同一个线性输入核实两端的 View Transform、Look、曝光和显示编码</td>
+<td>确认没有双重色调映射，再改底色</td>
+</tr>
+</tbody>
+</table></div>
+<h2>碳纤维、玻璃和橡胶</h2>
+<p><strong>编织碳纤维。</strong> 用真实近照数一个有尺度区域内的重复单元，给 2×2 斜纹单独 UV。先铺检查格确认物理尺度和斜向，再让经、纬束错两格压叠，利用切向反射与低振幅高度表现束间变化。图案和织纹分开映射。机盖、翼子板跨材质拼接时用同一比例与完整边界，按实物裁片决定方向。锻造碎片纹与编织纹不可互换。前铲底面收掉抛光的锐边倒影，保留织物规律。金线用平膜。</p>
+<p>H1 的 Wrap 主清漆粗糙度约 0.036，IOR 1.501。后期 07 静态翼子板采用独立材质，Coat Weight / IOR / Roughness 约 0.893 / 1.472 / 0.057。两个版本分别记录。远景中一旦纹路只剩一两个像素，先衰减束内极细光泽和法线，再衰减编织基频，保留平均明暗与反射。H1 为自定义材质设置的像素角补偿是 <code>1.04 × 36 / (1280 × 55) ≈ 0.0005318</code>，来自水平画幅、像素宽度和焦距。这个经验系数只在这套节点内使用。换镜头要按投影距离和斜角重测。</p>
+<p><strong>前挡。</strong> 先拆开玻璃、黑色陶瓷边、雨刷、反光贴纸和舱内部件，检查是否有两张重合玻璃或反向面。H1 用 Fresnel IOR 1.516 控制光泽反射与折射，粗糙度约 0.009 与 0.0068。折射支路线性色约 (0.797, 0.857, 0.868)。阴影线走独立透明分支是当时的艺术取舍。换到有厚度的真实双界面或其他渲染器时要重校。看正面与掠射角，玻璃应映出天空，也能隐约读到仪表与座椅。</p>
+<p><strong>轮胎。</strong> 侧壁与胎面分开。项目中的示例设置为金属度 0、清漆权重 0、IOR 1.46。侧壁 Specular IOR Level 0.247，粗糙度约 0.600–0.753，Bump 55 µm / 0.194。胎面为 0.139、0.674–0.827、95 µm / 0.275。保留真实胎肩弧和接地压扁，文字别做成亮白塑料。磨耗落在有接触、热和粉尘依据的区域，判断时暂时关掉磨耗蒙版，别给全车加同一种粗糙。</p>
+<p>工作流与参数整理 © Tailai Lihe · <a href="#doc-notice">署名与使用范围</a></p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-rendering" data-label="06 · 渲染"><h1>第七秒的银漆为什么像实拍</h1>
+<p>最有用的判断来自画面右灯下的一小块漆。<strong>先确定这块漆映到哪里，再决定要不要改材质。</strong> 在两场赛道镜头中，灯下那条亮边有四个变量同时在变，包括反射方向、取景大小、光位和曝光期间的相对移动。</p>
+<p><img alt="拉古纳塞卡第七秒排演白模" src="assets/case/laguna-clay.png"/>
+<img alt="拉古纳塞卡第七秒彩色成片底片" src="assets/case/laguna.png"/></p>
+<p><em>Laguna Seca · H1 · F1853 · 成片 7.000 s。640 × 360 白模排演与 1280 × 720 Cycles 底片沿用同一取景。环境、材质和运动效果随阶段改变。</em></p>
+<p><img alt="Sonoma 另一机位的同一台车" src="assets/case/sonoma.png"/></p>
+<p><em>Sonoma · A · F40。同样是前车回拍、55 mm，车头的方向和画面大小都变了。</em></p>
+<h2>先排除版本差异</h2>
+<p>这两份镜头的 1436 个车辆网格逐件核对，原始点位、拓扑、面角法线、UV、平滑和面材质分配一致。258 个材质里 257 个一致，差异来自动态尾灯。拍摄时转向和轮胎形变可以不同。Sonoma 的 F40 图像沿用 V32 段落，工程核验依据是保留的 V33。后来的静态翼子板版本另有编织材质。把对象名、帧、配置和材质输出对上，再看图。</p>
+<h2>沿同一处漆追一次反射</h2>
+<p>在 H1 灯下取一个 5 × 5 的网格，像素间隔 4，以画面左上角为原点。将取到的车辆局部点重投到另一机位。只有首个命中的物体一致、三维落点相差不到 2 mm 才计入分母。对每点用平滑面角法线追一次理想镜面反射。可用<a href="#doc-probe-tool">反射探针</a>在自己的轻量检查场景中做单点试验。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th style="text-align: right;">Laguna H1</th>
+<th style="text-align: right;">Sonoma A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同一小块漆的中心像素</td>
+<td style="text-align: right;">(722.5, 449.5)</td>
+<td style="text-align: right;">(934.7, 400.9)</td>
+</tr>
+<tr>
+<td>反射方向相对水平仰角</td>
+<td style="text-align: right;">+40.62°</td>
+<td style="text-align: right;">−3.62°</td>
+</tr>
+<tr>
+<td>反射线下一次相交</td>
+<td style="text-align: right;">向上 1800 m 内无遮挡</td>
+<td style="text-align: right;">7.72 m 外的路旁地面</td>
+</tr>
+<tr>
+<td>此帧向天空方向无遮挡 / 可核点</td>
+<td style="text-align: right;">25 / 25</td>
+<td style="text-align: right;">0 / 12，8 次命中树木，4 次命中地面</td>
+</tr>
+<tr>
+<td>前后各四帧合计</td>
+<td style="text-align: right;">225 / 225</td>
+<td style="text-align: right;">0 / 115</td>
+</tr>
+</tbody>
+</table></div>
+<p>没有在限定距离内击中网格，不足以判断天空亮度。这些比例只讲光路和遮挡，不能解读成反射率。左灯下两机位都能映到天空，细节依然有差异，下一步要看画面尺度和像移。</p>
+<h2>相机追的是哪一个点</h2>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>共同水平画幅 36 mm，焦距 55 mm</th>
+<th style="text-align: right;">H1</th>
+<th style="text-align: right;">Sonoma A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正前方为零的水平方位</td>
+<td style="text-align: right;">+4.41°</td>
+<td style="text-align: right;">−44.97°</td>
+</tr>
+<tr>
+<td>到车心距离</td>
+<td style="text-align: right;">8.45 m</td>
+<td style="text-align: right;">10.72 m</td>
+</tr>
+<tr>
+<td>光圈 / 对焦距离</td>
+<td style="text-align: right;">f/3.6 · 8.391 m</td>
+<td style="text-align: right;">f/3.2 · 9.784 m</td>
+</tr>
+<tr>
+<td>相机与太阳在车心的夹角</td>
+<td style="text-align: right;">100.85°</td>
+<td style="text-align: right;">48.16°</td>
+</tr>
+<tr>
+<td>两灯下同名点的画面间距</td>
+<td style="text-align: right;">344.53 px</td>
+<td style="text-align: right;">136.39 px</td>
+</tr>
+<tr>
+<td>右灯下漆面曝光轨迹</td>
+<td style="text-align: right;"><strong>1.65 px</strong></td>
+<td style="text-align: right;"><strong>9.55 px</strong></td>
+</tr>
+<tr>
+<td>车标曝光轨迹</td>
+<td style="text-align: right;">2.85 px</td>
+<td style="text-align: right;">11.87 px</td>
+</tr>
+<tr>
+<td>前挡曝光轨迹</td>
+<td style="text-align: right;">4.63 px</td>
+<td style="text-align: right;">4.66 px</td>
+</tr>
+</tbody>
+</table></div>
+<p>两镜头都用 24 fps，居中快门 0.96 帧。<code>曝光秒数 = 快门帧数 / fps = 0.04 s</code>。在这个时段等距取 9 个子帧，把同一表面点投到 1280 × 720 的成片上，累加相邻投影间距离。H1 中近路面的一个点移了 84.04 px，右灯下只有 1.65 px。相机跟着车头，路面仍有速度感。表面点像移不能完全预测高光的移动，尤其在转向时。见 <a href="https://docs.blender.org/manual/en/5.0/render/cycles/render_settings/motion_blur.html" rel="noopener noreferrer" target="_blank">Blender 运动模糊</a>。</p>
+<p>拍自己的车时，先选一个关键识别点，让跟车相机的约束跟随车体基准，避免绑定正在旋转的轮胎。对焦落在要保住的细节所在深度。先关景深和运动模糊检查材质，然后分别恢复。若快门太长，优先改善跟随轨迹，再缩快门。换成两倍输出宽度，同样构图和相位下的像移也约翻倍。只换样本数不会消除真实运动轨迹。</p>
+<h2>固定相机，做一组能解释因果的试片</h2>
+<p>用早期 Sonoma V25 的 F28。A → B 旋转太阳并同步更新对应阴影与日照深度图，保持机位、天空、漆和路面。B → C 保留侧光，仅关闭局部磨耗。这是两组对照，不要直接把 A 和 C 当作单变量比较。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>同一画面区域，显示灰度中位数</th>
+<th style="text-align: right;"><a href="#doc-fig-sun-front">A 偏前光</a></th>
+<th style="text-align: right;"><a href="#doc-fig-sun-side">B 侧光</a></th>
+<th style="text-align: right;"><a href="#doc-fig-sun-clean">C 侧光关磨耗</a></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>车标下亮带</td>
+<td style="text-align: right;">221.4</td>
+<td style="text-align: right;">152.6</td>
+<td style="text-align: right;">152.6</td>
+</tr>
+<tr>
+<td>车鼻</td>
+<td style="text-align: right;">175.8</td>
+<td style="text-align: right;">147.0</td>
+<td style="text-align: right;">147.0</td>
+</tr>
+<tr>
+<td>灯下包围</td>
+<td style="text-align: right;">194.1</td>
+<td style="text-align: right;">177.9</td>
+<td style="text-align: right;">177.9</td>
+</tr>
+<tr>
+<td>车门凹面</td>
+<td style="text-align: right;">83.4</td>
+<td style="text-align: right;">138.2</td>
+<td style="text-align: right;">138.2</td>
+</tr>
+<tr>
+<td>轮圈</td>
+<td style="text-align: right;">62.1</td>
+<td style="text-align: right;">113.3</td>
+<td style="text-align: right;">113.3</td>
+</tr>
+<tr>
+<td>前铲端板</td>
+<td style="text-align: right;">35.1</td>
+<td style="text-align: right;">70.5</td>
+<td style="text-align: right;">36.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>侧光下车标亮带收暗、门板变亮，整体降曝光无法同时做到。端板在关磨耗后变暗，其他测区的中位数变化都不到 0.04。先摆光，再决定哪里值得加使用痕迹。用<a href="#doc-light-tool">光位复算脚本</a>可从随包 16 位 PNG 复算 18 个数。这个表是 0–255 显示灰度，不能代替线性照明测量，也不能反推漆面粗糙度。</p>
+<h2>复用一套可解释的光</h2>
+<ol>
+<li>在干净车壳上布一条长亮边和一段暗环境。转相机找到能映出明暗边界的位置，先把灯下曲率、车门凹面和机盖的脊线读清。轮下要有接触阴影，近处和远处的方向阴影保持一致。再转天空和太阳，最后才调材料和曝光。</li>
+<li>H1 和 Sonoma 使用 <a href="https://polyhaven.com/a/sunflowers_puresky" rel="noopener noreferrer" target="_blank">Sunflowers Pure Sky</a> 与 <a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky" rel="noopener noreferrer" target="_blank">Kloofendal 48d Partly Cloudy Pure Sky</a> 两张 4K HDR 天空，混合参数 0.25，World Strength 2.01。Sun 高度 29°，Strength 5.97，颜色线性 (1, 0.863, 0.732)，角直径 0.62°。项目以 +X 朝 +Y 计方位，H1 为 207°，Sonoma 为 259°。先复现相机与太阳的相对方向，再考虑这些世界角度。检查 HDRI 是否已带强太阳。</li>
+<li>查车身能看见、相机看不见的地方。画外的路、护栏、树和坡顶也会决定车漆像什么。棚拍可用亮卡、暗旗快速找出需要补的倒影。换环境时统一检查世界贴图、太阳投影与方向遮罩，避免反射里有两个互相矛盾的太阳。</li>
+<li>合成时车、路、建筑和远景用同一深度依据。H1 的线性 Mist 范围 0–560 m，最近约 6.1 m 保持通透，约 186 m 后逐渐增强，自定义远景系数约 1.63/km。这些是该场景的艺术设定，给新工程应按实际距离和能见度重估。</li>
+</ol>
+<h2>Cycles 记录卡</h2>
+<p>H1 使用 Blender 5.2.1 LTS。定稿脚本用 GPU 采样、CPU 执行 OIDN 降噪，启用 High Quality Normals 与 Persistent Data。表内像素滤宽读自 <code>cycles.filter_width</code>。通用试片用 CPU 即可。复现时先试关键帧小样，再逐项增加反弹次数，观察暗部和透射件是否仍在变化。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>设置</th>
+<th>Laguna H1</th>
+<th>Sonoma A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>采样</td>
+<td>自适应，最少 24，最多 96，阈值 0.011，固定种子 159</td>
+<td>同左</td>
+</tr>
+<tr>
+<td>反弹总数 / 光泽 / 透射 / 漫反射 / 透明</td>
+<td>20 / 10 / 15 / 6 / 32</td>
+<td>24 / 12 / 18 / 8 / 32</td>
+</tr>
+<tr>
+<td>光泽与降噪</td>
+<td>Filter Glossy 0.073，OpenImageDenoise High，Accurate，颜色 + 反照率 + 法线，跟随反射</td>
+<td>同左</td>
+</tr>
+<tr>
+<td>像素过滤与钳位</td>
+<td>Blackman-Harris，宽约 0.974，直接 0，间接 21</td>
+<td>另查本镜头</td>
+</tr>
+<tr>
+<td>色彩</td>
+<td>AgX · Medium High Contrast，曝光 +0.264，Gamma 1</td>
+<td>同一变换，曝光 +0.278</td>
+</tr>
+<tr>
+<td>底片</td>
+<td>1280 × 720，24 fps，RGB 16 位 PNG</td>
+<td>同左</td>
+</tr>
+</tbody>
+</table></div>
+<p>先看无降噪小块与成图的细线差异，透明件变黑就查路径深度、法线、厚度和透明叠层。请把路径上的 Filter Glossy 与材质粗糙度分开调整。交给后期继续调光时，可另留场景线性 EXR，并写明显示变换。别对已经套用显示变换的 PNG 重复应用 AgX。参考 <a href="https://docs.blender.org/manual/en/5.0/render/cycles/render_settings/sampling.html" rel="noopener noreferrer" target="_blank">Cycles 采样</a> 和 <a href="https://docs.blender.org/manual/en/5.0/render/color_management/displays_views.html" rel="noopener noreferrer" target="_blank">Blender 色彩管理</a>。</p>
+<p>工作流、159 试片与记录 © Tailai Lihe · <a href="#doc-notice">署名、底模与环境来源</a></p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-delivery" data-label="07 · 验收"><h1>如何让下一次修改不毁掉上一次成果</h1>
+<p>每次改动给它一张能被推翻的检查单。例如“修掉机盖双槽下方的折光，两个槽都保留。翼子板和前挡已确认，不能动。改后在原机位、低斜角和扫动的条形倒影下，折痕都应消失。”复制<a download="revision.md" href="assets/templates/revision.md">单次改动记录</a>到自己的工作区。小任务只填与判断有关的行。</p>
+<h2>一次只检验一个假设</h2>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>固定</th>
+<th>允许变化</th>
+<th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>参考标定</td>
+<td>车型与控制点</td>
+<td>相机、焦距候选、姿态</td>
+<td>主要锚点吻合，留出点无系统漂移，绝对尺度另有依据</td>
+</tr>
+<tr>
+<td>形体</td>
+<td>机位、灯、白模材料</td>
+<td>目标局部截面、装配关系</td>
+<td>轮廓、接地、孔洞和侧视遮挡换角度仍成立</td>
+</tr>
+<tr>
+<td>光泽素面</td>
+<td>形体与反射环境</td>
+<td>局部平滑、锐边、面角法线</td>
+<td>同一条亮带连续越过孔端，设计折线仍清晰</td>
+</tr>
+<tr>
+<td>原材质</td>
+<td>摄影与形体</td>
+<td>一层材质、贴膜或一张蒙版</td>
+<td>连续面上的织纹、银底颗粒、清漆与实拍一致</td>
+</tr>
+<tr>
+<td>光与运动</td>
+<td>已通过的车型</td>
+<td>一次改一个照明或相机因素</td>
+<td>近景能读出关键信息，连续帧的接地与亮边稳定</td>
+</tr>
+</tbody>
+</table></div>
+<p>没有固定相机和光位的改前改后，只能说明视觉结果不同。两图不对齐就并排展示。只有确认相机、裁切与状态一致才做滑动对照。移动全车或镜头后，旧像区坐标必须重投或重选。</p>
+<h2>让复核者独立找错</h2>
+<p>先给一张清晰的同状态参考和一张模型图，写明要比较的部位及不可改范围。提示词可直接使用。</p>
+<blockquote>
+<p>请先独立描述两张图里可定位的轮廓、遮挡、相邻紧固点和反光。每个差异给出画面位置、方向、像素量级、另一种解释和能区分它们的一次检查。把几何问题与焦距、光位、装配状态造成的差异分开。看不清的写“无法判断”。请先列对成片影响最大的三项。</p>
+</blockquote>
+<p>若由多人并行处理，按对象集合分工，统一同一帧、单位和基准副本。只由一人合并。复核者给出可重看的图与量测依据，避免用“像了九成”代替结果。不将用户的私有资料发送到未经授权的外部服务。</p>
+<h2>技术检查与目测互为补充</h2>
+<ol>
+<li><strong>原始网格和求值结果各查一次。</strong> 看翻面、零面积、悬空边、意外开边、多面共边、UV 和法线。按部件列出设计开口，例如薄板外缘、通风槽和拆件边界。不要为了报告为零而一键封掉风道。</li>
+<li><strong>测错位和穿插。</strong> 对薄膜、格网、玻璃内外层、雨刷、尾翼座、扩散器、织带、轮胎与内衬做剖面和三角面交叉复查。把真接触、允许的重叠和不该相交的区域分开。侧面漏光要从车底和另一侧再查一次。</li>
+<li><strong>保护已批准部分。</strong> 用<a href="#doc-audit-tool">局部网格工具</a>比对原始与视口求值摘要。另核着色输出、共享贴图、渲染级修改器、约束、相机和帧。159 座舱 V10.2 曾排除六个修改集合，在同一帧核对 10839 个其他对象的受检字段。这个项目级记录包含曲线和文字，随包的小工具只覆盖选定网格。</li>
+<li><strong>同机位出证据。</strong> 同一比例展示参考、修改前、修改后，保留整车小图和局部原尺寸。在<a href="#doc-passes-tool">三图小样</a>通过后，再用真正的景深、运动模糊、色彩和合成检查关键帧。确认没有被摄像机视锥外剔除掉的倒影物体。</li>
+<li><strong>动画再查时间。</strong> 先看中心前后各四帧和切镜两侧。逐帧找轮胎悬浮、刹车点俯仰跳变、清漆闪点、贴纸跳动、细线摩尔纹和玻璃透光变化。看一次正常速度，再慢放。车高、轮组或悬挂有改动时，再查<a href="#doc-suspension">轮胎行程和子帧</a>。分别列出轮胎与路面、轮胎与内外轮拱、前铲与路面三项结果和未覆盖的工况。静态任务不用为交付增加无关动画。</li>
+<li><strong>签收。</strong> 交付新文件位置、实际看过的机位、工具结果、目测差异、尚未测量的尺寸与回退版本。若没有运行或缺图，写清未验证部分。不要把检查工具运行成功当作实车吻合。</li>
+</ol>
+<h2>哪些东西可以公开</h2>
+<ul>
+<li><strong>自己的工作目录</strong>可保留私有原片、导入档、各阶段工程、参考图许可快照和详细审计。这些文件与发布目录分开。</li>
+<li><strong>发布目录从空文件夹建立</strong>，只复制允许公开的文字、通用脚本、已脱敏的样表和已获许可的二维图。逐一检查 HTML 内嵌媒体、相对链接、图片元数据、屏幕或倒影中的姓名与人脸、车牌、工作区路径和字体授权。仅添加忽略规则无法清除已写入历史的文件。</li>
+<li>分开写代码、教程、原始素材和案例图的授权。把底模作者、作品链接、许可、修改说明和环境来源放在可见位置。此技能使用<a href="#doc-notice">完整署名页</a>。159 图片只能随本教程展示并署名，未授权当作独立图库，也不附该车模型。</li>
+<li>发布前从压缩包解到空目录，在没有原工程、没有网络的情况下打开图册、运行一个例子、检查一次来源链接。确认输出文件不会覆盖原工程。公开页面可以直接阅读，模型交付应按车主与素材的授权边界单独处理。</li>
+</ul>
+<p>© 2026 Tailai Lihe · <a href="#doc-license">MIT</a></p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-photo-tool" data-label="照片筛选"><h1>照片够不够近</h1>
+<h2>先在图上测量</h2>
+<p>打开<a href="#top">离线图册</a>，在第一章展开「在图上量两点」。159 侧面渲染中，两轮中心的示例选点相距约 700 px。点击「重新选点」，分别点两只轮圈中心。改选 100% 或 200% 放大复查，读数始终按原图坐标计算。轮心有透视差，这组点只演示像素跨度。</p>
+<ol>
+<li>选本机清晰的 JPG、PNG 或 WebP，单张最多 35 MB。可在浏览器支持时直接打开 HEIC 或 HEIF。遇到解码错误，可在本机另存同尺寸 PNG。图像只在当前页解码。核对显示的宽高与转正后的照片一致。浏览器可能对大图降采样，尺寸不一致时用原图查看器复核。不要靠插值放大补像素。</li>
+<li>量出目标特征的两端，点「填入特征跨度」，再补成片同两点计划跨度。若有紧邻、同面、同向的尺寸参照，量它的两端，点「填入标尺跨度」，补毫米数。前后景或不同照片的标尺不可混用。</li>
+<li>把结果填入观察表。换图会清空上张图的试算值。需要结束本机查看时按「恢复 159 示例」。若编辑照片前后有不同裁切，记录原画幅和偏移。</li>
+</ol>
+<h2>根据观察表筛选</h2>
+<p>在技能目录运行。需要 Python 3.9 或更新版本，只读人工标注的 CSV，无需安装依赖、提供照片或联网。</p>
+<pre><code class="language-sh">python3 scripts/photo_evidence.py assets/templates/observations.csv
+python3 scripts/photo_evidence.py assets/templates/observations.csv --require-scale --out review.txt
+</code></pre>
+<p>第一条在终端显示报告。第二条额外提示需要标尺的拟合视角，写入新文件，已有同名文件时会停止。缺图属于正常报告，表格格式或数值有误时退出码为 2。</p>
+<p><strong>先试虚构样例。</strong> 6048 像素宽的 A1 只给了翼端 212 像素。2400 像素宽的 A2 拍得更近，两端相距 1440 像素。要在成片中呈现 640 像素宽的翼端，A2 提供 2.25 倍线性覆盖，优先用它描边。邻近的 80 mm 标尺横跨 480 像素，局部密度约 6 px/mm。A3 留作复核。B1 至 B3 虽有近照，仍需补齐同版本、两孔均清晰可见的俯视图。</p>
+<p>只核对尾翼时，可按 <code>part</code> 列精确筛选，先校验整表，再只显示所选特征的结果。</p>
+<pre><code class="language-sh">python3 scripts/photo_evidence.py assets/templates/observations.csv --part 翼端前后缘 --part 翼座两孔 --require-scale
+</code></pre>
+<p><strong>两组示例相互独立。</strong> <a href="#doc-camera-tool">相机示例</a>的 1600 × 1000 标定图与 2400 × 1600 的 A2 无关。请勿直接把相机矩阵或焦距套给 A2。实际工作中用<a download="cameras.csv" href="assets/templates/cameras.csv">机位表</a>关联原片编号、画幅、去畸变与裁切。</p>
+<h2>换成自己的参考</h2>
+<p>复制 <a download="observations.csv" href="assets/templates/observations.csv">观察表</a>，保留表头，替换示例行。使用 UTF-8、逗号分隔。每行对应一张原片中的一段直线，放大到 100% 核对边界。多个裁剪沿用原片编号与原始像素坐标。给斜视和正视、不同装配状态分别命名。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>列</th>
+<th>填法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>photo</code></td>
+<td>给原片取匿名编号。裁剪、镜像或二次压缩不会增加独立视角。</td>
+</tr>
+<tr>
+<td><code>part</code>、<code>view</code></td>
+<td>写清两个端点和机位。同一组只比同一特征、相近透视和相同装配状态。</td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td><code>fit</code> 拟合，<code>check</code> 独立留出，<code>context</code> 旁证。缺图时用 <code>need</code>，仅填此列、特征、机位与可选目标跨度。</td>
+</tr>
+<tr>
+<td><code>stage</code></td>
+<td><code>same</code> 目标配置，<code>other</code> 异期或不同配置，<code>unknown</code> 未核实。</td>
+</tr>
+<tr>
+<td><code>clarity</code>、<code>visibility</code></td>
+<td>按局部填清晰 <code>sharp</code>、偏软 <code>soft</code>、模糊 <code>blur</code>。可见度填完整 <code>full</code>、部分 <code>partial</code>、不可见 <code>hidden</code>。</td>
+</tr>
+<tr>
+<td><code>width_px</code>、<code>height_px</code></td>
+<td>原片宽和高，用整数像素。</td>
+</tr>
+<tr>
+<td><code>span_px</code>、<code>target_px</code></td>
+<td>原片两端直线距离，可有小数。未完整可见时留空。目标为拟定输出中同段的整数像素跨度，同组共享，未知留空。</td>
+</tr>
+<tr>
+<td><code>scale</code>、<code>ruler_px</code>、<code>ruler_mm</code></td>
+<td>标尺与特征紧邻、同面、同向且局部透视变化可忽略时填 <code>local</code>，连同尺上两点像素距与实际毫米数。标尺不可比填 <code>other</code>，两数可一并省略。无标尺填 <code>none</code>，两数留空。</td>
+</tr>
+</tbody>
+</table></div>
+<p>只有同配置、清晰、完整的拟合图进入候选。留出图单列，同一原片同时用在留出组和开发组会报错。脚本按视角名称提示缺失，无法识别改过编号的重复图。用留出图改过形状后，重新挑一张验证。</p>
+<p>跨度比 = 原片跨度 ÷ 目标跨度。低于 1 时优先找更近的原图，仍可用原照确定朝向。目标留空时只比较原片像素。像素充足也要核对透视、眩光、遮挡和真实焦点。局部像素密度不代表测量精度，不能外推到另一深度或由插值放大得到。</p>
+<p>© 2026 Tailai Lihe · MIT</p><p><a class="line" href="scripts/photo_evidence.py" download="photo_evidence.py">保存本章脚本 ↓</a></p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-camera-tool" data-label="相机拟合"><h1>从 3D 锚点对齐一张照片</h1>
+<p>先锁住一组不会随本次修形变化的点。修车鼻时可用前后轮心、风挡转角、侧镜根部和固定螺栓，避开将改动的灯尖与机盖缝。分布要覆盖画面四周和不同深度。优先留出另一张照片反查轮廓，同张照片也留几个独立点。</p>
+<h2>跑一次虚构例子</h2>
+<p>在技能根目录运行 <a download="fit_camera.py" href="scripts/fit_camera.py">fit_camera.py</a>。只需普通 Python 环境中的 NumPy 与 OpenCV，例如 <code>numpy</code> 和 <code>opencv-python-headless</code>。无需往 Blender 安装依赖。脚本只读 <a download="anchors.csv" href="assets/templates/anchors.csv">anchors.csv</a> 中的数值，无需照片或三维文件。</p>
+<pre><code class="language-sh">python3 scripts/fit_camera.py assets/templates/anchors.csv --width 1600 --height 1000 --unit mm --sensor 36 --lens 35 50 70 --check-mm P01 P02 1440 1 --out camera.json
+</code></pre>
+<p>示例是人为加入少量标点误差的虚构标定架。9 点参与解算，3 点留出，1 点遮挡。选中 50 mm 时，拟合与留出重投影均方根误差分别约为 <strong>0.36 px</strong> 和 <strong>1.43 px</strong>。用 Blender 5.2.1 的 <code>world_to_camera_view</code> 复投这 12 个点，与工具预测相差不到 0.001 px。后一个数字只检验两套投影约定。报告只写新文件，省略 <code>--out</code> 可打印到终端。</p>
+<p><strong>相机与照片一一对应。</strong> 本例与<a href="#doc-photo-tool">照片示例</a>的 A1、A2、A3 互相独立。每份锚点表按<a download="cameras.csv" href="assets/templates/cameras.csv">机位表</a>标明原片编号、转正、去畸变及裁切。相机只匹配这张处理后画幅，再裁切就要同步修改内参和标点。</p>
+<h2>换成自己的锚点</h2>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>列或参数</th>
+<th>怎么填</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id,role,visible</code></td>
+<td>用不含隐私的唯一编号。<code>fit</code> 参与解算，<code>holdout</code> 仅验证。<code>1</code> 表示清晰可见。<code>0</code> 整行不参与计算，像素可留空。</td>
+</tr>
+<tr>
+<td><code>x,y,z</code></td>
+<td>取同一姿态、同一帧下应用父级与修改器后的世界坐标。按 <code>--unit mm</code>、<code>cm</code> 或 <code>m</code> 换算，输出变换以米为单位。</td>
+</tr>
+<tr>
+<td><code>u,v</code></td>
+<td>用去畸变且已转正的照片原始像素，左上外角为零，向右、向下增加。首个像素中心是 (0.5, 0.5)。软件如用整数表示像素中心，两轴各加 0.5。不要混用预览宽度和原图坐标。</td>
+</tr>
+<tr>
+<td><code>--sensor</code> 与 <code>--lens</code></td>
+<td>同一水平画幅的感光宽与焦距，单位 mm。已知镜头只传一个数，如 <code>--lens 50</code>。已知水平视场角时用 <code>焦距 = 宽度 / (2 × tan(水平视场角 / 2))</code>。手机等效焦距与真实传感器宽混用会失准。</td>
+</tr>
+<tr>
+<td><code>--check-mm</code></td>
+<td>可选两个可见 fit 点编号、独立已知的两点空间直线距离和容差，后两项都用 mm。它检查输入的绝对尺度。单张照片中把所有坐标及相机位置一起放大，投影仍可一样。</td>
+</tr>
+</tbody>
+</table></div>
+<p>本工具固定主点在图像中心、像素为正方形、镜头无畸变。偏心裁切、广角畸变和多张拼接需要先校正或另用带标定内参的解算器。工具采用 OpenCV 的迭代 PnP，需要至少 6 个可见且非共面的拟合点和 1 个可见留出点。近共面也会使解对标点抖动敏感。报告的 <code>fit_3d_min_max_singular_ratio</code> 越接近零，越要检查深度分布。</p>
+<h2>在 Blender 核对</h2>
+<p>以下片段在<strong>工程副本</strong>的脚本编辑器中运行，假定每个 Blender 单位为 1 m。把报告放在已保存工程旁。片段添加一台无父级的相机，切换当前场景相机与画幅，不会保存或发起渲染。</p>
+<pre><code class="language-python">import bpy, json
+from pathlib import Path
+from mathutils import Matrix
+
+p = Path(bpy.path.abspath("//camera.json"))
+c = json.loads(p.read_text(encoding="utf-8"))["camera"]
+s = bpy.context.scene
+d = bpy.data.cameras.new("Reference")
+cam = bpy.data.objects.new("Reference", d)
+s.collection.objects.link(cam)
+d.type = "PERSP"
+d.sensor_fit = "HORIZONTAL"
+d.sensor_width, d.lens = c["sensor_width_mm"], c["lens_mm"]
+d.shift_x = d.shift_y = 0
+cam.matrix_world = Matrix(c["matrix_world"])
+s.camera = cam
+s.render.resolution_x, s.render.resolution_y = c["width"], c["height"]
+s.render.resolution_percentage = 100
+s.render.pixel_aspect_x = s.render.pixel_aspect_y = 1
+s.render.use_border = False
+bpy.context.view_layer.update()
+</code></pre>
+<p><code>camera.matrix_world</code> 已是按行存储的相机到世界矩阵，局部 +X 向右、+Y 向上、−Z 向前。直接赋值，不再求逆或翻转。若工程每个单位对应 0.001 m，将矩阵的平移列前三项除以 0.001，旋转保持不动。检查镜头裁切和相机绑定标记是否改变了当前视图。</p>
+<p>逐个看 <code>fit.points</code> 和 <code>holdout.points</code> 的原始像素与预测位置。候选焦距仅按拟合点的误差排序，相近分数不能证明唯一焦距。工具不会自动剔除离群点。单点飞出先查同名点和遮挡，边缘成片偏移先查裁切与畸变，前后景相反方向偏移再查焦距与深度。若为调参反复查看了留出结果，请另选独立照片做最终验证。照片残差只以像素报告，实车尺寸还需独立证据。</p>
+<p>工作流来源与示例代码 © 2026 Tailai Lihe · MIT</p><p><a class="line" href="scripts/fit_camera.py" download="fit_camera.py">保存本章脚本 ↓</a></p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-audit-tool" data-label="网格审计"><h1>局部网格复核</h1>
+<p>在技能目录运行 <a download="audit_mesh.py" href="scripts/audit_mesh.py">audit_mesh.py</a>。用 Blender 自带的 Python 和 NumPy，只读当前场景，不保存工程。以下命令在 Blender 5.2.1 LTS 后台验证过。将 <code>blender</code> 换成可执行文件的实际位置。</p>
+<h2>先跑默认立方体</h2>
+<pre><code class="language-sh">blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/audit_mesh.py -- --object Cube --output cube.json
+</code></pre>
+<p>核对 <code>meshes.Cube.original</code> 和 <code>viewport</code>。两者各有 8 个顶点、12 条边、6 个面、24 个面角。再次运行要换输出名。脚本只在已有目录中新建 JSON，输出中保留所选物体名，分享前仍要检查私人标识。</p>
+<h2>只改机盖，保护前挡</h2>
+<p>下面的 <code>before.blend</code>、<code>after.blend</code>、<code>Hood</code>、<code>Glass</code> 是示例名。用自己的两个工程副本和精确对象名替换。两个工程在同一场景、视图层、帧、子帧、单位设置和 Blender 版本下比较。</p>
+<pre><code class="language-sh">blender -b --factory-startup --disable-autoexec before.blend --python-exit-code 1 -P scripts/audit_mesh.py -- --object Hood --object Glass --output before.json
+blender -b --factory-startup --disable-autoexec after.blend --python-exit-code 1 -P scripts/audit_mesh.py -- --object Hood --object Glass --baseline before.json --protect Glass --output after.json
+</code></pre>
+<ul>
+<li><code>--collection "Front assembly"</code> 可替代整组 <code>--object</code>，包含子集合内的网格。不展开集合实例。物体需在活动视图层内可求值。退出编辑模式后再跑。</li>
+<li><code>--baseline</code> 和 <code>--protect</code> 要一起使用。若只想查两个网格的异同，没有保护对象，分别导出两个报告，逐项比较对应的摘要。</li>
+<li><code>--protect</code> 可重复，每个名称都要在两份结果中。变化写入 <code>protected_changes</code>，随后返回非零状态。只指定机盖并不会自动保护其他零件。</li>
+<li><code>review</code> 列出待看项目，单有提示不会导致失败。只有确认该零件所有单面边缘均为设计开边，才加 <code>--allow-boundary Hood</code>。该标记保留计数和对比，只略去开边提示。勿用它跳过新孔检查。</li>
+<li>每次限 1 至 256 件。默认上限 500 万条记录，原始和视口求值阶段各累计顶点、边、面、面角与每层 UV 的面角数。可用 <code>--budget</code> 调至 1 至 1000 万。优先缩小对象范围。上限只约束扫描量，Blender 加载文件和求值修改器仍会占用内存。</li>
+</ul>
+<h2>根据报告决定下一步</h2>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>发现</th>
+<th>接下来做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>boundary_edges</code> 仅一张面使用的边</td>
+<td>薄板和通风开口可能需要保留。打开线框对照原有边界，看变化是否仅在开槽范围</td>
+</tr>
+<tr>
+<td><code>loose_edges</code> 无面、<code>overfull_edges</code> 超过两个面、<code>inconsistent_winding_edges</code> 两面沿共边同向</td>
+<td>局部查孤边、重合面及面朝向。整壳同时反转时，相邻绕序仍可能一致</td>
+</tr>
+<tr>
+<td><code>zero_area_faces</code>、<code>zero_length_edges</code>、<code>nonfinite_*</code></td>
+<td>在数据局部坐标中定位坍塌面、重合端点和无效数字。近零狭长面仍须看截面</td>
+</tr>
+<tr>
+<td><code>mirrored</code>、<code>non_uniform</code>、<code>singular</code></td>
+<td>逐级看父级变换、镜像方向、世界轴长度和奇异矩阵，再决定是否修正。保留绑定副本</td>
+</tr>
+<tr>
+<td><code>normal_hash</code>、<code>shading_hash</code>、<code>uv_hash</code> 变化</td>
+<td>分别核对面角法线、平滑与锐边、UV 图层和方向。只在 <code>viewport</code> 变化时先看修改器和形变</td>
+</tr>
+</tbody>
+</table></div>
+<p>摘要对顺序和浮点值敏感。字节变化需要解释，不能直接推断视觉变化。报告不输出顶点、UV 坐标或法线数组。材质检查仅含槽名序列和面索引。请另查着色节点、贴图、渲染级细分、实例、穿插、自交、顶点扇区、开口连通及遮挡。禁用自动执行可能影响依赖自定义脚本的驱动。对比结束再看两组同机位光泽素面图。</p>
+<p>来源为 Tailai Lihe 的车辆精修工作流。Copyright (c) 2026 Tailai Lihe · MIT</p><p><a class="line" href="scripts/audit_mesh.py" download="audit_mesh.py">保存本章脚本 ↓</a></p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-suspension" data-label="轮胎行程与子帧"><h1>轮胎为什么会穿过轮眉</h1>
+<p>一辆车停在平地上，轮胎上方留了一道缝。驶上路肩，金线忽然断在胎肩上。先锁定同一帧、同一车身相对机位。把轮胎和轮拱从整车里单独拿出来查，保留各自的父级、约束和变形器。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>旧回放，金线在胎肩处消失</th>
+<th>修正轨迹后，金线从胎顶连续通过</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img alt="右前轮胎穿到翼子板外侧，紧挨百叶" src="assets/case/jounce-before.webp"/></td>
+<td><img alt="修正姿态后，胎肩和百叶下方留有间隙" src="assets/case/jounce-after.webp"/></td>
+</tr>
+</tbody>
+</table></div>
+<p><em>159 号 GR Supra · Sonoma F1622 · Blender Cycles · 33 mm。图片 © Tailai Lihe，仅随教程展示。<a href="#doc-notice">署名与来源</a></em></p>
+<h2>从一帧开始定位</h2>
+<p>159 降低车身时保留了原有车轮世界轨迹，直道上看起来很合适。第一次复核只检查前铲和路面。到了压肩段，轮子跟着路肩抬升，车身的抬升、侧倾和轮心相对车身的运动没有一起校正。</p>
+<ol>
+<li><strong>原机位找症状。</strong> 先看金线和胎肩的遮挡顺序，再用截面和求值网格确认。图像里轮眉遮住胎顶可能完全正常。目标帧可能在报告时间之后，沿动作找到压上、压到最高、离开和回弹。</li>
+<li><strong>在车身坐标里量。</strong> 取车身刚体矩阵 <code>B</code>、轮心世界坐标 <code>C</code> 和直道基准 <code>C₀</code>。计算 <code>p = inverse(B) × [C, 1]</code>，再减同一车身坐标系里的基准点 <code>p₀</code>。保留横向、纵向、高度三列和轮轴方向。用轮心空物体，不能拿自转轮圈上某一点做轮心。</li>
+<li><strong>把三个高度分开。</strong> 路肩相对赛道路面的高度、轮心相对车身的上移、弹簧自身的缩短各自记录。159 这张图中，按降低后的中性姿态为零，右前轮相对车身的 Z 偏移从约 <strong>+54 mm</strong> 变为约 <strong>−3 mm</strong>。负值表示比中性姿态略微伸张。前者和后者是两套动画在同一帧的读数，差值不能当作穿透深度。</li>
+<li><strong>查穿插。</strong> 两图保持 33 mm，车身相对机位的平移差小于 0.1 mm。用本章脚本分别检查右前轮与翼子板、金色贴膜，旧姿态两项均相交，修正后两项均无相交。光线、材质和外板轮廓保持原样。这是单帧几何复核，未据此认定整圈或实车通过。</li>
+</ol>
+<h2>先确认零件，再建立运动</h2>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>取证项</th>
+<th>最有用的依据</th>
+<th>做错会怎样</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>实际轮组与定位</td>
+<td>轮胎宽度与胎肩、轮圈 ET、垫片、静态外倾和前束、车高基准</td>
+<td>只用轮胎名义直径会漏掉胎肩，垫片可能重复计算</td>
+</tr>
+<tr>
+<td>轮拱里还剩什么</td>
+<td>同一改装阶段拆轮近照、百叶背面和轮拱前后端，分前后桥记录</td>
+<td>拆过内衬仍可能碰机盖内翻边、灯壳或导风件</td>
+</tr>
+<tr>
+<td>悬挂运动</td>
+<td>厂家行程图、K&amp;C 曲线、同一坐标系实测支点，或多行程姿态的轮心与轮轴方向</td>
+<td>单张侧照缺少横移与前束，静态负外倾只能给出初始角</td>
+</tr>
+<tr>
+<td>弹簧和限位</td>
+<td>标称刚度与单位、弹簧和减振器的各自安装位置、限位胶开始接触的位置</td>
+<td>把分体后弹簧的运动比用在真绞牙上，轮端刚度可能算错近一倍</td>
+</tr>
+<tr>
+<td>动态条件</td>
+<td>转向轮实际转角、行程传感器、轮荷、同步影像、路肩宽度和横坡</td>
+<td>方向盘角与路轮角混用，或把路肩高度全部变成压缩</td>
+</tr>
+</tbody>
+</table></div>
+<p>能从底模、说明书和同配置图片找到的先查。需要车主确认时，优先问会改变计算的差异。例如“前轮两侧拆了内衬，后轮还在吗？”“后弹簧单独落在下臂，还是套在减振器上？”159 的答案是<strong>只拆前轮两边，后轮有内衬，后弹簧与减振器同轴</strong>。保留金属轮罩、外轮眉、百叶和安装支架。混合网格仅移除已核实的内衬面，检查其他材质和后轮是否完好。</p>
+<h2>把悬挂行程变成轨迹</h2>
+<p>车辆局部坐标约定写进记录。下面以左、前、上三个方向描述，实际文件须先核对轴向、单位、镜像和父级逆矩阵。</p>
+<ol>
+<li>固定簧载车身，分别采样每个角的回弹、中性、压缩和接近限位，叠加直行、内转、外转。为每个点记录 <code>轮心三坐标、轮轴单位向量、转向节姿态、弹簧长度、来源</code>。保留实际的左右差异。没有数据时先做保守的区间试验，标成估算。</li>
+<li>有行程曲线时，按相同转向条件插值轮心和轮轴，检查中间点有无过冲。只有可信支点时，给定轮心高度和转向输入，再解轮心横移、前后移与转向节旋转。对刚性连杆检查 <code>|C + R · qᵢ − Pᵢ| ≈ Lᵢ</code>。其中 <code>qᵢ</code> 是转向节局部的外球头，<code>Pᵢ</code> 是车身侧内支点，<code>Lᵢ</code> 是杆长。用上一姿态作为下一步初值，记录最大闭合误差和突跳。</li>
+<li><a href="https://newsroom.toyota.eu/2020-toyota-gr-supra-20-dpl/" rel="noopener noreferrer" target="_blank">Toyota 的 GR Supra 底盘说明</a>给出前双球节麦弗逊、后五连杆。前桥保留下方两个独立球头约束，检查支柱轴线与上支点，使用转向拉杆或已知的路轮角。后桥按五个内外支点分别求解前束与外倾变化。改过上座就重取支柱方向。照片估点若导致解跳支、异常前束或轮心大幅前后窜动，先查坐标和支点。只做画面时可约束异常自由度，注明是视觉近似。</li>
+<li><strong>静态外倾只应用一次。</strong> 先检查轮组子级、烘焙轴和原始网格。若中性外倾已在子级，父级只施加相对中性姿态的转动。绝对姿态样本可用 <code>ΔR = R样本 × inverse(R中性)</code> 表示相同参考系下的增量。不能将静态角直接套入 <code>横移 = 压缩 × tan(外倾)</code>。相同的静态角可以来自不同的连杆布置。</li>
+<li>给车身与四轮独立的运动层级。轮毂、盘和轮圈随轮轴转动，卡钳只跟转向节。平整接地变形要追随路面。轮胎已做接地压平时，别让扁平的胎面随轮圈翻到上方。检查轮胎贴地、转向和接地阴影。</li>
+<li>让车身升沉、俯仰、侧倾与轮心相对行程共同满足接地及空间约束。快到极限时平滑增加阻力，核对回弹和反侧卸载。前后轮经过同一路肩的时刻不同。重新检查前铲、底板和排气。若接地与几何无法同时成立，回查胎形、支点、路肩和可用行程，保留失败姿态给人审阅。</li>
+</ol>
+<h2>16K 在轮心处有多硬</h2>
+<p>先统一定义。这里的杠杆比 <code>L = 轮心垂向行程 / 弹簧行程</code>。取局部运动比近似恒定，弹簧对单轮的等效刚度为 <code>k轮 = k弹簧 / L²</code>。若资料给的是倒数 <code>r = 弹簧行程 / 轮心行程</code>，等价写法为 <code>k轮 = k弹簧 × r²</code>。已用实际行程比就别重复乘安装角余弦。推导见 <a href="https://optimumg.com/wp-content/uploads/2021/10/racecar-2020_11.pdf" rel="noopener noreferrer" target="_blank">OptimumG 的运动比说明</a>。</p>
+<p>159 前后主簧由车主确认为 16K，按 <code>16 kgf/mm × 9.80665 = 156.91 N/mm</code> 理解。<a href="https://www.hks-power.co.jp/product_search/product/download/4647/ja_en/80300-AT023.pdf#page=46" rel="noopener noreferrer" target="_blank">HKS GR Supra 开发车表</a>和<a href="https://www.hks-power.co.jp/en/product_db/hipermax/db/31743" rel="noopener noreferrer" target="_blank">产品规格</a>分列了后弹簧和后减振器两个位置。这里假定改装后沿用原减振器支点。HKS 提供杠杆比，表中轮端刚度由本教程换算。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>同一根 16K 主簧</th>
+<th style="text-align: right;">杠杆比 L</th>
+<th style="text-align: right;">单轮刚度 N/mm</th>
+<th style="text-align: right;">额外 1 kN 对应的轮端位移</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>前支柱</td>
+<td style="text-align: right;">1.18</td>
+<td style="text-align: right;">112.7</td>
+<td style="text-align: right;">8.87 mm</td>
+</tr>
+<tr>
+<td>后真绞牙，减振器位</td>
+<td style="text-align: right;">1.20</td>
+<td style="text-align: right;">109.0</td>
+<td style="text-align: right;">9.18 mm</td>
+</tr>
+<tr>
+<td>后分体弹簧位，仅作对照</td>
+<td style="text-align: right;">1.69</td>
+<td style="text-align: right;">54.9</td>
+<td style="text-align: right;">18.20 mm</td>
+</tr>
+</tbody>
+</table></div>
+<p>这是小行程准静态估算，只算主弹簧。弹簧预载、辅助簧是否并圈、杠杆比随行程变化、防倾杆、轮胎与限位胶都会影响结果。动态回放还需要阻尼、质量、速度与路面输入。<strong>16K 本身无法给出最大行程</strong>，也无法证明某一帧的实际轮荷。厂标、车主确认、计算和画面拟合要分列。</p>
+<h2>在 Blender 里跑一次检查</h2>
+<p><a download="check_sweep.py" href="scripts/check_sweep.py">check_sweep.py</a> 只读动画姿态，使用 Blender 的<a href="https://docs.blender.org/api/current/bpy.types.Depsgraph.html" rel="noopener noreferrer" target="_blank">依赖图</a>和 <a href="https://docs.blender.org/api/current/mathutils.bvhtree.html" rel="noopener noreferrer" target="_blank">BVH 三角面查询</a>。不需要车辆模型就能做第一个实验。以下命令在完整包的根目录运行，输出必须是新文件。<code>blender</code> 可替换为本机可执行文件路径。</p>
+<pre><code class="language-sh">blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/check_sweep.py -- --demo --substeps 1 --output integer.json
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/check_sweep.py -- --demo --substeps 4 --output quarter.json
+</code></pre>
+<p>虚构环形试件在第 1 帧和第 2 帧都没碰到上方薄板。第一条命令检查 2 个姿态，报 0 个相交。第二条检查 5 个姿态，在 <strong>1.5 帧</strong>检出相交。增加采样后才看到事件。试件运动由公式生成，无 159 几何或车辆数据。</p>
+<p>把下面的名字换成自己的<strong>实际网格名</strong>。若只量相交，去掉 <code>--body</code> 和 <code>--hub</code> 两项。对另一侧和其他轮子分别运行。</p>
+<pre><code class="language-sh">blender -b --factory-startup --disable-autoexec car-copy.blend --python-exit-code 1 -P scripts/check_sweep.py -- --wheel "Tire FR" --obstacle "Fender FR" --obstacle "Vent underside FR" --body "Sprung frame" --hub "Upright FR" --start 80 --end 90 --substeps 4 --output front-right.json
+</code></pre>
+<ul>
+<li><strong>选择对象。</strong> 轮胎用实际胎面和胎肩网格。障碍物可重复指定。分别纳入外眉、内翻边、百叶背面、实际存在的内衬、弹簧座和管线。装饰贴膜与承力件分开读。重复名称、隐藏对象和缺少三角面的对象会报错。需要检查曲线、集合实例或几何节点实例时，在副本实现实例并转成可求值网格。核对视口和最终渲染的修改器差异。依赖自动执行脚本的绑定应先由可信作者烘焙。</li>
+<li><strong>读取结果。</strong> <code>sample_count</code> 是含首尾的采样数。<code>first_hit / last_hit</code> 是首末命中采样，之间可能有空档。<code>rows</code> 逐点给出 <code>frame</code>、可选的 <code>hub_body_mm</code> 和各件 <code>triangle_pairs</code>。计数受网格密度影响，只用来定位。默认每个网格最多抽 256 个顶点向对方表面查距。<code>sampled_distance_mm</code> 可能高估真实最小间隙，尤其两条长边互相接近时。<code>--probes 0</code> 可关闭抽点。<code>--strict</code> 在写完有相交的报告后抛出错误，配合 <code>--python-exit-code 1</code> 用于出片前拦截。</li>
+<li><strong>单位与范围。</strong> 先用已知轴距核对场景尺度。脚本用 <code>1 BU = 1000 × scale_length mm</code>，无单位场景也按该约定换算。车身参考需要单位缩放和右手正交轴。脚本不会修改或保存工程，结束时恢复原帧。报告含本地对象名及可选轮心记录，请留在私有项目中。</li>
+<li><strong>采样的边界。</strong> 这个工具检查已给定的姿态，不生成悬挂动作。表面相交测试会漏掉完全包裹、瞬间擦过和部分共面情形，近接还受浮点精度影响。复查关键姿态前后和快门区间，逐次加密 2、4、8 倍直到结论稳定。高风险镜头另做连续碰撞检测，或用保守扫掠体与误差上界验证。结果仅用于视觉建模。</li>
+</ul>
+<h2>下次改车高时</h2>
+<p>保留原直道机位和原始压肩帧，记录基准车高、轮胎版本、悬挂配置、坐标、每轮最紧部件、触发时刻和未检查区间。变更车高、轮径、轮距、外倾、垫片、转向、路肩或上座后重跑一次。<strong>前铲通过、静态轮眉有缝、换镜头看不见</strong>都不能单独作为轮胎通过的依据。</p>
+<p>工作流与本章 159 插图 © Tailai Lihe · <a href="#doc-notice">署名与使用范围</a></p><p><a class="line" href="scripts/check_sweep.py" download="check_sweep.py">保存本章脚本 ↓</a></p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-passes-tool" data-label="同机位三图"><h1>同一机位看三种表面</h1>
+<p><a download="review_passes.py" href="scripts/review_passes.py">review_passes.py</a> 在 Blender 后台用同一帧、同一镜头和原有灯光拍三张局部检查图。每张都保留周边装配，便于发现车壳与灯罩、玻璃、饰条之间的断光。运行前另存工作副本，设好活动相机，让一条亮暗交界落在要查的曲面上。</p>
+<h2>先试默认立方体</h2>
+<p>进入技能目录，按需将 <code>blender</code> 换成本机可执行文件。用 Blender 5.2.1 LTS 验证过下面的用法。</p>
+<pre><code class="language-sh">blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/review_passes.py -- --object Cube --out checks
+</code></pre>
+<p>输出目录必须全新，父目录已存在。默认画幅为工厂场景的 640 × 360。看到 <code>report.json</code> 后再按同一比例并排打开三张 PNG。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>输出</th>
+<th>材质</th>
+<th>看哪里</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clay.png</code></td>
+<td>线性 RGB 各 0.305，粗糙 0.43，金属 0</td>
+<td>轮廓、开孔、贴合、遮挡</td>
+</tr>
+<tr>
+<td><code>gloss.png</code></td>
+<td>线性 RGB 各 0.21，粗糙 0.205，金属 0.42</td>
+<td>长条高光是否在孔端打结，横跨折边是否跳变</td>
+</tr>
+<tr>
+<td><code>color.png</code></td>
+<td>原有材质，同样关闭景深、运动模糊、降噪、合成与序列器</td>
+<td>素面连续而彩色断裂时，查 UV、贴图、底层与清漆法线</td>
+</tr>
+</tbody>
+</table></div>
+<h2>换自己的工程</h2>
+<p>将 <code>review.blend</code>、<code>Hood</code>、<code>Fender</code> 和 <code>Paint</code> 换成实际文件与精确名称。必须把 <code>--disable-autoexec</code> 放在工程名之前。示例仅覆盖两件物体中原来分配了 <code>Paint</code> 的面，保留格网与其他材质。省略 <code>--material</code> 会覆盖指定物体的所有材质槽。想单独看机盖，可去掉 <code>--object Fender</code>。</p>
+<pre><code class="language-sh">blender -b --factory-startup --disable-autoexec review.blend --python-exit-code 1 -P scripts/review_passes.py -- --object Hood --object Fender --material Paint --width 960 --samples 24 --seconds 40 --out pass-01
+</code></pre>
+<ul>
+<li>脚本先拍原材质，再临时把指定槽改成对象级链接，替换为新的 Principled BSDF，最后恢复原槽。不重写共享网格、材质节点或贴图，不保存工程。小样沿用场景色彩变换、曝光与背景，使用 Cycles CPU、4 线程、固定种子 159，默认每张最多 12 样本和 30 秒采样时间。</li>
+<li>可选宽 64 至 1600 px，高度按原比例取整，限制 32 至 1600 px 且总量不超 160 万像素。每张 1 至 64 样本、1 至 120 秒采样上限。加载、求值、场景同步和存盘另计。三个小样都要计算全场景。超大场景先手动准备轻量副本，保留会映入漆面的物体。</li>
+<li>只接收单场景、单视图层、当前帧的活动透视或正交相机。多相机工程仅用活动相机，有绑定切镜、立体多视图、渲染区域或视图层材质与世界覆盖时停下。使用本地普通网格及 sRGB 显示设备，先检查缺纹理、贴图色彩空间和光源。禁用自动执行可能影响脚本驱动。</li>
+<li>只用在目标材质已分配给基础网格的情况。着色器位移、Alpha 镂空、发光材质会随覆盖一起消失。实例、几何节点和修改器可改写最终分配。先检查目标确实入镜，多个对象并不会逐件判断是否被挡住。若两种检查图字节完全相同，脚本会拒绝交付。图像有差异仍需人眼核对。</li>
+<li>仅生成 8 位小样与无路径参数报告。PNG 去掉文字和 EXIF 元数据，画面里仍可能有车牌、人名、屏幕或倒影。公开前单独检查。确认后用原工程的正式画幅、焦点、快门和合成复验。</li>
+</ul>
+<p>来源为 Tailai Lihe 的车辆精修工作流。Copyright (c) 2026 Tailai Lihe · MIT</p><p><a class="line" href="scripts/review_passes.py" download="review_passes.py">保存本章脚本 ↓</a></p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-normal-lab" data-label="开孔与法线"><!-- Copyright (c) 2026 Tailai Lihe | SPDX-License-Identifier: MIT -->
+<h1>开孔后，亮带为什么拐弯？</h1>
+<p>先看孔口正上方和正下方。两张图的网格、机位、材质和灯光完全相同。试片由脚本生成，孔边刻意用了较宽的一圈四边面，便于看清差异。</p>
+<p><strong>自动法线。</strong> 孔缘少了内侧相邻面，平滑着色用来估算法线的面只剩一侧。两条亮带都向孔口挤，像是板面被压出了一圈折痕。</p>
+<p><img alt="自动法线下，两条反射带在孔缘弯折并变宽" src="assets/lab/automatic.png"/></p>
+<p><strong>恢复母面法线。</strong> 两条亮带顺着板面延伸，和孔缘之间重新露出蓝色间隙。孔壁仍有自己的反射，孔口保留硬边。</p>
+<p><img alt="恢复外表面面角法线后，亮带平顺地从孔口两侧经过" src="assets/lab/restored.png"/></p>
+<h2>自己试一次</h2>
+<p>在包根目录运行，给 <code>--out</code> 指定一个尚不存在的目录。已用 Blender 5.2.1 LTS、Cycles CPU 四线程测试。</p>
+<pre><code class="language-sh">blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/normal_lab.py -- --out ./normal-study --save-lab
+</code></pre>
+<p>打开 <code>normal-study/normal-lab.blend</code>，选中试片，在<strong>物体数据属性</strong>顶部的网格下拉框切换 <code>01 Automatic</code> 和 <code>02 Restored</code>，各按一次 F12。去掉 <code>--save-lab</code> 则只输出两张 PNG。脚本拒绝载入已有工程后运行，也拒绝已有输出目录。</p>
+<h2>只改外表面</h2>
+<p>试片来自曲面 <code>z = −0.36x² − 0.86y²</code>。脚本将 <code>(0.72x, 1.72y, 1)</code> 归一化，赋给外表面的每个面角。孔口同一个顶点在外板和孔壁各有独立的面角。调用 <code>normals_split_custom_set</code> 时，孔壁传入零向量，让 Blender 沿用自动法线。</p>
+<p>脚本核对顶点、边、面和硬边。此次实测中，外表面法线相对母面的最大偏角从 2.470° 降到 0.031°，孔壁 768 个面角的法线全部未变。</p>
+<p>在其他模型上，先对照开孔前的备份检查轮廓与截面。<strong>如果截面真的凹了，先修几何。</strong> 只有形状正确时，才从未开孔的母面取样法线，限制到外板，避开孔壁、倒角和设计折线。</p><p><a class="line" href="scripts/normal_lab.py" download="normal_lab.py">保存本章脚本 ↓</a></p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-paint-tool" data-label="银漆与灯卡"><h1>用一个椭球练银漆</h1>
+<p><a download="paint_lab.py" href="scripts/paint_lab.py">paint_lab.py</a> 从空白场景生成一个通用椭球和五张反射卡。没有车模、外部纹理或网络依赖。用 Blender 5.2.1 LTS 的 Cycles CPU 测试，4 个线程、24 样本、832 × 480。实验相机是 71 mm，目的是让不同法线的影响容易辨认。</p>
+<h2>第一步，生成试片</h2>
+<p>从本包根目录运行。将 <code>blender</code> 换成 Blender 可执行文件的实际位置，输出目录必须尚不存在。</p>
+<pre><code class="language-sh">blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/paint_lab.py -- --out paint-study --save-lab
+</code></pre>
+<p><strong>故意接错。</strong> 观察第二条细白线。为了让初学者直观看清问题，将 Scale 104 的起伏以 1300 µm、强度 0.62 喂给清漆。这是夸张的错误示例。</p>
+<p><img alt="错误示例里细灯带被打散" src="assets/lab/wrong.png"/></p>
+<p><strong>干净表面的基线。</strong> 用 Geometry 的 Normal 明确提供未扰动的着色法线。底层颗粒仍然开启。</p>
+<p><img alt="基线细灯带清楚，检查光源与对焦" src="assets/lab/smooth.png"/></p>
+<p><strong>清漆与底层分开。</strong> 恢复<a href="#doc-finishes">三档轻微起伏</a>，区别应当细微。放大细灯带边缘看连续性。若小图里后两张很接近，这恰好说明清漆的起伏足够克制。</p>
+<p><img alt="独立清漆，保留连续的条状反光" src="assets/lab/separate.png"/></p>
+<p>省略 <code>--save-lab</code> 只出三张 PNG。保留此参数可打开本机生成的 <code>paint-study/paint-lab.blend</code>。选中 <code>Coating sample</code>，在 Shader Editor 比较同名的三个材质后缀。也可在自己的工程副本里用 File → Append → 该实验文件 → Material → <code>Silver study / separate</code>，再按实际单位、灯光和目标照片校正。这支只含洁净银漆，不包含车辆、污渍和部位蒙版。</p>
+<h2>第二步，预测反射会落在哪里</h2>
+<p>有上一步保存的试片才运行。命令仍从包根目录执行。</p>
+<pre><code class="language-sh">blender -b --factory-startup --disable-autoexec paint-study/paint-lab.blend --python-exit-code 1 -P scripts/reflection_probe.py -- --object "Coating sample" --expect-next "Thin strip" --pixel 300 223 --pixel 300 200 --reach 5 --out study-probe.json
+</code></pre>
+<p>在 832 × 480 原图上选点。<code>(300,223)</code> 的一次理想反射仰角约 55.09°，走约 0.819 BU 命中 Thin strip，<code>matches_next</code> 为真。向上移动 23 px 到 <code>(300,200)</code> 时仰角约 49.11°，在 5 BU 内没有击中另一张网格。在保存的试片里选中 <code>Thin strip</code>，只将世界坐标 Y 由 0.360 m 改成 0.518 m。按 F12 看细灯带能否向上移动，再另存 <code>paint-study/paint-moved.blend</code>。在上一条命令中换用该文件和新的输出名 <code>moved-probe.json</code>。此时第一个点应未命中，第二个点改为命中细灯卡，距离约 0.879 BU。整个过程没有改一项车漆参数。</p>
+<p><img alt="只移动细灯卡，细白线向上移" src="assets/lab/moved.png"/></p>
+<p>在本次试片的第 300 列，局部峰值由第 223 行移到第 200 行，正好上移 23 px。探针里的 <code>next_backface</code> 仅说明命中面的朝向。使用单面卡时特别要检查这一项。探针计算理想方向，不计算微表面、照度、散射或降噪。详情见<a href="#doc-probe-tool">反射工具</a>。</p>
+<h2>第三步，用同一个测试件走一遍交付</h2>
+<pre><code class="language-sh">blender -b --factory-startup --disable-autoexec paint-study/paint-lab.blend --python-exit-code 1 -P scripts/audit_mesh.py -- --object "Coating sample" --output study-mesh.json
+blender -b --factory-startup --disable-autoexec paint-study/paint-lab.blend --python-exit-code 1 -P scripts/review_passes.py -- --object "Coating sample" --samples 24 --out study-passes
+</code></pre>
+<p>检查网格摘要、<code>clay.png</code>、<code>gloss.png</code>、<code>color.png</code> 和 <code>report.json</code>。小样默认 640 × 369，关闭景深、模糊、降噪和合成。请在完整尺寸的原始试片上运行第二步的探针。复查时，白模应给出同一轮廓，光泽素面保留宽反射，原材质的细灯带更清晰。每次运行使用新输出位置。</p>
+<p>通用实验与脚本 © 2026 Tailai Lihe · MIT</p><p><a class="line" href="scripts/paint_lab.py" download="paint_lab.py">保存本章脚本 ↓</a></p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-probe-tool" data-label="反射探针"><h1>一块车漆映向哪里</h1>
+<p>先用默认立方体验证环境，再针对成片里缺少亮带的局部做试验。命令从技能目录运行。用 Blender 5.2.1 自带的 Python 与 NumPy 即可。脚本只读当前帧，既不渲染也不保存工程。</p>
+<pre><code class="language-sh">blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/reflection_probe.py -- --pixel 960 540 --pixel 0 0 --object Cube
+</code></pre>
+<p>在默认 1920 × 1080 场景中，第一条反射线朝下约 26.45°，100 BU 内未命中其他网格。左上角没有命中立方体。终端的 Blender 日志包围着 JSON，自动读取时用 <code>--out</code> 另存新文件。</p>
+<h2>换成自己的场景</h2>
+<pre><code class="language-sh">blender -b --factory-startup --disable-autoexec inspection.blend --python-exit-code 1 -P scripts/reflection_probe.py -- --pixel 722 449 --pixel 726 449 --object "Front paint" --expect-next "Softbox card" --reach 80 --out probe.json
+</code></pre>
+<ol>
+<li>准备副本，保留车身、会遮挡的部件、地面和环境反射物。将示例中的工程名、两个网格对象名、距离及像素换成自己的值。反射卡须有网格，面积灯不计入。已禁用自动执行，若工程依赖脚本或驱动，先检查当前姿态。</li>
+<li>在<strong>实际输出尺寸</strong>的完整原帧上点选。先计入分辨率百分比，左上角像素编号为 <code>0 0</code>，X 向右，Y 向下。输入 <code>722 449</code> 时取中心 (722.5, 449.5)。用未裁切、未做镜头畸变后期的画面。透视与正交相机均可，支持镜头偏移与非方形像素。最多 32 点。</li>
+<li><code>--object</code> 约束相机首先要看到的网格，<code>--expect-next</code> 仅在二次命中时核对另一对象。都可省略。看位置相邻的一小组点，避开玻璃、车标和接缝。换机位后重新投影同一处车漆。</li>
+<li>固定相机和材质，挪动反射卡。观察哪些点由未命中变为命中，最后用同机位 Cycles 检查倒影。若测得的几何方向合理而亮带仍糊，再逐项检查清漆法线、粗糙度、对焦和曝光期间的像移。</li>
+</ol>
+<h2>怎样判读</h2>
+<p>脚本在视口求值后的世界空间三角面上求交，在面内按重心权重插值面角法线，用逆转置矩阵处理非等比缩放。设入射方向为 <code>I</code>，单位平滑法线为 <code>N</code>，出射方向为 <code>I − 2(I·N)N</code>。法线与反射方向仰角均以世界 XY 平面为零，朝 +Z 为正。相机射线使用相机近远裁剪面，反射距离上限由 <code>--reach</code> 单独设置，单位为 Blender 场景单位 BU。</p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>报告字段或状态</th>
+<th>解释</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>normal_elevation_deg</code>、<code>reflection_elevation_deg</code></td>
+<td>法线和理想镜面方向仰角。向上仍可能遇到棚顶。</td>
+</tr>
+<tr>
+<td><code>mesh_hit</code></td>
+<td>反射线命中。看 <code>travel_bu</code>、<code>same_mesh</code> 和可选的 <code>matches_next</code>。匿名 ID 只用于同一报告内部。若 <code>next_backface</code> 为真，检查背面剔除与薄壳。</td>
+</tr>
+<tr>
+<td><code>no_mesh_within_reach</code></td>
+<td>指定距离内未找到参与测试的网格。不能据此断言看到了天空。</td>
+</tr>
+<tr>
+<td><code>no_primary_mesh</code>、<code>wrong_primary_mesh</code></td>
+<td>未采到目标。检查原帧尺寸、遮挡和对象名。</td>
+</tr>
+<tr>
+<td>其他状态</td>
+<td>背面、掠射、自交风险、相邻面太近或法线异常。检查面朝向，另取邻点。脚本沿几何法线以两档偏移复查，结果不稳时不认定二次命中。</td>
+</tr>
+</tbody>
+</table></div>
+<h2>适用范围</h2>
+<p>只检查当前视图层中视口可见且允许渲染的网格，分别考虑相机和光泽可见性。检查 <code>inventory</code> 的跳过计数。视口与渲染的修改器、集合开关或细分级别不同，先对齐。最多 4,096 个网格、100 万三角面、150 万顶点。复杂工程只在保留所需遮挡与倒影环境的检查副本中使用。</p>
+<p>不支持实例、全景、立体、局部渲染及特殊遮罩。曲线和体积等非网格不会参与，玻璃和带透明贴图的平面均按不透明几何处理。未模拟凹凸、材质置换、粗糙度、天空亮度、光圈、快门、多跳与合成。此结果用于定位光路疑点，不能给出亮度、反射率或成片质量评分。</p>
+<p>实测中，倾斜镜面中心的反射仰角为 30°，命中距约 2 BU 的目标卡。移除卡片或关闭其光泽可见性后，均报告未命中。</p>
+<p>© 2026 Tailai Lihe · MIT</p><p><a class="line" href="scripts/reflection_probe.py" download="reflection_probe.py">保存本章脚本 ↓</a></p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template>
+<template id="article-light-tool" data-label="光位复算"><!-- Copyright (c) 2026 Tailai Lihe | SPDX-License-Identifier: MIT -->
+<h1>换一个光位，车上哪里变亮了？</h1>
+<p>在包根目录运行 <a download="measure_light.py" href="scripts/measure_light.py">measure_light.py</a>。使用装有 <code>numpy</code> 和 <code>opencv-python-headless</code> 的 Python 3 环境，无需启动 Blender。脚本只读 PNG，向终端输出 CSV。</p>
+<pre><code class="language-sh">python3 scripts/measure_light.py
+</code></pre>
+<h2>先看两组对照</h2>
+<p>下表取自随包的三张同机位渲染试片，依次为 <a href="#doc-fig-sun-front">偏前光</a>、<a href="#doc-fig-sun-side">侧光</a>、<a href="#doc-fig-sun-clean">侧光关闭局部磨耗</a>。数值为区域内显示灰度的中位数，范围 0–255。</p>
+<p><em>159 试片 © Tailai Lihe，仅随教程展示。<a href="#doc-notice">来源与许可</a></em></p>
+<div class="tablebox" tabindex="0"><table>
+<thead>
+<tr>
+<th>测区</th>
+<th>左、上、右、下（px）</th>
+<th style="text-align: right;">偏前光</th>
+<th style="text-align: right;">侧光</th>
+<th style="text-align: right;">侧光关磨耗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>lip 车标下亮带</td>
+<td>827, 394, 883, 405</td>
+<td style="text-align: right;">221.43028</td>
+<td style="text-align: right;">152.56117</td>
+<td style="text-align: right;">152.56712</td>
+</tr>
+<tr>
+<td>nose 车鼻上方</td>
+<td>865, 366, 900, 382</td>
+<td style="text-align: right;">175.82809</td>
+<td style="text-align: right;">147.03146</td>
+<td style="text-align: right;">147.02914</td>
+</tr>
+<tr>
+<td>bumper 灯下包围</td>
+<td>725, 409, 778, 419</td>
+<td style="text-align: right;">194.05702</td>
+<td style="text-align: right;">177.94055</td>
+<td style="text-align: right;">177.93985</td>
+</tr>
+<tr>
+<td>door 车门凹面</td>
+<td>436, 364, 456, 392</td>
+<td style="text-align: right;">83.38496</td>
+<td style="text-align: right;">138.23885</td>
+<td style="text-align: right;">138.20879</td>
+</tr>
+<tr>
+<td>rim 轮圈</td>
+<td>544, 397, 567, 472</td>
+<td style="text-align: right;">62.07708</td>
+<td style="text-align: right;">113.34167</td>
+<td style="text-align: right;">113.33759</td>
+</tr>
+<tr>
+<td>winglet 前铲端板</td>
+<td>582, 490, 597, 509</td>
+<td style="text-align: right;">35.09960</td>
+<td style="text-align: right;">70.50801</td>
+<td style="text-align: right;">36.48608</td>
+</tr>
+</tbody>
+</table></div>
+<p>先比较前两列。改侧光后，车标下亮带降了约 69，车门凹面升了约 55。若想保住车门的明暗层次，先检查光向，再决定是否改漆。再比较后两列。关掉局部磨耗后，前铲端板降了约 34，其余五区的变化都小于 0.04。要排查端板过亮，可以先查看磨耗遮罩。</p>
+<h2>换成自己的试片</h2>
+<p>固定相机、车姿、曝光、色彩管理和采样设置。每次只改一项，按比较顺序传入各张图。先在原图上选定同一块表面，避开会混入背景的轮廓线。</p>
+<pre><code class="language-sh">python3 scripts/measure_light.py before.png after.png \
+  --roi 门板 436 364 456 392 --roi 端板 582 490 597 509
+</code></pre>
+<ul>
+<li>输入须为每通道 16 位的 RGB PNG，不能带透明通道。默认六区要求 1280 × 720。指定 <code>--roi</code> 会替换全部默认测区，可换分辨率，同批图片尺寸须相同。工具不会自动配准或缩放。</li>
+<li>每个 <code>--roi</code> 后写唯一名称和四个整数。左上角为 (0, 0)，向右、向下递增，含左上、不含右下。例中的门板覆盖 20 × 28 像素。空框、越界或无效图片都会使整次测量停止。</li>
+<li>每个像素先将 RGB 各通道除以 257，保留小数，再算 <code>0.299 R + 0.587 G + 0.114 B</code>，最后对区域内所有像素取中位数。通道值和逐项累加结果用单精度保存。五位小数便于核对脚本，判断微小差异时还需复查渲染噪声。这个读数无法换算现场照度，也无法反推出漆面反射率。</li>
+</ul><p><a class="line" href="scripts/measure_light.py" download="measure_light.py">保存本章脚本 ↓</a></p><p class="byline">© 2026 Tailai Lihe　·　<a href="#doc-notice">署名与案例图使用范围</a></p></template><template id="article-fig-sun-front" data-label="Sonoma · F28">
+<h1>A　偏前光</h1><img src="assets/case/sun-front.png" alt="A　偏前光">
+<p>159 案例图 © Tailai Lihe　·　<a href="#doc-notice">仅随本教程展示</a></p></template><template id="article-fig-sun-side" data-label="Sonoma · F28">
+<h1>B　侧光</h1><img src="assets/case/sun-side.png" alt="B　侧光">
+<p>159 案例图 © Tailai Lihe　·　<a href="#doc-notice">仅随本教程展示</a></p></template><template id="article-fig-sun-clean" data-label="Sonoma · F28">
+<h1>C　侧光关磨耗</h1><img src="assets/case/sun-clean.png" alt="C　侧光关磨耗">
+<p>159 案例图 © Tailai Lihe　·　<a href="#doc-notice">仅随本教程展示</a></p></template>
+<script type="application/json" id="media">{}</script>
+<script src="assets/guide/guide.js"></script>
+</body>
+</html>

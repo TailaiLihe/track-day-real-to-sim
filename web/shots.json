@@ -1,0 +1,146 @@
+[
+  {
+    "id": "ls-1074",
+    "turn": "B4",
+    "name": "VP 桥",
+    "en": "VP Bridge",
+    "shots": [["front", "前摄", 20.1, "先看桥面在画面中的高度，再沿右边的红白路肩往远处看。白模省去了广告牌，桥洞和路缘更容易辨认。"], ["chase", "车尾追拍", 26, "机位退到车尾，桥就在车顶上方。用右侧路肩作参照，可以看出右轮和赛道边线之间还留了多少距离。"]],
+    "captions_en": [["Onboard", "Compare the height of the bridge with the line of the curb on the right. The clay pass leaves the signage off so the opening is easier to read."], ["Rear chase", "Move behind the car and the same right-hand curb shows the gap between the tires and the edge of the track."]]
+  },
+  {
+    "id": "ls-1162",
+    "turn": "T6",
+    "name": "左轮压肩",
+    "en": "Inside curb",
+    "shots": [["close", "左前低机位", 37, "前摄里，路肩已经钻进了引擎盖下方。把相机移到左前轮外侧，就能看见轮胎、红白路肩和黄色凸台的相对位置。"], ["front", "前摄", 20.1, "沿左侧白线看它消失在机盖下的位置。弯道向上爬，远处护墙在画面里向右下方倾斜。"]],
+    "captions_en": [["Low front left", "The curb has disappeared below the hood. Moving the camera outside reveals the tire, the painted curb and the raised yellow strip."], ["Onboard", "Follow the white line until it disappears under the hood. The outside wall slopes down to the right as the road climbs."]]
+  },
+  {
+    "id": "so-1019",
+    "turn": "T6",
+    "name": "Carousel 出弯",
+    "en": "Carousel exit",
+    "shots": [["chase", "低位追车", 49, "镜头沿行驶路线跟随，车身转动时相机不跟着一起转。对照尾翼和路缘能看清车头朝向，单帧无法确定侧滑角。"], ["front", "前摄", 20, "左边的草坡遮住了弯道出口。观察树丛、黑色防护墙和左侧白线在画面中的交点。"]],
+    "captions_en": [["Low chase", "The camera follows the path without inheriting every change in body yaw. The wing and road edge give a visual reference. A single frame cannot establish a slip angle."], ["Onboard", "The bank hides the exit. Compare where the bushes, the dark barrier and the left edge line meet."]]
+  },
+  {
+    "id": "ls-1468",
+    "turn": "T8",
+    "name": "Corkscrew 螺旋弯",
+    "en": "The Corkscrew",
+    "shots": [["air", "垂直俯拍", 31, "前摄越过坡顶时，下一段路被坡度挡住了。垂直俯拍把两个弯心放进同一张图里，能看清左转接右转的路线。"]],
+    "captions_en": [["Overhead", "The crest hides the next section from the driver. The overhead view puts both apexes in one frame."]]
+  },
+  {
+    "id": "so-0985",
+    "turn": "T6",
+    "name": "Carousel 弯心",
+    "en": "Carousel apex",
+    "shots": [["front", "前摄", 20, "沿内侧红白路肩看弧线，再看外侧白墙从哪里开始露出。实拍与模拟的天气不同，几何位置比明暗更适合做参照。"], ["air", "高位俯跟", 37, "从车顶上方往下看，车身和左侧路肩之间的空隙一目了然。白模去掉了车漆和投影，方便先核对横向位置。"]],
+    "captions_en": [["Onboard", "Compare the inside curb and the start of the outside wall. Conditions differ between the two views, so geometry is a better reference than brightness."], ["High chase", "From above, look at the gap between the body and the left curb. The clay pass makes the edge easy to read without reflections or shadows."]]
+  },
+  {
+    "id": "ls-0193",
+    "turn": "T2",
+    "name": "Andretti 发卡弯",
+    "en": "Andretti Hairpin",
+    "shots": [["front", "前摄", 20.1, "看红白路肩左边的绿色缓冲带和黄色凸台。白模保留这些颜色，方便核对弯心位置和缓冲带宽度。"]],
+    "captions_en": [["Onboard", "Look at the green runoff and yellow strip beside the red and white curb. The clay pass preserves their colors for checking position and width."]]
+  },
+  {
+    "id": "ls-0284",
+    "turn": "T2",
+    "name": "第二弯心",
+    "en": "Second apex",
+    "shots": [["pan", "弯外摇摄", 68, "先看前摄里的内侧路缘，再看侧面的两个轮心。横向摇摄把前后轮和黄色凸台放进同一画面。"]],
+    "captions_en": [["Trackside pan", "Find the inside curb in the onboard image. The side view shows the two wheel centers and the yellow strip together."]]
+  },
+  {
+    "id": "ls-0345",
+    "turn": "T2–3",
+    "name": "出弯外抛",
+    "en": "Track out",
+    "shots": [["close", "右后轮跟拍", 32, "右侧路肩在前摄里由近及远延伸。低机位能看清后轮落在红白带上的位置，成片还能看到轮圈和地面的运动模糊。"]],
+    "captions_en": [["Right rear", "The right curb stretches into the distance in the onboard shot. From behind, the contact patch is visible against the stripes. The final pass adds motion blur."]]
+  },
+  {
+    "id": "ls-0811",
+    "turn": "B3",
+    "name": "制动区",
+    "en": "Braking zone",
+    "shots": [["head", "迎面回拍", 54, "相机移到车前往回拍，实拍右侧的红白路肩出现在画面左边。对照路肩和围栏，先弄清行驶方向。"]],
+    "captions_en": [["Looking back", "The virtual camera faces the approaching Supra. The right-hand curb in the onboard image now appears on the left."]]
+  },
+  {
+    "id": "ls-1040",
+    "turn": "T5–6",
+    "name": "上坡直道",
+    "en": "Uphill straight",
+    "shots": [["pan", "车侧并行", 48, "相机与车并行，轮心和侧裙在白模里很清楚。成片里车门上的号码依旧清晰，后方的护栏已经拉成了线。"], ["front", "前摄", 20.1, "从坡底看向桥洞。近处红白路肩的位置仍有差异，可以用它检查前摄标定和横向位置。"]],
+    "captions_en": [["Side tracking", "Check the wheel centers and side skirt in the clay pass. In the final pass the door number stays sharp as the barrier streaks past."], ["Onboard", "Look up the hill toward the bridge. The near curb still differs in position, a useful clue for checking calibration and lateral placement."]]
+  },
+  {
+    "id": "ls-1205",
+    "turn": "T6",
+    "name": "沿坡拉升",
+    "en": "Uphill exit",
+    "shots": [["air", "斜上方跟拍", 44, "车辆从左侧弯心跑向右侧出口。把相机抬高，观察轮胎轨迹和右侧绿色缓冲带之间的距离。"]],
+    "captions_en": [["Rising chase", "As the car tracks out to the right, the higher view reveals the distance to the green strip."]]
+  },
+  {
+    "id": "ls-1518",
+    "turn": "T8A",
+    "name": "螺旋弯落坡",
+    "en": "Corkscrew descent",
+    "shots": [["chase", "贴地追车", 49, "对照尾翼上缘、轮胎和远处护墙。贴近路面的相机保留了路面横坡和车身姿态在画面中的夹角。"]],
+    "captions_en": [["Low chase", "Compare the rear wing to the road and the distant barrier. A low camera preserves the apparent angle between the body and the banked surface."]]
+  },
+  {
+    "id": "ls-1820",
+    "turn": "T10",
+    "name": "右弯切入",
+    "en": "Right-hand apex",
+    "shots": [["close", "右前低机位", 35, "近看右前轮经过红白路肩的位置。白模把几个颜色分区保留下来，渲染补上了树影、轮胎阴影和漆面反射。"]],
+    "captions_en": [["Low front right", "Look at the front tire passing over the curb. The clay pass keeps the color bands, and the final pass adds shadows and reflections."]]
+  },
+  {
+    "id": "so-0104",
+    "turn": "T1",
+    "name": "上坡过桥",
+    "en": "Uphill bridge",
+    "shots": [["front", "前摄", 20, "从左侧白墙延伸到天桥下方，核对桥墩的位置和道路上升的角度。再看右边草坡遮住了多少桥面。"]],
+    "captions_en": [["Onboard", "Follow the white wall to the foot of the bridge. Compare the uphill grade and how much of the bridge the grass bank hides."]]
+  },
+  {
+    "id": "so-0618",
+    "turn": "T4",
+    "name": "下坡右弯",
+    "en": "Downhill right",
+    "shots": [["pan", "高位摇摄", 64, "实拍前方的蓝车没有进入这一圈的重建。右侧路肩是共同参照，侧面可以看到 159 号车与弯心的距离。"]],
+    "captions_en": [["Elevated pan", "The blue car ahead was outside the scope of this reconstruction. Use the inside curb to locate car 159 at the apex."]]
+  },
+  {
+    "id": "so-0940",
+    "turn": "T6",
+    "name": "Carousel 入弯",
+    "en": "Carousel entry",
+    "shots": [["front", "前摄", 20, "左边山坡、右边计时塔和远处看台分处不同距离。对照它们在三张图里的位置，可以分别看近景和远景的偏差。"], ["pan", "弯外横移", 63, "从弯外看向车侧，白模的轮拱和轮胎之间留有空隙。渲染补上玻璃反光和侧面的涂装。"]],
+    "captions_en": [["Onboard", "The bank, tower and grandstand are at different depths. Compare their positions to spot near and far alignment differences."], ["Outside tracking", "Look at the clearance above the tires in the clay pass, then the window reflections and livery in the final pass."]]
+  },
+  {
+    "id": "so-1359",
+    "turn": "T7",
+    "name": "绕过中心岛",
+    "en": "Island hairpin",
+    "shots": [["air", "垂直俯拍", 25, "前摄里，右侧中心岛只露出岛头和锥桶。俯拍能看到路肩沿岛头弯过去的形状和车的切入角度。"]],
+    "captions_en": [["Overhead", "Only the tip of the island and a few cones appear in the onboard view. The overhead camera reveals the curve of the curb and the approach angle."]]
+  },
+  {
+    "id": "so-1873",
+    "turn": "T10",
+    "name": "长焦看弯心",
+    "en": "Long-lens pan",
+    "shots": [["pan", "远侧长焦", 97, "前摄里右边的红白路肩变成了侧拍里的横向参照。长焦把画面收在车身附近，容易看清轮胎与路肩边缘的关系。"]],
+    "captions_en": [["Long-lens pan", "The right curb becomes a horizontal reference in the side view. The long lens isolates the tire against the edge of the curb."]]
+  }
+]

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>English · Track Day Real to SIM</title>
+<link rel="icon" type="image/svg+xml" href="../web/marque.svg">
+<link rel="stylesheet" href="../web/style.css">
+<link rel="stylesheet" href="../web/docs.css">
+</head>
+<body id="top">
+<header class="header"><div class="wrap nav">
+<a class="brand" href="../index.html"><img alt="" src="../web/marque.svg" width="38" height="22"><strong>Real to SIM</strong></a>
+<a class="nav-action" href="../index.html">← Project home</a>
+</div></header>
+<main class="wrap reading">
+<aside>
+<div class="tag"><i></i>Documentation</div>
+<nav aria-label="Documentation"><a href="index.html">项目说明</a><a href="gallery.html">完整镜头图集</a><a href="gallery.en.html">Camera gallery</a><a href="first-lap.html">接入第一圈</a><a href="publishing.html">发布与部署</a><a href="contributing.html">参与维护</a><a href="notice.html">许可与署名</a><a aria-current="page" href="english.html">English</a></nav>
+<div class="onpage"><strong>On this page</strong><a href="#s1">From the windshield to trackside</a><a href="#s2">Explore offline</a><a href="#s3">Choose a workflow</a><a href="#s4">Install the Skills</a><a href="#s5">Run the offline exercises</a><a href="#s6">Distribution</a></div>
+</aside>
+<article><h1>Track Day Real to SIM</h1>
+<p>Reconstruct a track day in Blender using onboard video and telemetry. Three open-source Skills cover lap replay, vehicle modeling and circuit modeling. Once the lap is in 3D, move the camera down to a wheel or straight above a corner to see the entire line.</p>
+<p><strong><a href="index.html">中文</a></strong> · <a href="gallery.en.html">All 24 camera comparisons</a> · <a href="#s4">Install</a> · <a href="first-lap.html">Your own data</a> · <a href="notice.html">Credits</a></p>
+<h2 id="s1">From the windshield to trackside</h2>
+<p><strong>Watch two 7-second comparisons</strong> · <a href="../web/motion/vp.mp4">Laguna Seca, VP Bridge to Turn 6</a> · <a href="../web/motion/carousel.mp4">Sonoma, the Carousel</a></p>
+<p>The top row shows the onboard recording, clay preview and final render. The lower row follows the same lap clock from outside the car, in clay and in color. Both clips are silent. Use the <a href="../index.html#sync-vp">interactive player</a> to pause on the curb or at the apex, then switch cameras without advancing the frame.</p>
+<p><strong>Laguna Seca · VP Bridge</strong>　<code>44.708 s</code>　Check the bridge opening and the right-hand curb from the forward camera.</p>
+<div class="images triptych" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Onboard</th>
+<th style="text-align: left;">Clay · Onboard</th>
+<th style="text-align: left;">Render · Onboard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-stage="Onboard" style="text-align: left;"><a href="../web/stills/ls-1074-real.webp"><img alt="Laguna Seca B4 · VP Bridge · Onboard" decoding="async" loading="lazy" src="../web/stills/ls-1074-real.webp"/></a></td>
+<td data-stage="Clay · Onboard" style="text-align: left;"><a href="../web/stills/ls-1074-front-clay.webp"><img alt="Laguna Seca B4 · VP Bridge · Clay · Onboard" decoding="async" loading="lazy" src="../web/stills/ls-1074-front-clay.webp"/></a></td>
+<td data-stage="Render · Onboard" style="text-align: left;"><a href="../web/stills/ls-1074-front-render.webp"><img alt="Laguna Seca B4 · VP Bridge · Render · Onboard" decoding="async" loading="lazy" src="../web/stills/ls-1074-front-render.webp"/></a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Same lap, same instant</strong>　<code>44.708 s</code>　Keep the recorded frame and move the virtual camera behind the car. Look at the gap between the right tires and the edge line.</p>
+<div class="images triptych" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Onboard</th>
+<th style="text-align: left;">Clay · Rear chase</th>
+<th style="text-align: left;">Render · Rear chase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-stage="Onboard" style="text-align: left;"><a href="../web/stills/ls-1074-real.webp"><img alt="Laguna Seca B4 · VP Bridge · Onboard" decoding="async" loading="lazy" src="../web/stills/ls-1074-real.webp"/></a></td>
+<td data-stage="Clay · Rear chase" style="text-align: left;"><a href="../web/stills/ls-1074-rig-clay.webp"><img alt="Laguna Seca B4 · VP Bridge · Clay · Rear chase" decoding="async" loading="lazy" src="../web/stills/ls-1074-rig-clay.webp"/></a></td>
+<td data-stage="Render · Rear chase" style="text-align: left;"><a href="../web/stills/ls-1074-rig-render.webp"><img alt="Laguna Seca B4 · VP Bridge · Render · Rear chase" decoding="async" loading="lazy" src="../web/stills/ls-1074-rig-render.webp"/></a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Laguna Seca · T6</strong>　<code>48.375 s</code>　The curb has disappeared under the hood. A low front camera shows the wheels crossing the painted strip.</p>
+<div class="images triptych" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Onboard</th>
+<th style="text-align: left;">Clay · Low front left</th>
+<th style="text-align: left;">Render · Low front left</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-stage="Onboard" style="text-align: left;"><a href="../web/stills/ls-1162-real.webp"><img alt="Laguna Seca T6 · Inside curb · Onboard" decoding="async" loading="lazy" src="../web/stills/ls-1162-real.webp"/></a></td>
+<td data-stage="Clay · Low front left" style="text-align: left;"><a href="../web/stills/ls-1162-rig-clay.webp"><img alt="Laguna Seca T6 · Inside curb · Clay · Low front left" decoding="async" loading="lazy" src="../web/stills/ls-1162-rig-clay.webp"/></a></td>
+<td data-stage="Render · Low front left" style="text-align: left;"><a href="../web/stills/ls-1162-rig-render.webp"><img alt="Laguna Seca T6 · Inside curb · Render · Low front left" decoding="async" loading="lazy" src="../web/stills/ls-1162-rig-render.webp"/></a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Sonoma · Carousel</strong>　<code>41.000 s</code>　Look down on the car to see how much room it leaves to the inside curb.</p>
+<div class="images triptych" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Onboard</th>
+<th style="text-align: left;">Clay · High chase</th>
+<th style="text-align: left;">Render · High chase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-stage="Onboard" style="text-align: left;"><a href="../web/stills/so-0985-real.webp"><img alt="Sonoma T6 · Carousel apex · Onboard" decoding="async" loading="lazy" src="../web/stills/so-0985-real.webp"/></a></td>
+<td data-stage="Clay · High chase" style="text-align: left;"><a href="../web/stills/so-0985-rig-clay.webp"><img alt="Sonoma T6 · Carousel apex · Clay · High chase" decoding="async" loading="lazy" src="../web/stills/so-0985-rig-clay.webp"/></a></td>
+<td data-stage="Render · High chase" style="text-align: left;"><a href="../web/stills/so-0985-rig-render.webp"><img alt="Sonoma T6 · Carousel apex · Render · High chase" decoding="async" loading="lazy" src="../web/stills/so-0985-rig-render.webp"/></a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Sonoma · Carousel</strong>　<code>42.417 s</code>　Watch the corner exit from behind. Use the rear wing and the track edge as references.</p>
+<div class="images triptych" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Onboard</th>
+<th style="text-align: left;">Clay · Low chase</th>
+<th style="text-align: left;">Render · Low chase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-stage="Onboard" style="text-align: left;"><a href="../web/stills/so-1019-real.webp"><img alt="Sonoma T6 · Carousel exit · Onboard" decoding="async" loading="lazy" src="../web/stills/so-1019-real.webp"/></a></td>
+<td data-stage="Clay · Low chase" style="text-align: left;"><a href="../web/stills/so-1019-rig-clay.webp"><img alt="Sonoma T6 · Carousel exit · Clay · Low chase" decoding="async" loading="lazy" src="../web/stills/so-1019-rig-clay.webp"/></a></td>
+<td data-stage="Render · Low chase" style="text-align: left;"><a href="../web/stills/so-1019-rig-render.webp"><img alt="Sonoma T6 · Carousel exit · Render · Low chase" decoding="async" loading="lazy" src="../web/stills/so-1019-rig-render.webp"/></a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><a href="gallery.en.html">See all 24 comparisons →</a></strong> including an overhead view of the Corkscrew, a wheel-level shot at T2 and a long-lens pan at T10. All exterior views are virtual. The recorded still is the nearest onboard frame to the replay time. Body attitude and tire contact include estimates. Case images © 2026 Tailai Lihe. <a href="notice.html">Credits and usage</a>.</p>
+<h2 id="s2">Explore offline</h2>
+<p>Extract the repository and open <a href="../index.html"><code>index.html</code></a>. GitHub displays HTML source in the file browser. Read the <a href="gallery.en.html">static gallery</a> there or use a local copy or GitHub Pages for the interactive features.</p>
+<ul>
+<li>Browse <a href="../index.html#gallery">18 moments</a> across two tracks. Six let you change the virtual angle without changing time. Click any image to enlarge it. Press <code>1</code>, <code>2</code>, or <code>3</code> for the recorded frame, clay or render. Use the arrow keys for other shots and <code>Esc</code> to close.</li>
+<li>Drag the divider to <a href="../index.html#ls-1074-front">compare the forward cameras</a> or inspect <a href="../index.html#passes">four more clay and material studies</a>. Arrow keys adjust a focused slider.</li>
+<li>Scrub the <a href="../index.html#practice">12-second fictional replay</a> to inspect steering, yaw, gear changes and synthesized sound. <a href="../skills/replay-track-lap/assets/practice.mp4">Download the movie</a> or <a href="../skills/replay-track-lap/assets/practice-signals.csv">inspect the 50 Hz controls</a>.</li>
+</ul>
+<h2 id="s3">Choose a workflow</h2>
+<p>Each directory is a self-contained Codex Skill with scripts, references and an interactive Chinese-language handbook. You can also run the scripts directly.</p>
+<div class="scroll-x" tabindex="0"><table>
+<thead>
+<tr>
+<th>Skill</th>
+<th>Inputs</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../skills/replay-track-lap/index.html#skill">replay-track-lap</a></td>
+<td>Onboard footage, telemetry, rigged vehicle and driveable surfaces</td>
+<td>Synchronize clocks, estimate a trajectory, check independent landmarks, animate wheels and body, mix sound and direct cameras.</td>
+</tr>
+<tr>
+<td><a href="../skills/refine-blender-vehicle/index.html#doc-skill">refine-blender-vehicle</a></td>
+<td>Photos, dimensions and your own or a licensed base mesh</td>
+<td>Fit cameras, refine geometry and materials, check suspension clearance and compare passes.</td>
+</tr>
+<tr>
+<td><a href="../skills/build-blender-circuit/index.html#skill">build-blender-circuit</a></td>
+<td>Dated track references, footage, elevation and aerial imagery where available</td>
+<td>Match the layout, build road sections and curbs, refine the surroundings and review paired views.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use your own licensed assets for a real lap. Calibrate the camera, survey known dimensions and verify signal conventions before rendering. Regions outside the camera view require additional references or estimates. Countersteering is a useful review cue, but it cannot establish a measured slip angle on its own.</p>
+<h2 id="s4">Install the Skills</h2>
+<p>Run from the project root with Python 3.10+. The first command previews file copies. The second installs all three in <code>~/.agents/skills/</code>. Existing skill directories are never replaced.</p>
+<pre><code class="language-sh">python3 tools/install.py
+python3 tools/install.py --apply
+</code></pre>
+<p>Select just one by adding <code>--only replay-track-lap</code>. Specify a different destination with <code>--dest PATH</code>. To install manually, copy the desired subdirectories of <code>skills/</code> intact to your personal Skills directory or to <code>.agents/skills/</code> in a separate project. Start a new session and try the following request.</p>
+<blockquote>
+<p>Use $replay-track-lap to inspect my onboard video, telemetry, vehicle and circuit. Identify valid laps and verify the timing, units and axes. Show two short aligned clay previews with independent validation errors before creating the full replay.</p>
+</blockquote>
+<h2 id="s5">Run the offline exercises</h2>
+<p>These fixtures use fictional geometry, signals and sounds. Initial dependency installation may need a network connection. No account, private model, cloud renderer or additional footage is needed to run the fixtures.</p>
+<pre><code class="language-sh">python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python tools/try_demo.py --out ../track-day-demo
+</code></pre>
+<p>On Windows use <code>py -3 -m venv .venv</code> and <code>.venv\Scripts\python.exe</code>. Inspect <code>lap/frame_map.csv</code> (288 frame mappings) and <code>lap/report.json</code> (independent holdout errors). The AVI is a calibration pattern. If MJPG is unavailable, add <code>--no-video</code> to use synthetic point pairs directly.</p>
+<p>To include Blender, run the following in the same environment. Replace the last <code>blender</code> with the executable path if necessary. Choose a fresh directory outside the repository for every run.</p>
+<pre><code class="language-sh">.venv/bin/python tools/try_demo.py --out ../track-day-3d --blender blender
+</code></pre>
+<p>Open <code>corner/study.blend</code> for the separate circuit lab. The replay lives in <code>lap/replay.blend</code>, with <code>lap/front.blend</code> for the forward camera, <code>lap/director.blend</code> for the seven-shot edit, and <code>lap/audio/mix.wav</code> for the synchronized stereo mix. The exercises do not automatically assemble a real track or encode a new movie. See <a href="../skills/replay-track-lap/index.html#ch09">camera and export instructions</a> and <a href="first-lap.html">how to connect your own assets</a>.</p>
+<h2 id="s6">Distribution</h2>
+<p>Run <code>python3 tools/release.py</code> to verify the reviewed file list and the embedded lab download. See the <a href="contributing.html">contributor notes</a> and <a href="publishing.html">Pages instructions</a>.</p>
+<p>Original code, tutorial text and fictional exercises are <a href="notice.html#mit">MIT licensed</a> © 2026 Tailai Lihe. <strong>Case images and the two synchronized clips are separately licensed for display and redistribution with these tutorials only.</strong> Preserve <a href="notice.html">credits and third-party notices</a>. The real vehicle and circuit models, full recorded trajectories, original session data and raw footage are not included.</p></article>
+</main>
+<footer><div class="wrap"><span>© 2026 Tailai Lihe</span><div><a href="../index.html">Project home</a><a href="#top">Back to top ↑</a></div></div></footer>
+</body></html>

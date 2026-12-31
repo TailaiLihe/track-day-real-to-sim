@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="author" content="Tailai Lihe">
+<title>Blender 车辆精细建模 · Tailai Lihe</title>
+@@STYLE@@
+</head>
+<body>
+<a class="skipper" href="#start">跳至第一章</a>
+<header class="bar"><div class="wide">
+<a class="brand" href="#top" aria-label="回到 159 教程开篇"><span class="flag">159</span> <span>TAILAI LIHE</span></a>
+<nav aria-label="教程章节">
+<a href="#start">取证</a><a href="#camera">标定</a><a href="#skin">修面</a><a href="#fit">装配</a><a href="#paint">材质</a><a href="#light">渲染</a><a href="#check">验收</a>
+</nav>
+<a class="manual" href="#doc-readme">使用说明 <span>↗</span></a>
+</div></header>
+<noscript>互动图册需要 JavaScript。解压完整包后也可直接阅读 README.md、references 和 NOTICE.md。</noscript>
+<main>
+<section class="intro dark" id="top">
+<div class="wide lead">
+<div class="title">
+<div class="kicker">GR SUPRA　/　A90　·　NO. 159</div>
+<h1><span>Blender</span><br>车辆精细建模</h1>
+<p>第七秒，车头的银漆映到了什么？从白模开始，沿着一条反光，找到曲面、材质和相机各自的作用。</p>
+<div class="cta"><a class="primary" href="#start">从选照片开始 <b>↓</b></a><a class="line" href="#tools">实操工具 <b>↘</b></a></div>
+</div>
+<figure class="leadpic">
+@@HERO@@
+<figcaption><span>Laguna Seca　/　H1　·　F1853</span><span>拖动分界线看同帧对照</span></figcaption>
+</figure></div>
+<div class="wide sig"><span>工作流与 159 图例 © Tailai Lihe</span><a href="#doc-notice">案例图仅随教程展示　·　底模及完整来源 ↗</a></div>
+</section>
+
+<section id="start" class="page paper"><div class="wide">
+<div class="sectionhead"><div><div class="kicker">01　/　REFERENCE</div><h2>照片够不够近？</h2></div><a class="line" href="#doc-evidence">找底模、筛图与补拍 ↗</a></div>
+<div class="duo">
+<div class="copy">
+<p class="introtext">先找许可允许修改的底模，核对代际、轴距、玻璃开口和改装阶段。再找能回答具体问题的清晰原片。</p>
+<p>拍尾翼时，整车照交代装在哪里，近照才看得清翼端的弧线。相同版本和角度下，把图放到 100%，看边缘有没有糊，再量前后两端相距多远。</p>
+<ol class="sequence">
+<li><b>查原始页面</b><span>记录作者、许可、修改与发布范围。下载底模前先查清可用范围。</span></li>
+<li><b>找一张反证</b><span>从另一角度检查轮廓。不要把同一原片的裁切当成新证据。</span></li>
+<li><b>只补缺口</b><span>公开图看不清改装件时，再向车主要带相邻基准的清晰原片。</span></li>
+</ol>
+</div>
+<div class="pad calc" id="scale">
+<div class="row"><strong>特征像素试算</strong><small id="calc-kind">虚构翼端示例</small></div>
+<div class="seg" aria-label="选择原片样例"><button type="button" data-example="a1">A1　6048 px 全景</button><button type="button" data-example="a2" aria-pressed="true">A2　2400 px 近景</button></div>
+<div class="fields">
+<label>原片特征跨度 <span>px</span><input id="srcpx" type="number" min="0" step="any" value="1440" inputmode="decimal"></label>
+<label>成片同段跨度 <span>px</span><input id="outpx" type="number" min="0" step="any" value="640" inputmode="decimal"></label>
+<label>同面标尺跨度 <span>px</span><input id="rulerpx" type="number" min="0" step="any" value="480" placeholder="可选" inputmode="decimal"></label>
+<label>标尺实际长度 <span>mm</span><input id="mm" type="number" min="0" step="any" value="80" placeholder="可选" inputmode="decimal"></label>
+</div>
+<div class="metrics"><div><output id="ratio">2.25×</output><small>线性覆盖</small></div><div><output id="density">6</output><small>局部 px/mm</small></div><div><output id="span">240</output><small>局部估长 mm</small></div></div>
+<p id="scalehint" aria-live="polite">标尺需紧邻、同面、同向。换平面后重新估算。</p>
+</div></div>
+<details class="sheet" id="tracer">
+<summary>在图上量两点　<span>试量 159 轮心，或选择你自己的清晰原片</span></summary>
+<div class="trace-body">
+<div class="trace-head">
+<div class="trace-buttons">
+<button type="button" id="choose-photo">选择本机照片</button>
+<input type="file" hidden id="local-photo" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+<button type="button" id="trace-demo">恢复 159 示例</button>
+</div>
+<span id="photo-id">159 · J2 侧视渲染 © Tailai Lihe</span>
+</div>
+<div class="trace-grid">
+<div class="trace-window" tabindex="0" role="region" aria-label="两点量距，放大时可滚动查看原片">
+<div class="trace-paper" id="trace-paper">
+<img id="measure-img" src="assets/case/ride-after.webp" alt="J2 侧面，选择前后两个轮心" draggable="false">
+<div class="measure-line" id="segment"></div><i id="point-a">A</i><i id="point-b">B</i>
+</div></div>
+<div class="trace-side">
+<div id="trace-zoom" class="trace-buttons" aria-label="显示比例">
+<button type="button" aria-pressed="true">适应</button><button type="button">100%</button><button type="button">200%</button></div>
+<div class="trace-read"><output id="measured" aria-live="polite">—</output><small>原图跨度 px</small></div>
+<p id="photo-note" aria-live="polite"></p>
+<div class="trace-buttons">
+<button id="measure-again" type="button">重新选点</button>
+<button id="measure-undo" type="button">撤回一点</button></div>
+<div class="trace-buttons"><button id="use-span" type="button">填入特征跨度 ↑</button>
+<button id="use-scale" type="button">填入标尺跨度 ↑</button></div>
+</div></div>
+<p class="trace-caption">依次点 A、B 两端。先量特征，再量同一原片中紧邻、同面、同向的标尺。两次分别填入上方试算区，另填你的目标像素和标尺毫米数。示例轮心只演示像素跨度。放大后可滚动查看，键盘用户可在试算区直接输入已知读数。</p>
+<p class="trace-caption">支持 JPG、PNG、WebP，浏览器能解码时也可读 HEIC 和 HEIF。单张最多 35 MB。按解码并转正后的像素计算，请对照原始尺寸。照片仅供当前页面本地查看，无上传、无保存。选「恢复 159 示例」会清除本页照片与相关试算值。</p>
+</div></details>
+<details class="sheet"><summary>16 个参考机位　<span>按部位挑选，用多少拍多少</span></summary><div class="inside">@@SHOTS@@</div></details>
+<div class="links"><a href="#doc-photo-tool">照片筛选脚本 ↗</a>@@SOURCEFILES@@</div>
+</div></section>
+
+<section id="camera" class="page paper"><div class="wide">
+<div class="sectionhead"><div><div class="kicker">02　/　MATCH</div><h2>先对轮心，再看车头</h2></div><a class="line" href="#doc-registration">校准相机与姿态 ↗</a></div>
+<div class="split">
+<figure>@@RIDE@@<figcaption><span>C1　/　J2　·　72 mm 侧视</span><span>轮组与车高均有变化</span></figcaption></figure>
+<div class="copy"><h3>不要拉长车壳去迎合一张斜照</h3>
+<p>用轴距确定全车统一比例，轮胎接地后再调镜头。修车鼻时选轮心、玻璃转角和镜座当锚点，暂时排除车标和灯尖。</p>
+<dl class="numbers"><div><dt>668.02 mm</dt><dd>示例无载外径</dd></div><div><dt>323 mm</dt><dd>静载轮心高度</dd></div><div><dt>329 mm</dt><dd>滚动半径</dd></div></dl>
+<p>这三个量在同一车轮上各有用途。另一张独立原片专门用来检查形状，已经用它调过形就换一张。</p>
+<a class="line" href="#doc-camera-tool">试算 9 个锚点与 3 个留出点 ↗</a>
+</div></div>
+</div></section>
+
+<section id="skin" class="page dark"><div class="wide">
+<div class="sectionhead"><div><div class="kicker">03　/　SURFACE</div><h2>两个槽，不该压皱整块机盖</h2></div><a class="line" href="#doc-surfaces">修面方法与节点操作 ↗</a></div>
+<div class="split">
+<figure>
+@@HOOD@@
+<figcaption><span>159　/　V3 → V4　·　检查位 22</span><span>看两条槽的下端</span></figcaption></figure>
+<div class="copy">
+<div class="seg"><button type="button" data-hood="plain" aria-pressed="true">光泽素面</button><button type="button" data-hood="coat">恢复碳纹</button></div>
+<h3>先分清真的下陷和假的折光</h3>
+<p>横跨孔端取截面，与开孔前的曲面叠起来。如果断面真的凹下去了，先从两侧完整区域恢复一张连续的母面。两个槽都在这张面上开，孔壁、翻边和格网各自成形。</p>
+<p>如果轮廓和截面都对，反光仍卡在孔边，检查面角法线。只恢复外皮，保留孔壁的硬边。最后让长灯带扫过整个槽口。</p>
+<div class="links"><a href="#doc-passes-tool">生成三张检查图 ↗</a><a href="#doc-audit-tool">查保护件变化 ↗</a></div>
+</div></div>
+<div class="split flip">
+<figure>@@NORMAL@@<figcaption><span>通用法线试片　/　几何相同</span><span>MIT</span></figcaption></figure>
+<div class="copy"><div class="kicker">LAB　01</div><h3>只换法线，两条亮带就回直了</h3>
+<p>孔边少了一侧邻面，自动平滑算出的方向就可能偏斜。这个实验的顶点、拓扑和材质完全一致。把外表面的法线恢复到开孔前的曲面，768 个孔壁面角保持原样。</p>
+<div class="bigstat">2.470° <em>→</em> 0.031°</div><small>外表面法线相对母面的最大偏角</small>
+<div><a class="line" href="#doc-normal-lab">在空白 Blender 中重现实验 ↗</a></div></div>
+</div></div></section>
+
+<section id="fit" class="page paper"><div class="wide">
+<div class="sectionhead"><div><div class="kicker">04　/　ASSEMBLY</div><h2>装好后，能看见多少？</h2></div><a class="line" href="#doc-assemblies">装配、遮挡与运动层级 ↗</a></div>
+<div class="parts" id="parts-nav" aria-label="选择装配区域"></div>
+<div class="split exhibit">
+<figure><div class="well"><img id="part-img" src="assets/case/arch-weave.jpg" alt="159 翼子板的三角平台和贴膜"></div>
+<figcaption><span id="part-id">159</span><span>© Tailai Lihe</span></figcaption></figure>
+<div class="copy">
+<div id="part-index" class="kicker"></div><h3 id="part-title"></h3><div class="seg" id="part-tabs"></div>
+<p id="part-note" aria-live="polite"></p><div class="rule"></div><p id="part-tip"></p>
+<button type="button" class="line" id="next-part">下一件 →</button>
+</div></div>
+<div class="split travel" id="suspension">
+<figure>@@TRAVEL@@
+<figcaption><span>Sonoma　/　F1622　·　33 mm</span><span>© Tailai Lihe</span></figcaption>
+<div class="seg" id="travel-states" role="group" aria-label="轮胎穿模对照">
+<button type="button" data-cut="100" aria-pressed="false">原轨迹</button>
+<button type="button" data-cut="48" aria-pressed="true">拖动对照</button>
+<button type="button" data-cut="0" aria-pressed="false">修正后</button></div>
+<p class="travel-note">留意百叶下方那段金线。原轨迹中，轮胎穿出了翼子板。修正时按支柱与连杆位置估算轮心轨迹，让车身随路肩抬升、侧倾，胎肩回到了轮眉内侧。两张图都用同一台车载相机。</p>
+</figure>
+<div class="copy">
+<div class="kicker">04 B　/　WHEEL TRAVEL</div>
+<h3>过路肩时，轮心往哪儿走？</h3>
+<p>负外倾描述轮子当下的角度。压缩时，连杆还会带着轮心左右、前后移动。先分清轮端和弹簧各自走了多远。</p>
+<div class="rate-lab">
+<div class="seg" id="rate-tabs" role="group" aria-label="弹簧安装位置">
+<button type="button" data-lever="1.18" aria-pressed="true">前支柱</button>
+<button type="button" data-lever="1.20" aria-pressed="false">后真绞牙</button>
+<button type="button" data-lever="1.69" aria-pressed="false">后分体对照</button></div>
+<div class="rate-inputs">
+<label>主簧 kgf/mm<input id="spring-k" type="number" value="16" min="0.1" max="200" step="any" inputmode="decimal"></label>
+<label>杠杆比 L<input id="lever-l" type="number" value="1.18" min="0.1" max="10" step="any" inputmode="decimal"></label>
+</div>
+<div class="rate-read" role="status" aria-live="polite">
+<div><output id="wheel-k">112.7</output> N/mm<small>单轮刚度</small></div>
+<div><output id="wheel-z">8.87</output> mm<small>每增加 1 kN</small></div></div>
+<small id="rate-info">L = 轮心行程 ÷ 弹簧行程。仅估主簧的准静态贡献。</small>
+</div>
+<a href="#doc-suspension" class="line">查安装比、行程轨迹与子帧穿模 ↗</a>
+</div></div>
+</div></section>
+
+<section id="paint" class="page dark"><div class="wide">
+<div class="sectionhead"><div><div class="kicker">05　/　FINISH</div><h2>底层留颗粒，清漆留倒影</h2></div><a class="line" href="#doc-finishes">银漆、碳纹、玻璃与橡胶 ↗</a></div>
+<div class="split">
+<figure><div class="well sample"><img id="paint-img" src="assets/lab/separate.png" alt="银漆教学试片"><span class="sight" id="paint-sight" hidden></span></div>
+<figcaption><span>LAB　02　/　832 × 480　·　MIT</span><span>观察下方细灯带</span></figcaption></figure>
+<div class="copy"><div class="seg" id="paint-tabs"></div>
+<h3 id="paint-title"></h3><p id="paint-note" aria-live="polite"></p>
+<div class="circuit">
+<div><span>颗粒 A / B</span><i>→</i><b>Normal</b></div>
+<div><span>清漆低、中、细频</span><i>→</i><b>Coat Normal</b></div>
+</div><div class="links"><a href="#doc-paint-tool">生成银漆试片 ↗</a><a href="#doc-probe-tool">跟踪反射方向 ↗</a></div></div></div>
+<details class="sheet"><summary>调出 H1 银漆　<span>底层混合、清漆起伏与节点接线</span></summary><div class="inside prose">@@PAINTSET@@</div></details>
+</div></section>
+
+<section id="light" class="page paper"><div class="wide">
+<div class="sectionhead"><div><div class="kicker">06　/　CYCLES</div><h2>同一块银漆，映到两种环境</h2></div><a class="line" href="#doc-rendering">第七秒复现手册 ↗</a></div>
+<div class="sides" id="roads">
+<figure><div class="shot"><img src="assets/case/laguna.png" alt="Laguna 正前回拍"><span class="sight" style="left:56.4453125%;top:62.43056%;"></span></div>
+<figcaption><span>Laguna Seca　/　H1</span><span>F1853</span></figcaption><h3>+40.62°　向上无遮挡</h3><p>灯下漆面在 0.04 秒内移动 1.65 px。取一组 25 点，沿反射方向都能通向开阔的天空。</p></figure>
+<figure><div class="shot"><img src="assets/case/sonoma.png" alt="Sonoma 侧前方回拍"><span class="sight" style="left:73.0234375%;top:55.68056%;"></span></div>
+<figcaption><span>Sonoma　/　A</span><span>F40</span></figcaption><h3>−3.62°　映到地面</h3><p>同一块漆移动了 9.55 px，反射线在 7.72 m 外击中地面。能确认的 12 点里，8 个碰树，4 个碰地。</p></figure>
+</div>
+<div class="pairfoot"><button type="button" id="marks" class="line" aria-pressed="true">隐藏取样点</button><span>均为 55 mm。两镜头的构图与运动有差异，不能单独归因于光位。</span></div>
+<div class="rule"></div>
+<div class="sectionhead"><div><div class="kicker">SONOMA　/　F28</div><h3>锁住相机，再转太阳</h3></div><a class="line" href="#doc-light-tool">复算 18 个读数 ↗</a></div>
+<div class="split lighttest">
+<figure>
+<div class="shot"><img id="sun-img" src="assets/case/sun-side.png" alt="同机位侧光试片"><span id="roi"></span></div>
+<figcaption><span id="roi-note"></span><span>1280 × 720</span></figcaption>
+<div class="seg" id="sun-tabs"></div></figure>
+<div class="copy">
+<div class="datahead"><b>选择测区</b><small>显示灰度中位数　0 – 255</small></div>
+<div class="sunrow labhead"><span>区域</span><span>A</span><span>B</span><span>C</span></div>
+<div id="rois"></div><p id="sun-note" aria-live="polite"></p></div>
+</div>
+<details class="sheet"><summary>查看 Cycles 记录卡　<span>采样、反弹、降噪与色彩</span></summary><div class="inside prose">@@RENDERSET@@</div></details>
+</div></section>
+
+<section class="page dark" id="check"><div class="wide">
+<div class="sectionhead"><div><div class="kicker">07　/　REVIEW</div><h2>交付前，换个角度看</h2></div><a class="line" href="#doc-delivery">独立复核与验收方法 ↗</a></div>
+<div class="duo">
+<div class="copy"><p class="introtext">只改一处，留下一个能回退的版本。每次比较要能指出哪里变了，哪些部件根本不该动。</p>
+<p>一张漂亮的渲染无法证明车身没有穿插，或风道已经适合仿真。验收时分开看画面、几何和工程用途。</p>
+@@REVISION@@</div>
+<div class="checks"><div class="row"><strong>本轮复核</strong><output id="checked">0 / 6</output></div>@@CHECKS@@<button type="button" id="reset" class="line">重新勾选</button><small>只保留在本次页面中</small></div></div>
+<div class="toolhead" id="tools"><div class="kicker">WORKBENCH　/　09 TOOLS</div><h2>动手实验</h2>
+<p>无需车模就可以从试片开始。先打开说明，确认运行环境和输出位置。</p></div>
+<div class="toolgrid">@@TOOLS@@</div>
+<div class="prompt"><div class="row"><h3>试用 Skill</h3><a href="#doc-skill" class="line">读 SKILL.md ↗</a></div><pre><code>用 $refine-blender-vehicle 核对这台车的年款、改装阶段、底模许可和参考照片。
+只修机盖通风槽周围的折光，保留车身曲线、槽口和贴膜。
+固定相机交付白模、光泽素面、原材质三图，再用另一机位反查。</code></pre>
+<a href="#doc-readme" class="line">安装说明和运行环境 ↗</a>　@@SKILLFILE@@</div>
+</div></section>
+</main>
+<footer class="dark page" id="credits"><div class="wide">
+<div class="kicker">CREDITS　/　159</div>
+<h2>Tailai Lihe</h2>
+<div class="creditgrid"><p>《Blender 车辆精细建模》工作流、教程和 159 案例制作 © 2026 Tailai Lihe。代码、教程及通用试片采用 MIT，须保留版权与许可声明。159 案例图仅随教程展示并署名。此图册不含车辆模型或原始照片。</p>
+<p>基础模型 <a rel="noopener noreferrer" href="https://sketchfab.com/3d-models/toyota-gr-supra-86f609515557438e93bd3c6145ef99ca">Toyota GR Supra</a> 由 Rtag63 / 3dmodels.cars 制作，按 <a rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 修改车身、轮组、气动、内装、涂装、绑定与动画。环境来自 <a rel="noopener noreferrer" href="https://polyhaven.com/license">Poly Haven</a>。拉古纳路网 © <a rel="noopener noreferrer" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>，地形来自 <a rel="noopener noreferrer" href="https://www.sciencebase.gov/catalog/item/60d16fc1d34e86b938ac0e49">USGS 3DEP</a>。</p></div>
+<div class="links"><a href="#doc-notice">完整来源与署名范本 ↗</a><a href="#doc-license">MIT 全文 ↗</a><a href="#top">回到开篇 ↑</a></div>
+<p class="colophon">@@EDITION@@</p>
+</div></footer>
+<dialog id="reader" aria-labelledby="reader-title">
+<header><strong id="reader-title">实操手册</strong><div><button type="button" id="goback" hidden>← 上一篇</button><button type="button" id="close">关闭　×</button></div></header>
+<div id="doc-body" class="prose"></div>
+</dialog>
+@@DOCS@@
+@@MEDIA@@
+@@SCRIPT@@
+</body>
+</html>

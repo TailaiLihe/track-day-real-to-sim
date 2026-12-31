@@ -1,53 +1,55 @@
-# 03　把地图、录像和轨迹放在同一坐标系
+# 03 · Register map, footage and trajectory in one frame
 
-## 确定原点、比例和方向
+[Chinese edition](03-path.zh-CN.md)
 
-约定世界 X 东、Y 北、Z 上，或者记录模型固定变换。车体局部 X 前、Y 左、Z 上。所有距离进求解器之前换成米。角度读数对外用度，计算三角函数和积分用弧度。航向 ψ 是世界 +X 起逆时针为正。真北起顺时针的 course 在 ENU 下先转为 90°−course，投影网格北另校正。跨越 ±180° 先展开再平滑。
+## Define origin, scale and orientation
 
-记录模型原点、比例、坐标参考系、平面旋转、竖向基准、赛道版本和轮廓标注来源。遥感影像可以校核平面，道路网格提供局部高度。不要把椭球高、正高和建模零点混用。模型过大时，在赛道附近设本地原点，把逆变换一起保存。已知坐标系时优先按该坐标系变换，避免靠改轨迹弥补模型尺度错误。
+Use world X east, Y north and Z up, or document the fixed transform into the model. Body axes are X forward, Y left and Z up. Convert all distances to meters before solving. Report angles in degrees and compute trig functions and integrals in radians. Heading ψ increases counterclockwise from world +X. In ENU convert clockwise course from true north to 90°−course. Correct projected grid north separately. Unwrap across ±180° before smoothing.
 
-没有地理坐标的模型，用固定点做二维配准。优选分布在不同象限的 6 个以上控制点，另留出若干点。令真实局部点为 p，模型点为 q，去中心化后求最小化 Σw‖q − (sRp + b)‖² 的相似变换。R 通过加权互协方差的 SVD 得出，约束 det(R)=+1。已知米制尺度时锁定 s=1。若拟合出大尺度差，先排查英尺、经纬顺序、镜像和赛道改版。以留出点的偏移方向判断整幅平移、旋转或局部建模误差。不要单用同一条直道定旋转和缩放。
+Document model origin, scale, CRS, horizontal rotation, height datum, circuit revision and outline sources. Remote imagery checks plan position. A road mesh provides local height. Distinguish ellipsoidal height, orthometric height and scene zero. For large scenes place a local origin near the circuit and save the inverse transform. Use the known CRS when available. Fix scene scale errors at their source.
 
-## 车的哪个点在走这条线
+For an ungeoreferenced model use fixed landmarks for 2D registration. Prefer 6 or more controls spanning several quadrants plus reserved checks. Let real local points be p and model points q. Center them and solve the similarity transform minimizing Σw‖q − (sRp + b)‖². Obtain R by SVD of weighted cross-covariance with det(R)=+1. Lock s=1 for known metric scale. For large scale differences check feet, coordinate order, mirroring and layout revision. Holdout error directions distinguish translation, rotation and local modeling errors. Use more than one straight to establish rotation and scale.
 
-教学绑定用前后轴中点在地面的投影。记录天线与该点之差 b，按 P_ref=P_GNSS−R_body·b 修正。绕弯时天线也有 ω×b 的速度，不能给整条路线加固定平移。一开始姿态未知时用初始航向近似，再迭代一次。没有安装尺寸时保留这个误差来源。前摄杠杆臂必须使用同一个参考点。
+## Which point on the car follows this path?
 
-## 车速与轮径
+The teaching rig uses the ground projection of the midpoint between axles. Record the antenna offset b from that point and apply P_ref=P_GNSS−R_body·b. During a turn the antenna also has velocity ω×b. A constant world translation cannot correct it. If initial pose is unknown, approximate with initial heading and iterate once. Record uncertainty when mount measurements are missing. Use the same reference for the front camera lever arm.
 
-- 车载显示和音画控制优先保留原始车速。位置积分可使用速度比例 k。两列及各自的积分单列保存。
-- 候选直道要稳定、有足够长度、低横摆、轻负荷、低制动且轮速差小。可从 |r|<5°/s、压力<3 bar、0<ax<0.32 g、连续超过 1 s 开始筛，再人工排除路肩和明显打滑。
-- 每段取 k_j=三维弦长 / ∫v_CAN dt。高差取路网。短段对定位噪声敏感，过长有曲率偏差，换多个区间做敏感性分析。采用中位数并记录离散程度。优先有地面尺度的标记点。若样本不足，k=1 作为透明假设。只能估综合尺度。
-- GPS 位置、GPS 速度与 GPS 航向可能各自滤波。对坐标做局部多项式差分，分段估计相对速度延迟和尺度。不把速度延迟自动应用于位置。
+## Speed and tire size
 
-## 两级路径求解
+- Keep original vehicle speed for the display and audiovisual control. Position integration can use scale k. Save both columns and their integrals separately.
+- Choose long stable straights with low yaw, light load, little braking and small wheel speed differences. Start with |r|&lt;5°/s, pressure &lt;3 bar, 0&lt;ax&lt;0.32 g continuously for more than 1 s. Manually exclude kerb strikes and obvious slip.
+- For each segment take k_j = 3D chord length / ∫v_CAN dt. Use the road network for elevation difference. Short segments are sensitive to position noise and long segments to curvature bias. Vary the intervals, report the median and spread, and prefer landmarks with a known ground scale. If samples are scarce, state the assumption k=1. This estimates only a combined scale.
+- GPS position, speed and heading can be filtered separately. Differentiate coordinates via local polynomial fits and estimate relative speed latency and scale by segment. Determine position delay separately.
 
-### 脚本内的轻量解
+## Two levels of path solving
 
-1. 对米制 GNSS 求平滑导数，得到航迹角 χ。对实测横摆积分，用低频 χ−ψ 回补初值和积分漂移。
-2. 利用第 04 章的短时 β 变化代理，令 ψ+β 作为速度方向。对 k·speed·[cos(ψ+β), sin(ψ+β)] 积分得到初始 P₀。示例按平面行驶。长陡坡应先投影成水平速度。
-3. 设 P(t)=P₀(t)+B(t)c，B 为三次 B 样条。按约 5 Hz 取 GPS 观测，避免把插值的密集点重复加权。将录像锚点直接放在连续时刻。最小化下式，每轮按残差重算稳健权重。
+### Lightweight script solution
+
+1. Smoothly differentiate metric GNSS to obtain course χ. Integrate measured yaw and use low-frequency χ−ψ to correct initial heading and accumulated drift.
+2. Use the short-term β proxy in chapter 04 and take ψ+β as velocity direction. Integrate k·speed·[cos(ψ+β), sin(ψ+β)] to obtain P₀. The example assumes planar travel. Project to horizontal speed first on long steep slopes.
+3. Set P(t)=P₀(t)+B(t)c with cubic B-spline basis B. Sample GPS at about 5 Hz to avoid overweighting interpolated data. Place video anchors directly at continuous times. Minimize the following objective, recomputing robust weights from the residuals each iteration.
 
 ```text
 Σ ρ(‖P−Pgnss‖ / σgps) + Σ ρ(‖P−Pcam‖ / σcam)
  + Σ ‖D(Bc) / σv‖² + Σ ‖D²(Bc) / σa‖²
 ```
 
-D 是按真实秒数差分，作用在漂移修正上。保留原始动态的急变。默认迭代五次，位置项按 soft-L1 型权重处理，稀疏最小二乘求解。knot_s 越小越容易跟随错标。σgps 越大越信视频。σv、σa 越小越不允许校正快速变化。按整段留出误差、速度一致性和单帧反向跳动选择参数，记录未采用方案。
+D differences the drift correction in actual seconds. Preserve sharp changes in the original dynamics. The default runs five sparse least squares iterations with soft-L1 style position weights. Shorter knot_s can chase bad marks. Larger σgps increases the influence of video. Smaller σv and σa suppress rapid correction. Select settings by whole-section holdout error, speed consistency and single-frame reversals. Record rejected alternatives.
 
-4. 用拟合曲线导数得到最终 χ，再令 ψ=χ−β。导出 course、heading、beta_proxy、path_speed、原始与拟合 XY。实际车速显示继续用 speed。若拟合后横摆与测量偏离，先查时间、方向、标注和过强约束。该解对低速、急回头、倒车及长时间大侧偏可靠性较低。
+4. Obtain final χ from the fitted derivative and set ψ=χ−β. Export course, heading, beta_proxy, path_speed and raw and fitted XY. Keep speed for the actual display. If fitted yaw departs from measurements, check timing, axes, marks and excessive constraints. Reliability falls at low speeds, sharp reversals, reverse driving and prolonged large sideslip.
 
-### 弯里 GPS 航向偏离时
+### When GPS course drifts in a bend
 
-若已有可靠的相机安装方向，可让 PnP 同时提供车头方向。给 `camera.json` 增加 `"sigma_heading_deg": 1.0` 试跑，并按地标和标定误差改权重。安装向量 `forward_body` 是镜头光轴在车身坐标中的方向，`up_body` 是画面上方在车身坐标中的方向。车身约定 X 前、Y 左、Z 上，两个向量不能平行。先运行 vision，再在 `replay.json` 中加 `"heading_source": "visual"` 并运行 replay。默认模式为 `"gps"`。
+With a reliable camera mount, PnP can also provide body heading. Add `"sigma_heading_deg": 1.0` to `camera.json` as a trial and adapt the weight to landmark and calibration errors. The optical axis is `forward_body` and image up is `up_body` in body coordinates. Body X is forward, Y left, Z up. The vectors must be nonparallel. Run vision, then add `"heading_source": "visual"` to `replay.json` and run replay. The default is `"gps"`.
 
-1. 用光轴和上方向构建车身到 OpenCV 相机的旋转。取第一列得到车头方向在相机中的向量，左乘 PnP 旋转的转置还原到地图。在地图平面取 atan2(y,x)，从 +X 逆时针计度。不能直接用倾斜安装的镜头朝向代替车头。
-2. `bearings.csv` 的 `t,heading_deg,sigma_deg,test` 必须和 anchors.csv 逐行对时、同一训练与留出划分。至少 3 个训练观测，跨度至少 1 秒。先解环形角度差，再估一个起始偏角和一个常数角速度修正。`gyro_bias_sigma_deg_s` 默认 0.05 °/s，用来抑制过大的线性漂移。这个值来自模型先验，按自己的设备校核。
-3. 在该模式下，陀螺积分保留快动作。用拟合路径的 χ−β 和积分航向的低频差修正慢漂。读取 `report.json` 的 `orientation` 下的 `fit`、`holdout`、`rate_correction_deg_s`、`extrapolation_s` 和 `gyro_vs_body_p95_deg_s`。同时报告位置和航向的留出结果。长区间没有地标时标出外推，跨越 ±180° 先展开。
-4. 用相同时间映射与留出帧对比两种模式。若位置 P95 变小、某个急弯车身方向却明显偏离，保留两版并检查安装方向、时间漂移和转向符号。不要用更高权重掩盖错标。取舍和复查流程见[第 10 章](10-reuse.md)。
+1. Use the optical axis and up vector to build the body-to-OpenCV rotation. Its first column is the car's forward vector in camera coordinates. Premultiply by the transpose of the PnP rotation to return to map coordinates. Use planar atan2(y,x) in degrees counterclockwise from +X. A tilted camera axis is distinct from body heading.
+2. In `bearings.csv` the fields `t,heading_deg,sigma_deg,test` must agree row by row with anchors.csv on times and data splits. Supply at least 3 training observations spanning 1 second or more. Resolve circular differences, then fit an initial offset and constant rate correction. The default `gyro_bias_sigma_deg_s` is 0.05 °/s to curb excessive linear drift. Validate that prior against your device.
+3. Gyro integration preserves rapid motions in this mode. Correct slow drift with the low-frequency difference between fitted χ−β and integrated heading. In `report.json` inspect `fit`, `holdout`, `rate_correction_deg_s`, `extrapolation_s` and `gyro_vs_body_p95_deg_s` under `orientation`. Report held-out position and heading together. Flag extrapolation across long gaps between landmarks. Unwrap across ±180°.
+4. Compare both modes with identical timing and holdout frames. If position P95 improves but heading clearly fails in a tight corner, keep both solutions. Inspect mount orientation, clock drift and steering sign. Avoid hiding bad marks behind higher weights. See [chapter 10](10-reuse.md) for decisions and rechecks.
 
-### 生产版增加道路和投影约束
+### Add road and image constraints for production
 
-建立按弧长 s 编号的中心线、切向 T、左法向 N、左右宽度、路缘、路肩和地面高度。每个点在前一解附近搜索候选段。代价包含距离、航向和预期行驶里程。相邻发卡弯、交叉道路和桥下用连续段号及高程消歧。礼让真正的切弯，允许车轮合法跨越白线。
+Build an arc-length indexed centerline with station s, tangent T, left normal N, left and right widths, edges, kerbs and ground heights. Search nearby candidate segments from the preceding solution. Score distance, heading and expected travel. Use continuous segment IDs and elevation for adjacent hairpins, crossing roads and bridges. Allow real apex cuts and legal wheel travel over white lines.
 
 ```text
 d = (P − C(s))·N(s)
@@ -55,11 +57,11 @@ margin = min(width_left − d, width_right + d)
 outside = max(0, target_clearance − margin)
 ```
 
-将 outside 的平方作为软惩罚，只为当前违约点增加法向观测，再解并阻尼更新。每轮重新投影。已有车宽时另查四轮、前角、尾翼、前铲和护栏。中心点在界内不表示整车不会撞墙。模型主路外可能是正常路肩。位置从未被直接吸附到中心线。道路、路肩和锥桶几何需先独立核对。
+Apply squared outside distance as a soft penalty. Add normal observations only for current violations, solve, damp the update and reproject each iteration. With car width available check all wheels, front corners, wing, splitter and barriers. A center inside bounds still allows body contact. A kerb outside the main road may be valid. Keep lateral freedom instead of snapping to center. Validate road, kerb and cone geometry independently first.
 
-#### 跑一个偏离中心线的练习
+#### Practice an off-center line
 
-下面的路线长 12 秒，按行驶方向在车右侧 0.8 米布一条已知中心线。地标投影、原始 GPS 偏差和路宽都来自虚构数据。这四条命令只用普通 Python，另建练习目录即可。
+This 12-second route puts a known centerline 0.8 m to the driver's right. Landmark projections, raw GPS error and widths are fictional. Use a fresh practice directory and ordinary Python for these four commands.
 
 ```bash
 python scripts/demo.py bends --road
@@ -68,11 +70,11 @@ python scripts/replay.py bends
 python scripts/validate_windows.py bends --seconds 3 --gap 0.5
 ```
 
-在 `motion.csv` 看 `lateral_m` 应接近 +0.8，`margin_m` 应接近 3.2。若横向位置全为 0，就丢掉了车手选线。`windows.json` 应标明预留 5 个测试点，在其余 14 个校准点上完成 4 次分段验证。`scripts/check.py` 还会改写测试集的坐标和方向，验证算出的运动表逐字节不变。练习里的路宽只供拟合，车轮所接触的网格另在 Blender 里定义。
+In `motion.csv` expect `lateral_m` near +0.8 and `margin_m` near 3.2. Zero lateral offset everywhere would erase the driver's line. In `windows.json` expect 5 reserved test points and 4 segmented checks on the remaining 14 calibration points. `scripts/check.py` also perturbs test coordinates and headings to verify that computed motion stays byte-identical. Practice widths support fitting only. Define wheel contact meshes separately in Blender.
 
-#### 换成自己的赛道
+#### Use your own circuit
 
-把与模型对齐的 `road.csv` 放到工作目录。表头和 `build-blender-circuit` 的中心线列一致。下面只列出两行来说明格式。
+Place an aligned `road.csv` in the working directory. Its header follows the centerline fields in `build-blender-circuit`. Two example rows show the format.
 
 ```csv
 x_m,y_m,z_m,left_m,right_m,bank_pct,crown_m
@@ -80,9 +82,9 @@ x_m,y_m,z_m,left_m,right_m,bank_pct,crown_m
 1,0,10.03,5.4,5.5,-1.2,0
 ```
 
-- 按赛道正行方向排列，坐标用米。左右宽度为中心线到各自边界的正数。`z_m` 参与估计坡度。`bank_pct` 与 `crown_m` 是横坡和路拱，当前平面轨迹求解保留两列，车身实际俯仰、侧倾与车轮落点由第 05 章的接触面决定。
-- 闭环可省略最后的重复点，若保留则所有列都要一致。弯里加密点列。段长需在 0.03 米至 `window_m` 之间。开口路段两端各多留若干米。线路有立交、叠层、分岔、倒车或严重错位时先分段确定道路编号，这个单层算法无法判断上下桥。
-- 在 `replay.json` 原有字段上合并下面的设置。先完成上一节的视觉航向。移除 `road_fit` 就回到无道路约束的基线。新建独立工作目录保存两版。
+- Order stations in driving direction, in meters. Widths are positive distances from center to the respective bounds. `z_m` contributes to grade. The planar solver retains `bank_pct` for crossfall and `crown_m` for crown. The contact surfaces in chapter 05 determine actual pitch, roll and wheel placement.
+- Omit the duplicate closing point if desired. If retained, all columns must match. Densify bends. Keep segment length between 0.03 m and `window_m`. Extend both ends of an open course by several meters. For stacked roads, branches, reversing or severe misregistration identify road segments first. This single-layer algorithm cannot tell overpass from underpass.
+- Merge the following settings into `replay.json` after visual heading is ready. Remove `road_fit` for the unconstrained baseline. Save each in a separate work directory.
 
 ```json
 {
@@ -100,28 +102,28 @@ x_m,y_m,z_m,left_m,right_m,bank_pct,crown_m
 }
 ```
 
-| 参数 | 调整依据 |
+| Parameter | How to choose |
 |---|---|
-| closed、window_m | 闭环先按校准锚点和车速积分展开圈号，再在预期进度前后各搜索指定米数。窗口应小于半圈，且不能跨到相邻发卡弯。折返、超窗和没有覆盖的开口端点会报错。先查布局和时钟。 |
-| margin_m、edge_sigma_m | 只给参考点留边距。后者越小，越强调边界。外侧还有压得上的路肩时，先确认道路宽度的定义，避免整车被推离实际路线。 |
-| lateral_sigma_factor | 锚点横向标准差取纵向标准差乘此数。近景边线看得很准但沿程位置模糊时可取小于 1。单看总误差会掩盖横向偏差。 |
-| wheel_blend | 0 关闭。若轮胎有效半径已校准、`driven_axle` 已确认且有直道，0 至 1 混入非驱动轴均速相对车载速度的变化。按直道中位数归一，修正前限幅在 −4% 至 +1%。抱死、四驱、轮速异常时禁用。 |
-| course_per_g_deg、slip_s | 前者为每横向 g 对速度方向施加的角度补偿，默认 0。后者是短时侧滑代理去趋势的高斯时间尺度，单位秒。没有独立证据时不要靠它们制造甩尾。 |
+| closed, window_m | On closed tracks unwrap laps from calibration anchors and integrated speed. Search the given distance either side of expected progress. Keep it under half a lap and clear of neighboring hairpins. Backtracking, escaping the window or uncovered open endpoints raise errors. Check layout and timing first. |
+| margin_m, edge_sigma_m | Margin covers the reference point only. A smaller sigma gives the edge more influence. If outer kerbs are usable verify width definitions so the solver preserves the actual line. |
+| lateral_sigma_factor | Multiply longitudinal anchor standard deviation by this factor for lateral uncertainty. Values below 1 suit precise nearby edges with uncertain along-track location. Overall error can hide lateral bias. |
+| wheel_blend | 0 disables this. With calibrated rolling radii, verified `driven_axle` and straights, values from 0 to 1 blend variation in mean nondriven speed relative to vehicle speed. Normalize by the straight median and limit corrections to −4% through +1%. Disable for lockup, AWD or bad wheel data. |
+| course_per_g_deg, slip_s | The first adds degrees of course compensation per lateral g, default 0. The second sets a Gaussian detrending time in seconds for the short slip proxy. Require independent evidence before interpreting a slide. |
 
-`corridor.py` 用训练位置和车速给每个时刻选择路段，按纵坡把路径速度投影到水平面。它按校准点与 GPS 的分歧减小当地 GPS 的影响，沿道路和横向分别估计漂移。边缘项只在靠近或超过目标时明显起作用。每轮更新都在相邻断面之间插值切向，避免法线在相邻三角面之间跳动。求解器最多迭代 64 轮。`last_change_m` 小于 0.00001 只说明系数稳定，无法说明轨迹有这种精度。
+`corridor.py` selects road sections from training locations and vehicle speed and projects speed onto the horizontal plane using grade. It reduces GPS influence locally where calibration points disagree, estimating drift along and across the road separately. The edge term gains influence near or beyond the target. Interpolate tangents between neighboring sections at each update to prevent normal jumps. The solver runs up to 64 iterations. A `last_change_m` below 0.00001 indicates stable coefficients only. It cannot establish that spatial accuracy.
 
-查看 `motion.csv` 里的 `station_m`、`lateral_m`、`margin_m`、`rolling_scale`、`map_grade_pct` 和 `horizontal_speed`。里程按水平米累计，过接缝连续增长，向左偏正。去 `report.json` 的 `road` 下看 `converged`、`min_margin_time_s`、`points_below_target` 和 `distance_outside_m`。最后一项取最深越界量。`holdout_raw` 和 `holdout_fit` 分解到沿路与横路两轴。若 `converged` 为假、余量突然跳变或某段纵向速度异常，先找原片复核，暂停向下游交付。
+In `motion.csv` inspect `station_m`, `lateral_m`, `margin_m`, `rolling_scale`, `map_grade_pct` and `horizontal_speed`. Station accumulates horizontal meters and increases across the seam. Positive lateral is left. In `report.json` under `road` inspect `converged`, `min_margin_time_s`, `points_below_target` and `distance_outside_m`. The last is maximum incursion. `holdout_raw` and `holdout_fit` break error into along-road and cross-road components. If `converged` is false, margins jump or longitudinal speed looks abnormal, pause downstream work and review source frames.
 
-#### 用连续片段检查能否离开地标
+#### Test travel through a gap in landmarks
 
-在跑通后对完整单圈执行 `python scripts/validate_windows.py work --seconds 10 --gap 1.5`。它排除原本的 `test=1` 点，每次临时拿走校准池中连续 10 秒内的地点和朝向，并向两端各额外排除 1.5 秒。用剩余锚点重新拟合，只有中间 10 秒参与本轮评分。最后一窗可能更短。根据车辆速度、标注密度和共享参考帧的范围选择窗口与隔离时间。没有独立地标的长弯，外推会带来更多误差。
+After the first successful run execute `python scripts/validate_windows.py work --seconds 10 --gap 1.5` on the full lap. Exclude the original `test=1` points. Temporarily remove a continuous 10 seconds of calibration positions and headings plus a 1.5-second guard at each end. Refit on the remaining anchors and score only the middle 10 seconds. The final window may be shorter. Choose window and guard by speed, annotation density and shared source coverage. Long bends without independent landmarks are more sensitive to extrapolation.
 
-脚本在临时目录中求解，只新建 `windows.json`。换参数时用 `--out work/windows-alt.json` 另存。`scored` 必须等于 `eligible`。检查逐窗 `n_fit`、`n_guarded`、`position.worst_s`、航向和最大速度比。窗口内的横向分解用参考车身朝向，与 `road` 的道路法向不同。`passed_computation` 只表示算完且收敛。所有测量共用一个时钟和模型，插值得到的相邻锚点也可能共享来源，不能把结果当成真实测量精度。按训练窗确定配置后再评估封存的测试点。
+The script solves in temporary directories and creates only `windows.json`. Save alternative settings with `--out work/windows-alt.json`. Require `scored` to equal `eligible`. Inspect per-window `n_fit`, `n_guarded`, `position.worst_s`, heading and peak speed ratio. Window lateral errors use reference body heading. The `road` report uses road normals. `passed_computation` indicates completion and convergence only. Measurements share a clock and model. Interpolated anchors may also share references. These checks cannot establish absolute field accuracy. Finalize settings from training windows before evaluating the sealed test set.
 
-#### 继续核对画面
+#### Keep checking the images
 
-处理视频中的路缘线时，把同侧模型边界按相机外参投到像素平面，在画面中裁剪深度为负的段。量人工点到同类可见线段的垂足距离。左右、内岛、主路和外墙分别编号，不能任取最近白线。远景对航向敏感，近景对横向距离敏感。纵向位置难确定时，降低沿程权重，保留横向约束。只用训练集调整统一的相机姿态。某一弯误差大时，先排查道路翻修、不同赛道布局和标注对象。
+For visible edges, project the same-side model boundary through camera extrinsics and clip away negative-depth segments. Measure each annotated point's perpendicular distance to a corresponding visible segment. Give left, right, islands, main road and outer walls separate IDs. Avoid a generic nearest-white-line match. Distance features constrain heading, near features constrain lateral offset. When progress is ambiguous, reduce along-track weight while keeping lateral constraints. Adjust the common camera pose using training data only. If one corner fails, check resurfacing, alternate layouts and feature identity first.
 
-## 局部修正和验收
+## Local corrections and acceptance
 
-整圈统一标定后，才允许局部人工修正。记录起止、方向、幅值和复核证据。可用五次平滑阶跃 6u⁵−15u⁴+10u³，u 在 0–1 之间，叠加横向偏移 NΔd。重新计算速度、航向、轮迹、声响与相机。禁止仅移动摄影机掩饰真实路径偏差。首尾经过同一位置也可能跑不同线路，无逐圈证据时不强闭合。将最大修正、P95、留出退化帧、速度误差和校正引发的额外横摆列入报告。
+Apply manual local corrections only after lap-wide calibration. Log interval, direction, magnitude and review evidence. A quintic smoothstep 6u⁵−15u⁴+10u³ for u from 0 to 1 can blend lateral offset NΔd. Recompute speed, heading, wheel tracks, sound and cameras. Never hide a path error by moving only the camera. The car may take different lines at the start and finish. Require lap evidence before forcing closure. Report peak correction, P95, degraded holdout frames, speed error and extra yaw introduced by the correction.

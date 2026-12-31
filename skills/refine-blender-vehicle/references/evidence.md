@@ -1,67 +1,69 @@
-# 先找到能回答问题的照片
+# Find the photograph that answers your question
 
-**把照片配给一个具体问题。** 车库广角能告诉你尾翼接在哪，翼型要看端板正侧，翼座孔距还要有同面的尺寸。动手前写一句这轮要判定什么。以“前轮后面那块黑色是凹进去的，还是平面贴膜”为例，最有用的补充是沿平台掠看的照片，正面高清照再多也可能分不出来。
+[Chinese edition](evidence.zh-CN.md)
 
-## 先找一辆值得改的车
+**Give each photo a job.** A wide garage view shows where a wing attaches. Its profile calls for a square view of the endplate. Mount spacing also needs a known dimension in the same plane. Write down the decision first. Is the black patch behind the front wheel recessed or flat vinyl? A grazing view along the shelf can resolve what a stack of sharp head-on views leaves ambiguous.
 
-先查车主已有文件、授权和改装清单。若需要外部底模，可从 [Sketchfab 的车型索引](https://sketchfab.com/tags/toyota-gr-supra)、作者个人作品页和有许可说明的模型库查起。把车型代号和年份写进检索词，再搜索英文零部件名。示例查询可把 A90 换成目标车的代号。
+## Choose a car worth refining
 
-| 目标 | 搜索词 | 要核对的证据 |
+Check the owner's files, licenses and modification list. For an external base, start with the [Sketchfab vehicle index](https://sketchfab.com/tags/toyota-gr-supra), creator portfolios and libraries with clear terms. Search by chassis code and year, then by English part name. Replace A90 with the target code in these queries.
+
+| Target | Search terms | Evidence to check |
 |---|---|---|
-| 原厂底模 | `Toyota GR Supra A90 stock exterior interior GLB creator license` | 原作者、许可、原厂或宽体、玻璃后面是否有内装 |
-| 车型基准 | `2021 GR Supra 3.0 press kit side profile specs US` | 市场、轮距、轴距与轮胎配置 |
-| 机舱 | `A90 B58 airbox diagonal brace strut tower cover installed` | 上盖在位时，哪个部件挡了塔顶 |
-| 改装件 | `A90 vented fender installed rear opening detail` | 安装后的切口深度、台阶、接缝，另找拆下件背面 |
-| 看不见的装配 | `A90 underbody rear heat shield diffuser removed` | 零件边界、相邻挂点、拆了什么护板 |
+| Stock base | `Toyota GR Supra A90 stock exterior interior GLB creator license` | Original author, license, stock or wide body, cabin behind glass |
+| Vehicle dimensions | `2021 GR Supra 3.0 press kit side profile specs US` | Market, track widths, wheelbase and tires |
+| Engine bay | `A90 B58 airbox diagonal brace strut tower cover installed` | Which part hides the tower with covers installed? |
+| Aftermarket part | `A90 vented fender installed rear opening detail` | Depth, step and seam after installation. Find an underside view too |
+| Hidden assembly | `A90 underbody rear heat shield diffuser removed` | Boundaries, adjacent mounts and removed covers |
 
-新建[来源表](../assets/templates/sources.csv)，清掉虚构行。保存标题、原作者、原始页面、访问日期、下载版本、许可链接和当次条款记录。单独判断能否修改、展示渲染、分发源模型和附带贴图。遇到来源不明的搬运、游戏提取件或条款不明的资源，换可核实来源。浏览许可允许的图片可作观察，公开图册另核对图片授权。对 159 的来源与改动见[署名页](../NOTICE.md)。
+Start a [source register](../assets/templates/sources.csv) and remove the fictional rows. Save title, original creator, source page, access date, download version, license URL and a record of the terms. Check modification, display of renders, distribution of the source model and bundled textures separately. Replace unverified reposts, ripped game assets and unclear sources with traceable ones. Observe images where permitted. Obtain separate clearance for public illustrations. The [credits](../NOTICE.md) list sources and changes for No. 159.
 
-**先试导入一个副本再选。** 给每个候选各拍侧视、正前、低斜前和一处长反光。校正一个统一比例后，对照轮心、玻璃开口、A 柱根、轮眉顶和灯尖。轮心与车窗围成的座舱轮廓都对、个别保险杠或改装轮组错，通常适合局部换件。若基本比例全错、玻璃与内装焊死、贴图画出了所有通风口，估一下要重建的可见面积，再决定换底模还是自己铺面。高面数只说明成本。
+**Import a test copy before choosing.** Capture side, front, low front three-quarter and long reflection views for each candidate. Apply one uniform scale and compare hubs, glass openings, A-pillar bases, arch crowns and lamp tips. If the hubs and cabin outline agree, individual bumper and wheel differences can usually be handled as swaps. If proportions are off, glass and interior are welded together or vents exist only in textures, estimate the visible area to rebuild before deciding to switch bases or resurface it. High polygon counts increase cost without guaranteeing accuracy.
 
-找不到合适底模时，先按轴距放四个轮胎占位，再用正侧控制前后悬、腰线和车顶，用正前后控制宽度与肩线，最后以几道横截面连接左右曲线。临时镜像大形，保留油盖、雨刷、左右舵和贴字等非对称件。通过独立斜视后再切门缝、灯孔和通风口。
+Without a suitable base, place four tire proxies from the wheelbase. Use a side view for overhangs, beltline and roof, front and rear views for width and shoulder lines, then connect the curves with several cross sections. Mirror the main volume temporarily. Keep asymmetries such as fuel door, wipers, steering side and lettering. Validate a separate oblique view before cutting panel gaps, lights and vents.
 
-## 一条检索链
+## A reference search from start to finish
 
-1. 在[丰田美国原厂图库](https://pressroom.toyota.com/album/2021-toyota-supra/)里区分 2.0、3.0 与特别版，打开高分辨率原图选近景。新闻图库可下载与可再发布是两件事。
-2. 看 [Hagerty 的整装机舱](https://www.hagerty.com/media/new-car-reviews/review-2021-toyota-supra-3-0-and-2-0/) 及 [The Autopian 的局部](https://www.theautopian.com/the-2023-manual-toyota-gr-supra-is-now-the-car-it-shouldve-been/)。对照左右、进气盒让位和饰板层次。后一篇的手动挡车只取共同零件。
-3. 去[拆件近照](https://www.supramkv.com/threads/fs-oem-air-intake-box-filter-heat-shield.30220/)看空滤盒的边界。在[撑杆产品页](https://www.forgemotorsport.com/Toyota_Supra_A90_Mk5_Strut_Braces--product--1984.html)看固定点，但要另核原厂截面。装车图决定露多少，拆件图解释下面为什么这样长。
-4. 用清晰视频看前后遮挡关系，记录原页和时间点。连续帧常有同样的压缩、滚动快门和机内校正，优先把尺寸落到静态原片。无法检查图像时只记录候选，不声称已核对。
-5. 最后才找车主补充这台车独有的切口、贴膜、轮圈版本或当前配置。若已说明照片只用于轮拱，机舱仍从其他清晰来源建立。
+1. Use [Toyota's US gallery](https://pressroom.toyota.com/album/2021-toyota-supra/) to separate 2.0, 3.0 and special editions. Open full-resolution originals for details. Verify republication rights separately from press download access.
+2. Compare [Hagerty's assembled engine bay](https://www.hagerty.com/media/new-car-reviews/review-2021-toyota-supra-3-0-and-2-0/) with [The Autopian's close-up](https://www.theautopian.com/the-2023-manual-toyota-gr-supra-is-now-the-car-it-shouldve-been/). Check both sides, airbox clearance and trim layers. Use only common parts from the latter manual car.
+3. Check airbox edges in a [detached part photo](https://www.supramkv.com/threads/fs-oem-air-intake-box-filter-heat-shield.30220/). Use the [brace product page](https://www.forgemotorsport.com/Toyota_Supra_A90_Mk5_Strut_Braces--product--1984.html) for attachment points and verify the stock section separately. Installed views establish visibility. Detached views explain underlying shape.
+4. Use clear video to resolve occlusion order and record source and time. Consecutive frames can share compression, rolling shutter and camera correction errors. Prefer original stills for dimensions. If you cannot inspect an image, mark it as a candidate only.
+5. Ask the owner last, for unique cuts, wraps, wheel revisions or current configuration. If a photo was supplied only for the wheel arch, use other clear sources for the engine bay.
 
-## 按需拍，不让车主重拍整台车
+## Request only the missing views
 
-下载[十六项拍摄表](../assets/templates/shots.csv)，只勾本次可见和有歧义的部分。全车首轮有条件可先取正前、正后、左右正侧、斜前与斜后，另留一张不同高度的机位验收。单部件通常从一张带定位的中景和一张近照就能开工。
+Download the [16-shot list](../assets/templates/shots.csv) and select visible, unresolved parts. For an initial whole-car pass, try front, rear, both profiles and front and rear three-quarter views. Reserve another height for acceptance. A locating medium view and one close-up often suffice to start a single part.
 
-| 视图 | 构图和焦点 | 避免的误判 |
+| View | Framing and focus | Errors to avoid |
 |---|---|---|
-| 左右正侧与正前后 | 平地同一载荷，车轮回正，水平持机。后退到能放下完整轮胎和车顶，避免超广角贴近拍 | 错把透视拉伸、斜坡或举升后的悬挂下垂当成车高 |
-| 前后斜视与贴地斜视 | 保留轮心、门缝、台阶和板底，多留一截环境线 | 将挖空的翼子板当成黑色贴纸，把有厚度的前铲削成刀刃 |
-| 翼端和支架 | 一张正对端板，一张看得到两座和翼背。尺度参照与待量边尽量同面、同向 | 用近端弦长推远端支座间距 |
-| 轮组与制动 | 正对轮毂看辐条根，转到斜侧看凹面。拆轮用已有记录，标出垫片去留 | 混淆盘帽、垫片和轴头 |
-| 机舱与底盘 | 尽量保留两端螺栓，另拍斜视。底盘分前中后三段，每段有重复的孔或梁 | 从透明的结构图、拆件图猜整装可见度 |
-| 座舱与尾箱 | 驾驶眼高、开门斜视、座椅正面和座后。快拆件装上、取下各一张已有记录 | 把固定拨片跟着方向盘拆掉，或把两期改装混装 |
-| 漆与织物 | 一张柔和天光看色相，一张有连续窗框倒影，外加局部对焦清楚的织纹 | 把白色高光当作白漆，把阴影当作材质分界 |
+| Both profiles, front and rear | Level ground, same load, wheels straight, camera level. Step back to include complete tires and roof. Avoid close ultra-wide shots | Mistaking perspective stretch, grade or suspension droop on a lift for ride height |
+| Front, rear and ground-level obliques | Include hubs, door gaps, steps, undersides and a little environmental context | Treating a cut fender as black vinyl or a thick splitter as a knife edge |
+| Wing and mounts | One view square to the endplate, one showing both mounts and wing back. Align reference and measured edge in plane and direction | Inferring distant mount spacing from the near chord |
+| Wheels and brakes | Face the wheel for spoke roots, then go oblique for concavity. Use existing wheel-off records and flag spacer state | Mixing up rotor hat, spacer and hub |
+| Engine bay and floor | Include both end bolts where possible and add an oblique. Cover front, middle and rear underside with overlapping holes or beams | Guessing installed visibility from transparent diagrams or detached parts |
+| Cabin and trunk | Driver eye level, open-door oblique, seat front and back. Use existing records of quick-release parts fitted and removed | Removing fixed paddles with the wheel or mixing two build stages |
+| Paint and fabric | Diffuse skylight for hue, a continuous window reflection and a focused weave close-up | Reading a white highlight as white paint or a shadow as a material boundary |
 
-补拍以正常可达、车辆停稳的视角为限。隐蔽部位优先用已有维修照、零件图或专业场地记录。无需让人钻车底、临时拆装。可遮住号牌和私人信息，保留待测区域原始像素、画幅与裁切说明。
+Use normally accessible views of a stationary car. Prefer existing service photos, parts drawings or professional records for hidden parts. No need to crawl underneath or dismantle anything. Mask plates and private details while preserving native pixels around the subject, frame size and crop notes.
 
-## 先在 100% 放大看边，再数像素
+## Inspect edges at 100% before counting pixels
 
-同一原片先转正，在目标部位选两个**能重复点到**的端点。在转正后的原始画幅中量直线距离 `s = √(Δx² + Δy²)`。同时记录成片中这段将占多少像素 `t`。比较相同状态、相近角度的 `s/t`。小于 1 表示这段在输出中会被放大，优先补近照。大于 1 也要检查真实焦点、边缘过曝、锐化光晕、重复纹、遮挡和镜头畸变。
+Orient the original. Select two **repeatable** endpoints on the part and measure straight-line distance `s = √(Δx² + Δy²)` in oriented native coordinates. Record the projected span `t` in the deliverable. Compare `s/t` across similar angles and configurations. Below 1, the output enlarges the detail. Seek a closer view. Above 1, still check focus, blown edges, sharpening halos, repeating patterns, occlusion and lens distortion.
 
-| 虚构原片 | 全图宽 | 翼端跨度 | 目标 640 px | 取舍 |
+| Fictional image | Full width | Wing chord | 640 px target | Use |
 |---|---:|---:|---:|---|
-| A1 | 6048 px | 212 px | 0.33 倍 | 能看安装位置 |
-| A2 | 2400 px | 1440 px | 2.25 倍 | 同版、清晰、完整，优先描边 |
-| A3 | 3000 px | 732 px | 另一机位 | 留出复查，不能参与拟合 |
+| A1 | 6048 px | 212 px | 0.33× | Installation position |
+| A2 | 2400 px | 1440 px | 2.25× | Same revision, sharp and complete. Trace this one |
+| A3 | 3000 px | 732 px | Other view | Reserve for validation. Exclude from fitting |
 
-A2 内紧邻标尺上 80 mm 横跨 480 px，局部约 6 px/mm。如果两端各可能点偏 2 px，单是点选就可能带来约 4 ÷ 6 = 0.67 mm 的最坏跨度偏差，另有透视、尺面和镜头误差。用[照片工具与示例表](photo-tool.md)自己跑一次。
+In A2 an adjacent 80 mm ruler spans 480 px, about 6 px/mm locally. With 2 px uncertainty at either end, picking alone gives a worst-case span error of about 4 ÷ 6 = 0.67 mm. Add perspective, ruler plane and lens uncertainty. Try the [photo tool and sample inventory](photo-tool.md).
 
-**159 的翼型。** 一张 4032 × 3024 的侧照中，翼端两点约相差 2895 和 358 px，跨度约 2917 px。按约 324 mm 名义尺度，局部约 9 px/mm。它只支持这个平面的描线。63 个参与拟合的点，均方根误差由约 74.60 降到 1.48 px。这只能说明轮廓贴这张照片，仍需后斜视复查弦向、端板与支架。
+**The No. 159 wing.** In a 4032 × 3024 profile, two endpoints differ by about 2895 and 358 px, giving a span of about 2917 px. At a nominal 324 mm that gives roughly 9 px/mm locally, valid for tracing this plane alone. The RMS error of 63 fitted points fell from about 74.60 to 1.48 px. That establishes agreement in one photo. Check chord direction, endplate and mounts from the rear three-quarter view.
 
-## 补拍请求写到能够直接照做
+## Write an actionable photo request
 
-> 现在能确定轮后有切口，缺的是上沿金色贴膜贴在哪一面。请给一张平视前轮后缘的原图，再从上方斜看那块三角平台。两张都带一点轮胎和门缝，焦点放在贴膜的转角。已有照片也可以。
+> We can see the opening behind the wheel. We still need to identify which face carries the gold strip at its upper edge. Please send an original level with the trailing edge of the front wheel and one looking down onto the triangular shelf. Include part of the tire and door gap in both and focus on the turn in the vinyl. Existing photos are fine.
 
-如果关键区域始终不可见，为估计值保留调节参数，说明它会影响什么。别用插值、补绘或单张图里的倒影来填测量表。
+For areas that remain hidden, leave estimated dimensions adjustable and describe their influence. Keep interpolated pixels, retouching and single-view reflections out of measurement tables.
 
-工作流来源为 Tailai Lihe · [署名与使用范围](../NOTICE.md)
+Workflow by Tailai Lihe · [Credits and usage](../NOTICE.md)

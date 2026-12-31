@@ -1,41 +1,43 @@
-# 如何让下一次修改不毁掉上一次成果
+# Preserve earlier work through each revision
 
-每次改动给它一张能被推翻的检查单。例如“修掉机盖双槽下方的折光，两个槽都保留。翼子板和前挡已确认，不能动。改后在原机位、低斜角和扫动的条形倒影下，折痕都应消失。”复制[单次改动记录](../assets/templates/revision.md)到自己的工作区。小任务只填与判断有关的行。
+[Chinese edition](delivery.zh-CN.md)
 
-## 一次只检验一个假设
+Write a test that can fail. For example, remove the reflection kink below both hood vents while keeping both openings. The fender and windshield are approved and locked. The crease must disappear in the original camera, a low oblique and a moving strip reflection. Copy the [revision log](../assets/templates/revision.md) into your workspace. Fill just the relevant rows for small changes.
 
-| 轮次 | 固定 | 允许变化 | 通过条件 |
+## Test one hypothesis at a time
+
+| Round | Fixed | Allowed to change | Pass condition |
 |---|---|---|---|
-| 参考标定 | 车型与控制点 | 相机、焦距候选、姿态 | 主要锚点吻合，留出点无系统漂移，绝对尺度另有依据 |
-| 形体 | 机位、灯、白模材料 | 目标局部截面、装配关系 | 轮廓、接地、孔洞和侧视遮挡换角度仍成立 |
-| 光泽素面 | 形体与反射环境 | 局部平滑、锐边、面角法线 | 同一条亮带连续越过孔端，设计折线仍清晰 |
-| 原材质 | 摄影与形体 | 一层材质、贴膜或一张蒙版 | 连续面上的织纹、银底颗粒、清漆与实拍一致 |
-| 光与运动 | 已通过的车型 | 一次改一个照明或相机因素 | 近景能读出关键信息，连续帧的接地与亮边稳定 |
+| Registration | Variant and control points | Camera, focal candidates, pose | Main anchors align, holdouts show no systematic drift and absolute scale has independent support |
+| Shape | View, light, clay material | Local sections and assembly | Silhouette, contact, openings and side occlusion hold from another angle |
+| Plain gloss | Shape and reflection environment | Local smoothing, sharp edges, corner normals | One highlight crosses the opening smoothly while design creases remain crisp |
+| Original materials | Photography and shape | One layer, film or mask | Weave, silver flakes and clearcoat match photos across continuous panels |
+| Light and motion | Approved vehicle | One lighting or camera variable | Key detail reads up close and contact and highlights stay stable over time |
 
-没有固定相机和光位的改前改后，只能说明视觉结果不同。两图不对齐就并排展示。只有确认相机、裁切与状态一致才做滑动对照。移动全车或镜头后，旧像区坐标必须重投或重选。
+Changing cameras or lights between revisions only shows that the result looks different. Show unregistered pictures side by side. Use a wipe only for matched camera, crop and assembly state. Reproject or reselect regions after moving the car or camera.
 
-## 让复核者独立找错
+## Let reviewers find problems independently
 
-先给一张清晰的同状态参考和一张模型图，写明要比较的部位及不可改范围。提示词可直接使用。
+Provide one sharp same-state reference and one model image. Specify the target and protected area. Try this prompt.
 
-> 请先独立描述两张图里可定位的轮廓、遮挡、相邻紧固点和反光。每个差异给出画面位置、方向、像素量级、另一种解释和能区分它们的一次检查。把几何问题与焦距、光位、装配状态造成的差异分开。看不清的写“无法判断”。请先列对成片影响最大的三项。
+> First describe the visible contours, occlusions, adjacent fasteners and reflections in each image independently. For each difference give its position, direction, approximate pixel magnitude, an alternative explanation and one discriminating test. Separate geometric issues from changes in lens, lighting or assembly. Mark obscured areas as inconclusive. Lead with the three issues that most affect the final shot.
 
-若由多人并行处理，按对象集合分工，统一同一帧、单位和基准副本。只由一人合并。复核者给出可重看的图与量测依据，避免用“像了九成”代替结果。不将用户的私有资料发送到未经授权的外部服务。
+For parallel work divide by object collection and agree on frame, units and baseline. Have one person merge. Reviewers should return reproducible images and measurements. A percentage impression is insufficient. Keep private material off unauthorized services.
 
-## 技术检查与目测互为补充
+## Combine technical checks and visual inspection
 
-1. **原始网格和求值结果各查一次。** 看翻面、零面积、悬空边、意外开边、多面共边、UV 和法线。按部件列出设计开口，例如薄板外缘、通风槽和拆件边界。不要为了报告为零而一键封掉风道。
-2. **测错位和穿插。** 对薄膜、格网、玻璃内外层、雨刷、尾翼座、扩散器、织带、轮胎与内衬做剖面和三角面交叉复查。把真接触、允许的重叠和不该相交的区域分开。侧面漏光要从车底和另一侧再查一次。
-3. **保护已批准部分。** 用[局部网格工具](audit-tool.md)比对原始与视口求值摘要。另核着色输出、共享贴图、渲染级修改器、约束、相机和帧。159 座舱 V10.2 曾排除六个修改集合，在同一帧核对 10839 个其他对象的受检字段。这个项目级记录包含曲线和文字，随包的小工具只覆盖选定网格。
-4. **同机位出证据。** 同一比例展示参考、修改前、修改后，保留整车小图和局部原尺寸。在[三图小样](passes-tool.md)通过后，再用真正的景深、运动模糊、色彩和合成检查关键帧。确认没有被摄像机视锥外剔除掉的倒影物体。
-5. **动画再查时间。** 先看中心前后各四帧和切镜两侧。逐帧找轮胎悬浮、刹车点俯仰跳变、清漆闪点、贴纸跳动、细线摩尔纹和玻璃透光变化。看一次正常速度，再慢放。车高、轮组或悬挂有改动时，再查[轮胎行程和子帧](suspension.md)。分别列出轮胎与路面、轮胎与内外轮拱、前铲与路面三项结果和未覆盖的工况。静态任务不用为交付增加无关动画。
-6. **签收。** 交付新文件位置、实际看过的机位、工具结果、目测差异、尚未测量的尺寸与回退版本。若没有运行或缺图，写清未验证部分。不要把检查工具运行成功当作实车吻合。
+1. **Inspect source and evaluated meshes separately.** Check flipped faces, zero area, loose edges, unintended boundaries, edges shared by many faces, UVs and normals. List designed openings by part, including sheet edges, vents and detachable seams. Keep air passages open even if an audit counts them.
+2. **Measure offsets and interference.** Section film, grille, both glass layers, wipers, wing mounts, diffuser, straps, tires and liners. Check triangle crossings. Separate contact, allowed overlap and unintended penetration. Revisit side light leaks from below and from the other side.
+3. **Protect approved work.** Compare source and viewport summaries using the [local mesh audit](audit-tool.md). Check shader output, shared maps, render modifiers, constraints, cameras and frame separately. No. 159 cabin V10.2 excluded six edited collections and checked selected fields on 10839 other objects at the same frame. That project check included curves and text. The distributed utility covers selected meshes only.
+4. **Export matched evidence.** Show reference, before and after at the same scale. Include a whole-car thumbnail and native-size crop. After the [three passes](passes-tool.md) agree, inspect keyframes with production focus, motion blur, color and compositing. Check that camera frustum culling preserves objects needed in reflections.
+5. **Check time for animation.** Start with four frames either side of the center and both sides of cuts. Look frame by frame for floating tires, abrupt brake pitch, clearcoat sparkles, shifting decals, moiré and glass transmission changes. Watch at normal speed and then slowly. After height, wheel or suspension changes, check [wheel travel and subframes](suspension.md). Report tire to road, tire to inner and outer arch, and splitter to road separately, with any untested conditions. Skip unrelated animation for static work.
+6. **Sign off.** Supply new file locations, inspected views, tool results, visual differences, unmeasured dimensions and a rollback version. Document missing runs or images. A successful check alone cannot establish a match to the physical car.
 
-## 哪些东西可以公开
+## What can go public?
 
-- **自己的工作目录**可保留私有原片、导入档、各阶段工程、参考图许可快照和详细审计。这些文件与发布目录分开。
-- **发布目录从空文件夹建立**，只复制允许公开的文字、通用脚本、已脱敏的样表和已获许可的二维图。逐一检查 HTML 内嵌媒体、相对链接、图片元数据、屏幕或倒影中的姓名与人脸、车牌、工作区路径和字体授权。仅添加忽略规则无法清除已写入历史的文件。
-- 分开写代码、教程、原始素材和案例图的授权。把底模作者、作品链接、许可、修改说明和环境来源放在可见位置。此技能使用[完整署名页](../NOTICE.md)。159 图片只能随本教程展示并署名，未授权当作独立图库，也不附该车模型。
-- 发布前从压缩包解到空目录，在没有原工程、没有网络的情况下打开图册、运行一个例子、检查一次来源链接。确认输出文件不会覆盖原工程。公开页面可以直接阅读，模型交付应按车主与素材的授权边界单独处理。
+- **Private workspace.** Keep original photos, imports, staged projects, license snapshots and full audits separate from the release directory.
+- **Start the release in an empty folder.** Copy only cleared text, generic scripts, sanitized tables and authorized 2D images. Review embedded HTML media, relative URLs, image metadata, names and faces in screens or reflections, plates, workspace paths and font licenses. Ignore rules cannot erase files from existing history.
+- Specify rights separately for code, tutorial, raw material and case images. Display creator, work URL, license, modifications and environment sources prominently. See this skill's [full credits](../NOTICE.md). The No. 159 pictures are for attributed display with this tutorial only. They are unavailable as an independent gallery. The model is excluded.
+- Extract into an empty directory before release. Open the handbook and run an example offline without the original project. Inspect source links and confirm outputs cannot overwrite the source. Make public pages readable on their own and handle model delivery separately according to owner and asset permissions.
 
 © 2026 Tailai Lihe · [MIT](../LICENSE)

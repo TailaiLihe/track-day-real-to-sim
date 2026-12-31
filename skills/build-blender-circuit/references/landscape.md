@@ -1,54 +1,56 @@
-# 山有前后，草有根
+# Layer hills and ground the grass
 
-把画面缩小到手机宽度。山脊若还显得像几条平滑波浪，先对坡顶、鞍部、负空间和树冠。放大到原尺寸后才显出的问题，再去查叶片法线、纹理密度和接触阴影。两遍分开看，常能跳过最费时、收益最小的一轮加面。
+[Chinese edition](landscape.zh-CN.md)
 
-| Sonoma SO06 · 早期 | SO06 · 地景与光照修订 |
+Shrink the view to phone width. If ridges still read as smooth waves, check crests, saddles, gaps and canopies first. For issues visible only at full size inspect blade normals, texture density and contact shadows. Two passes can save an expensive round of subdivision with little visible return.
+
+| Sonoma SO06 · Early | SO06 · Updated terrain and light |
 |---|---|
-| ![早期右侧坡地均匀发白，近山衔接偏软](../assets/case/hill-old.webp) | ![新版本近坡有树簇遮挡、坡脚转折和阴影](../assets/case/hill-new.webp) |
+| ![Uniform pale slope on the right and a soft transition into the near hill](../assets/case/hill-old.webp) | ![New tree clusters, occlusion, breaks in slope and shadows on the near hill](../assets/case/hill-new.webp) |
 
-## 先校准轮廓
+## Align the silhouette first
 
-1. 选坡顶前、坡顶和下坡后三个驾驶站，再加一个远处横看山脊的机位。对齐地平线和固定桥柱，锁定焦距、横滚、相机高度。分别输出只含地形、地形加树、全部环境三张剪影。车上有玻璃畸变时用同一套去畸变参考。
-2. 在每张图按相同列取山脊 y 值，屏蔽车头、灯杆、看台和天空中的云，标出坡肩、凹口和最高点。记录像素误差和占画高比例。误差随全图一起倾斜先查相机。大树处轮廓局部失真先隐藏树。若越顶时远谷过早露出，量近坡高度和纵坡，别把远处山峰抬高来挡。
-3. 用原始 DEM 建第一圈，近山保留沟底、台阶、切坡和水沟等折线。路面到地形之间用共享边界或受约束的过渡带，先固定主路和排水边界，单独拟合外坡。地面返回点稀少、桥底或树下，留空白置信区，用相邻断面补足并标记。全局平滑会擦掉最重要的坡折。
-4. 第二、三圈用较低分辨率高程，先统一水平格网和垂向基准，再把外圈内边采样到与内圈同一条边。逐点缝合或在狭窄环带约束插值。检查向上法线、逆光漏缝、重复面闪烁和阴影断层。最远山能否出现还要查相机 Clip End、视口裁切和雾深。远山视觉权重低时按屏幕误差减面，轮廓和山脊断点保留。
+1. Pick three driver stations before the crest, on it and down the other side. Add a distant side view of the ridge. Align the horizon and fixed bridge columns. Lock focal length, roll and camera height. Render silhouettes of terrain alone, terrain with trees and the complete environment. Use the same rectified reference if the windshield distorts the view.
+2. At matching columns sample the ridge y coordinate in each image. Mask the hood, light poles, stands and clouds. Mark shoulders, notches and high points. Record errors in pixels and fractions of image height. If the whole frame tilts, check the camera. Hide trees where large canopies distort the contour. If the far valley opens too early over a crest, measure near-slope height and grade before touching the distant peaks.
+3. Build the first ring from the original DEM. Preserve breaklines for drainage channels, terrace edges, cuts and ditches on near hills. Join road and terrain with a shared edge or constrained transition. Fix pavement and drainage boundaries first and fit the outer slope separately. Flag low-confidence gaps under bridges, trees or sparse ground returns. Fill from adjoining sections and label them. Global smoothing can erase the most important grade breaks.
+4. Use coarser elevation for rings two and three. Unify horizontal grid and vertical datum, then sample the inner edge of each outer ring onto the adjacent boundary. Stitch vertex by vertex or interpolate in a narrow constrained band. Check upward normals, backlit gaps, duplicate-face flicker and discontinuous shadows. For missing distant hills check camera Clip End, viewport clipping and fog depth. Reduce far geometry by screen error where its visual contribution is small. Preserve contours and breaks in ridges.
 
-Sonoma 项目把 1 m 近地形边界的 1,314 点接到约 1 角秒的远地形，延伸到约 33 km，远裁面设为 35 km。72 个视角中 51 个在 1080p 下增加了超过 2 px 的山体轮廓。这个统计只说明补上的地形可见。SO06、SO63 画面里的主峰本就在近网格内，还要回查前坡形状和树群。
+Sonoma joined 1,314 boundary points of a 1 m near terrain to a far mesh at about one arcsecond, extending roughly 33 km with a 35 km far clip. Of 72 views, 51 gained more than 2 px of hill silhouette at 1080p. This establishes visibility only. The main peaks in SO06 and SO63 were already inside the near mesh. Recheck foreground slope and tree groups there.
 
-## 航片提供位置，当季照片提供颜色
+## Use aerials for position and seasonal photos for color
 
-| Thunderhill E037 · 原地表 | 同一光照 · 补近中景航片变化 |
+| Thunderhill E037 · Original surface | Same light · Near and middle aerial variation |
 |---|---|
-| ![原有山脊，路边红杆后方可见缓坡](../assets/case/ridge-before.webp) | ![重点看红杆后方浅沟和路左远坡明暗细分](../assets/case/ridge-after.webp) |
+| ![Original ridge with a gentle slope behind the red roadside post](../assets/case/ridge-before.webp) | ![Shallow channel behind the red post and tonal detail on the distant left slope](../assets/case/ridge-after.webp) |
 
-两图差异很小。放大红杆左上方、道路消失处和左侧建筑背后。若山脊高度错了，补这一层无法把它修回来。
+The change is subtle. Enlarge the area above and left of the red post, the vanishing road and the area behind the left building. This layer cannot correct ridge height.
 
-- **准备栅格。** 在相同投影下裁剪地表可见色、近红外、坡度、坡向和汇水线。为每个瓦片保留边界、有效像元、拍摄日与像素间距。分类图用最近邻，连续高度或颜色用合适的连续插值。无效值单独遮罩。接边时共享采样边框。勾上图像的颜色空间前先确认它是显示颜色还是测量值。分类、权重、高度都作为 Non-Color。
-- **用不同尺度解决不同问题。** Thunderhill 用[近场地形与点云](https://usgs-lidar-public.s3.amazonaws.com/CA_NorthCoastRanges_1_B23/ept.json)和区域高程建立三圈远景，最远约 27–49 km。近中景 8192² 控制图按 0.6 m 采样，从[当地 NAIP 航片](https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3912230_sw_10_060_20240712)保留浅沟、裸土与灌木位置。夏天的色调容易把十一月画面带偏。选拍摄日前后两期 [Sentinel-2 L2A](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/S2L2A.html)，先去云、云影和无效值，用红光与近红外的相对差估计大块返青区域，再用当天车载修正局部颜色。粗分辨率植被图不宜直接生成每颗草的位置。
-- **位置与颜色分开。** UV 按地理边界投影，地表分区控制材质混合。先混植被与干土，再加岩层和人工压实带。坡脚比坡顶湿、背阴植被多等关系都要对照照片验证。对原图做低频颜色校正，别把原来树影、云影和车辆涂到坡面。Laguna 的干草用赭黄、灰土和少量橄榄绿区分，Sonoma 以略带黄的绿为主，换季时保留同一套地貌。
-- **在 Blender 实作。** 在 Geometry Nodes 用 Named Attribute 读取地理 UV 作为 Image Texture 采样坐标，取权重通道送进 Map Range 并限制到 0–1。用两层基于局部 Position 的低频噪声打散分界，强度需小于可辨的地物偏差。用 Store Named Attribute 把权重存入足够密的地形点域，再分支给 Distribute Points on Faces 的密度输入和保留的地表网格。表面着色器用 Attribute 节点读取同名浮点值。材质节点不会自动把结果写回几何。另乘距道路、车道外侧、看台地脚和水面遮罩。实例用固定种子，同一块地始终长在同一位置。
+- **Prepare the rasters.** In one projection crop visible color, near-infrared, slope, aspect and drainage lines. Retain tile boundaries, valid pixels, date and pixel spacing. Use nearest-neighbor sampling for classes and suitable continuous interpolation for elevation and color. Mask invalid data separately. Share sampling borders at joins. Identify display color versus measured values before choosing color space. Treat classes, weights and heights as Non-Color.
+- **Choose scale by task.** Thunderhill used [near terrain and point clouds](https://usgs-lidar-public.s3.amazonaws.com/CA_NorthCoastRanges_1_B23/ept.json) with regional elevation for three landscape rings reaching about 27–49 km. An 8192² near-to-middle control map sampled at 0.6 m retained channels, exposed soil and shrub positions from [local NAIP aerials](https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3912230_sw_10_060_20240712). Summer tones can bias November scenes. Choose two [Sentinel-2 L2A](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/S2L2A.html) dates bracketing capture. Mask cloud, cloud shadow and invalid pixels, then estimate broad regrowth from relative red and near-infrared differences. Use same-day onboard footage to adjust local color. Coarse vegetation data cannot locate individual blades.
+- **Separate position and color.** Project UVs by geographic bounds and use land zones to control material mixing. Blend vegetation and dry soil first, then add rock and compacted strips. Check assumptions such as moisture at the foot of slopes and greater growth in shade against photos. Correct low-frequency color and exclude old tree shadows, cloud shadows and vehicles. Laguna dry grass uses ochre, gray soil and a little olive. Sonoma favors yellow-green. Keep landforms stable when changing season.
+- **Implement in Blender.** In Geometry Nodes read geographic UVs with Named Attribute and use them as Image Texture coordinates. Feed a weight channel into Map Range clamped to 0–1. Break up boundaries with two low-frequency noises based on local Position, keeping shifts below recognizable feature errors. Store the weight on sufficiently dense terrain points with Store Named Attribute. Branch to Distribute Points on Faces density and the retained ground mesh. Read the same float with an Attribute node in the surface shader. Material nodes do not automatically write back to geometry. Multiply by masks for distance to road, verge, stand bases and water. Use fixed seeds to keep roots in place.
 
-## 树与草各自查什么
+## What to inspect in trees and grass
 
-### 先定树高，再雕树冠
+### Set tree height before shaping crowns
 
-用冠层表面减去同一基准的地表高程。Sonoma 先在 0.6 m 图的 9×9 邻域看高度差的 96.5 分位，和近红外、侧面照片相互校核，去掉孤立高点与灯杆。SO63 有两团原来被画成 11 m 高树的灌木，对应点云只支持约 3.18 m 和 2.6 m。把树移到正确位置后再改冠宽、分叉高度、缺口和稀疏度。
+Subtract ground elevation from the canopy surface in the same datum. At Sonoma we inspected the 96.5th percentile of height difference over a 9×9 neighborhood on a 0.6 m grid. Cross-check with near-infrared and side views and remove isolated spikes and light poles. Two SO63 shrub clumps previously drawn as 11 m trees had point-cloud support for only about 3.18 m and 2.6 m. Locate trees correctly before changing crown spread, first branch height, gaps and density.
 
-从候选树基上方向下打射线，命中目标地表再让根埋入土面。禁止落在路、看台、屋顶和护墙上。斜坡上树干接近竖直，冠形允许偏向光照和风向。近景用有枝杈和空隙的实体树，背面保留透光，远景用分簇的低模或图卡，预留多角度和阴影，切镜头时查是否整片转向相机。树带的轮廓、空隙、树下暗部和车漆反射都要保留。
+Cast downward from above each candidate base. Once the ray meets the intended terrain, embed roots in the soil. Exclude roads, stands, roofs and walls. Trunks stay nearly vertical on slopes while crowns can lean with light and wind. Use near trees with real branches, gaps and backlighting. For distant groups use lightweight meshes or cards with angle variants and shadows. Check that whole clusters do not turn toward the camera at cuts. Preserve tree-line silhouettes, gaps, dark understory and reflections in paint.
 
-### 近草按根、叶、土分别检查
+### Inspect roots, blades and soil separately near the camera
 
-| Sonoma T7 · 平整的岛面 | 增加土色、草长与边缘磨耗 |
+| Sonoma T7 · Smooth island | Added soil variation, blade height and worn edges |
 |---|---|
-| ![右侧岛面偏亮，缺少可辨的草土起伏](../assets/case/island-old.webp) | ![右岛出现杂色草根、磨损土和凸路肩](../assets/case/island-new.webp) |
+| ![Bright right island with little variation in turf or soil](../assets/case/island-old.webp) | ![Mottled grass roots, worn soil and raised kerb on the right island](../assets/case/island-new.webp) |
 
-1. **地表先成立。** 用低矮草毡加少数裸土、排水、车辙区域。可把底色向等亮灰混 5–12% 作为起始试验。Sonoma 一次只给四组草材质混 10.5%，SO17 选区的 HSV 饱和度从 43.62% 降到 38.95%，道路和天空保持不变。若整个画面一起发灰，确认颜色操作在混土前。
-2. **叶片分簇。** 从有根部权重的小簇开始，草片用三到五排边，根段短、稍弯、顶端收尖。高度、疏密、返青和结穗各用独立的场。近地大特写用可见的折面和叶脉，远处渐变到底色。每帧按距离瞬间删实例会闪。给相机运动留余量，也检查倒影中或画外投影的草。
-3. **黑点先查背光。** 在 1080p 测试图投影叶片中心，计算显示编码亮度近似值 `0.213R + 0.715G + 0.072B` 与周围 5×5 中位数的差。用偏移几像素的点作对照。在 SO08、SO15 共 535 个采样中，初版有 94 个点暗过背景 25 级以上，其中 90 个处在背光面。这个抽查没有逐叶排除遮挡，足以决定下一步该看哪个材质分支。
-4. **拆分透光与反射法线。** 用 Geometry 的 Normal 与世界向上向量混合再归一化，只接 Principled 的 Normal。把叶色送进 Translucent BSDF，透光保留原法线。用 Mix Shader 混两条支路，先从约 0.25 透光开始，左右各转一遍太阳。首试 0.319 透光、0.48 朝上混合，亮点从 27 降到 0，暗点却从 94 增到 98。较好的组合用 0.266 透光、0.715 朝上混合，并压低镜面、调整草底和叶色，剩 15 个暗点、2 个亮点。此版本另保留 0.043 的微弱自发光补偿。新场景先关闭它，避免阴影里发亮。保留失败的对照，别只看最亮的一张。
+1. **Make the ground work first.** Start with low turf and a few patches of bare soil, drainage and tire marks. Try blending 5–12% toward gray of equal luminance. One Sonoma pass mixed 10.5% into just four grass materials. HSV saturation in the SO17 region dropped from 43.62% to 38.95% with road and sky unchanged. If the entire image fades, check that the operation precedes soil mixing.
+2. **Cluster the blades.** Start from small tufts with root weights. Use three to five rows of edges per blade, a short root, slight bend and tapered tip. Drive height, density, regrowth and seed heads with independent fields. Use visible folds and veins in ground close-ups and transition to base color at distance. Abrupt per-frame culling flickers. Allow a margin for camera motion and account for grass visible in reflections or casting shadows from off screen.
+3. **Check backlighting for dark dots.** Project blade centers into a 1080p test and compare approximate display luma `0.213R + 0.715G + 0.072B` with the local 5×5 median. Use points offset a few pixels as controls. Across 535 samples from SO08 and SO15, the initial version had 94 points more than 25 levels darker than the background, 90 on backlit faces. This spot check retained possible occlusions but identified the shader branch to inspect first.
+4. **Separate transmission and reflection normals.** Mix Geometry Normal with world up, normalize and connect only to Principled Normal. Feed leaf color to a Translucent BSDF and retain the original normal there. Mix the branches with Mix Shader, starting near 0.25 translucency. Rotate the sun to either side. A first try at 0.319 translucency and 0.48 up blend reduced bright dots from 27 to 0 but raised dark dots from 94 to 98. A better mix used 0.266 translucency and 0.715 up blend with lower specular and adjusted ground and blade colors, leaving 15 dark and 2 bright dots. That version also used weak emission compensation of 0.043. Disable it first in new scenes to avoid glowing shadows. Keep failed comparisons alongside successful ones.
 
-| Thunderhill T2 · 返青前 | 当季草与穿过草地的两道土痕 |
+| Thunderhill T2 · Before regrowth | Seasonal grass and two earth tracks |
 |---|---|
-| ![左侧道路边缘原有的稀疏草毡](../assets/case/grass-old.webp) | ![低草被压倒，车辙露出深色土壤](../assets/case/grass-new.webp) |
+| ![Sparse original turf along the left edge of the road](../assets/case/grass-old.webp) | ![Flattened low grass exposes darker soil along tire tracks](../assets/case/grass-new.webp) |
 
-Thunderhill 的 835 帧车载中，42,293 个候选位置有 27,884 个用于相对绿度估计。左右分开统计，挡风玻璃反光、前车和无效区域退回邻段与同期遥感。T2 两道土痕另用 18 张画面定位，压低约 9.6 万根草，并露出土层。若只把草染棕，低角度还会看到高高站着的叶片。验收时对同一段沿路低拍一次，再用逆光和阴天各出一帧。
+From 835 Thunderhill onboard frames we used 27,884 of 42,293 candidate locations for relative greenness estimates. Evaluate each side separately. For windshield glare, leading cars or invalid areas fall back to neighboring sections and seasonal remote sensing. Another 18 frames located the two T2 tracks. Flattening about 96,000 blades exposed the soil. Simply tinting grass brown leaves tall blades visible from low angles. Review the same stretch low along the road and render one backlit and one overcast frame.

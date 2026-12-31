@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f6f5f0">
+<title>Blender 赛道精细建模 · Tailai Lihe</title>
+<style>/* GUIDE_CSS */</style>
+</head>
+<body>
+<a class="skip" href="#main">转到正文</a>
+<header><div class="bound head">
+  <a class="brand" href="#home" aria-label="返回手册首页"><svg viewBox="0 0 50 30" width="46" height="29" aria-hidden="true"><path fill="currentColor" d="M13 2H23L11 28H1ZM26 2H36L24 28H14ZM39 2H49L37 28H27Z"/></svg><b>159</b><i></i><span>赛道建模手册</span></a>
+  <nav aria-label="主导航">
+    <a href="#home" data-nav="home">首页</a><a href="#contents" data-nav="contents">目录</a>
+    <a href="#gallery" data-nav="gallery">图版</a><a href="#tools" data-nav="tools">工具</a>
+    <a href="#notice" data-nav="notice">署名</a>
+  </nav>
+  <!-- LANGUAGE -->
+  <button id="find" title="按 / 搜索" aria-label="搜索全书"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.75"/><path d="m16 16 5 5"/></svg><span>搜索</span><kbd>/</kbd></button>
+</div><div id="line"></div></header>
+<main tabindex="-1" id="main"></main>
+<noscript>请在本地浏览器启用 JavaScript，或直接打开技能包的 README.zh-CN.md 阅读 Markdown 章节。</noscript>
+<footer><div class="bound"><span>© 2026 Tailai Lihe</span><span>教程与代码 <a href="#license">MIT</a>　·　案例图<a href="#notice">仅随教程展示</a></span><a href="#home">回到首页 ↗</a></div></footer>
+<dialog id="searchbox" aria-label="搜索章节"><div class="searchhead"><input type="search" aria-label="输入关键词" placeholder="搜索路肩、曝光、T11、GPS…" autocomplete="off"><button data-close>关闭</button></div><div id="results"></div></dialog>
+<dialog id="light" aria-label="查看图版"><div class="lighttop"><div id="lighttitle"></div><button data-close>关闭　×</button></div><div id="lightbody"></div></dialog>
+<div id="msg" role="status" aria-live="polite"></div>
+<script type="application/json" id="book">{{BOOK}}</script>
+<script>/* GUIDE_JS */</script>
+</body>
+</html>

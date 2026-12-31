@@ -1,45 +1,47 @@
-# 从驾驶视线重建桥梁、建筑和围网
+# Reconstruct bridges, buildings and fences from the driver's view
 
-一座楼从远处看只有屋顶，贴墙经过时却能看见檐下的天空、玻璃后退的距离和穿过栏杆的光。先把车载停在三个位置，分别标记建筑第一次出现、侧面展开、被下一栋挡住的时刻。这三张图决定哪些地方要建出厚度，哪些细节可以交给贴图。
+[Chinese edition](buildings.zh-CN.md)
 
-## 沿直道拆开建筑群
+A distant building may show only its roof. Passing close to the wall reveals sky under the eaves, recessed glass and light through railings. Pause at first appearance, full side view and occlusion by the next building. These three frames tell you where thickness matters and where a texture will do.
 
-| Sonoma T1 · SO03 初版 | 同机位修订版 |
+## Break down the complex along the straight
+
+| Sonoma T1 · Early SO03 | Same camera after revision |
 | --- | --- |
-| ![左侧玻璃楼在圆形挑檐后很快结束](../assets/case/pit-old.webp) | ![左侧多片红色单坡顶逐层出现，右侧计分塔底部有小遮棚](../assets/case/pit-new.webp) |
+| ![The glass building on the left stops just beyond the rounded canopy](../assets/case/pit-old.webp) | ![Red shed roofs appear in sequence on the left and a small canopy sits under the scoring tower on the right](../assets/case/pit-new.webp) |
 
-1. **先排平面。** 在正射影像上标建筑占地、挡墙、道路与天桥。把墙脚、楼梯落点和柱脚投到当地地形。看不清墙脚时单独标估计范围，屋檐投影会越过外墙。用未参与定位的另一帧检查遮挡。
-2. **用素色体块走一遍。** 这个弯前，左边的主厅和圆厅后还有四片角度错开的单坡顶。分别放体块，拉出红色檐边。远处应先见向下折的檐线，靠近后小楼之间才露出缝隙。右侧计分塔保留原基点，去掉缺乏画面依据的浅色顶帽，补底部遮棚和坡道栏杆。
-3. **做有厚度的阴影。** 主厅玻璃向里退，外侧单独做平台、金属栏杆和踏步。玻璃下方的横向百叶用一片有折角的叶板沿高度阵列，试一张侧逆光，看暗缝是否跟视角变化。猜不准后退距离时，固定相机只改深度，比较相邻两帧的窗框遮挡量。若塔、桥、檐口同时向左偏，先查取景和镜头畸变，不宜把三座建筑分别平移。
+1. **Lay out the plan.** Mark footprints, retaining walls, roads and footbridges on orthophotos. Project wall bases, stair landings and column feet onto local terrain. Where a base is hidden, mark an estimated range. Projected eaves can extend beyond walls. Check occlusion in a frame reserved from positioning.
+2. **Drive past plain volumes.** Before this corner there are four staggered single-slope roofs behind the main hall and round hall on the left. Place separate volumes and extend the red eaves. From a distance the descending roofline appears first. Gaps between smaller buildings emerge closer in. Keep the right tower anchored, remove the pale cap unsupported by footage and add the lower shelter and ramp rails.
+3. **Build depth into shadows.** Recess the hall glass. Make platforms, metal rails and steps separate. Array a folded blade vertically for the horizontal louvers below the glass. Try side backlight and check whether dark gaps change with the angle. For an uncertain setback, lock the camera and change depth alone. Compare frame occlusion in two adjacent views. If tower, bridge and roof all miss left, investigate framing and distortion before shifting individual buildings.
 
-## 看台要顺着坡面结束
+## Terminate the stands along the slope
 
-| Sonoma T7 · SO39 初版 | 同机位修订版 |
+| Sonoma T7 · Early SO39 | Same camera after revision |
 | --- | --- |
-| ![左侧看台过早结束，露出大片坡面](../assets/case/stand-old.webp) | ![看台沿坡向右逐排缩短，坡脚白墙接黑色轮胎墙](../assets/case/stand-new.webp) |
+| ![The left stand ends early and exposes a large slope](../assets/case/stand-old.webp) | ![Rows shorten to the right and the white wall meets a black tire wall at the foot of the slope](../assets/case/stand-new.webp) |
 
-先从画面量出看台上下边和端头，再对照正射图找转角。用一排踏台、长凳和立柱生成重复单元。每排沿横向延伸到与端头边界相交，再逐排裁短。保留水平座面，让支柱向下伸到坡面。若把整组座椅贴合到起伏地形，座面也会跟着扭曲。
+Measure top, bottom and end of the stand in the image and find the corner in an orthophoto. Build a repeated unit of tread, bench and post. Extend each row to the boundary and trim progressively. Keep seats level and extend posts down to the hillside. Shrinkwrapping the entire stand would warp the seats.
 
-本例去掉了前摄和正射图都找不到的四块旧库房，补上白墙、黑色胎墙和小岗亭。一次几何复查中，看台右端约在画幅从左起 42% 处，实拍约 45%。留下这类偏差，方便下一轮区分机位与建筑误差。两组图还改了光照、路面和地景，适合比轮廓与遮挡。
+The example removed four old storage blocks absent from onboard and overhead references and added a white wall, black tires and a small booth. In one check the right end of the stand was about 42% across the frame versus 45% in the recording. Retain such residuals to separate camera and structure errors in the next pass. The paired views also change lighting, road and terrain, so use them for shape and occlusion.
 
-## 在桥下检查牌面和背面
+## Check the sign face and underside of a bridge
 
 | Thunderhill · E052 |
 | --- |
-| ![桥影横过路面，左侧制动牌依次变小，右侧胎墙、立柱和斜网可分辨](../assets/case/roadside.webp) |
+| ![The shadow crosses the road. Brake boards recede on the left, with tires, posts and angled fencing visible on the right.](../assets/case/roadside.webp) |
 
-按驶近、桥下、驶离三处视角拆出桥面、主梁、横撑、桥墩和侧板。用近帧判断桥下灯箱、支架、护栏及紧固件是否进入轮廓。Laguna Seca 的近景灯箱边缘用 4 mm 倒角、两段细分接住高光。桥底一片黑时，用素色材质检查法线、重叠底板、路面反弹光和阴影，再恢复风化。这个案例将 Cycles 总反弹上限至少设为 6、漫反射至少 4，固定曝光试算桥下亮度。只有提升上限确实影响暗部时才值得增加耗时。
+Use approach, underneath and departure views to separate deck, main girder, bracing, piers and side panels. Check near frames for light boxes, brackets, rails and fasteners affecting the silhouette. In Laguna Seca close-ups a 4 mm bevel with two segments caught highlights on light-box edges. If the underside is black, check normals, overlapping bottom plates, road bounce and shadows with plain materials before restoring weathering. This example tested at least 6 total and 4 diffuse Cycles bounces at fixed exposure. Raise limits only if the change reaches the dark areas.
 
-**把字牌当作独立平面取证。** 找同一时期、同一版式的正面大图，比较单个字高、细线宽度和拖影。同为 1920 × 1080 的帧，牌子占满半幅和只在远处露一角，可用信息相差很大。若副标题、标志排列或两侧留白不同，须另做一版。缺少清晰素材时保留占位，并列出想补拍的面、方向和遮挡。
+**Document signs as independent planes.** Find a large front view of the same period and layout. Compare individual character height, stroke width and smearing. Two 1920 × 1080 frames can contain very different usable detail depending on the sign's size. Rebuild a variant if subtitles, logo order or margins differ. Without a clear reference leave a placeholder and list faces, directions and obstructions for another shoot.
 
-1. 先去镜头畸变。用同一平面上的四个角求单应变换，按实物宽高比拉正。背板、折边和相邻小牌分面处理。若校正后文字仍拱起，检查上下边曲线和实际板面弯曲，再细分 UV。不要把灯箱和栏杆的投影印进字里。
-2. 把图案裁到有效区域，给滤波留外扩边。近牌用独立材质，先看文字基线和字间空隙，再做油墨褪色和板缝污迹。移动镜头时，背板高光要能滑过文字。公开展示前分别核对影像与标识的使用范围。
-3. 在最靠近牌子的输出机位，沿两个纹理方向检查一个纹素投影能盖多少屏幕像素。Laguna Seca B4 在 4K 构图下的边缘峰值从 4.026 降到 1.886，再到 0.376 像素／纹素。第一步换了更清楚的同款牌面，按上下边重采样，使用 48 × 40 格 UV。第二步为近牌单独排了 4608 × 1440 图。这个比值反映放大压力，原图没有的笔画放大后仍然缺失。
+1. Correct lens distortion first. Use four coplanar corners to compute a homography and rectify to physical proportions. Separate backing, returns and adjacent plates. If lettering still bows, inspect the curves of the upper and lower edges and the panel's actual curvature before subdividing UVs. Keep light-box and railing shadows out of lettering.
+2. Crop graphics to the active area with bleed for filtering. Give close signs dedicated materials. Check baseline and spacing before adding ink fade and dirt at joints. Highlights on the substrate should slide over the letters as the camera moves. Check image and mark permissions separately before public display.
+3. From the closest delivery camera, check projected screen pixels per texel along both axes. At Laguna Seca B4 in 4K, the edge maximum fell from 4.026 to 1.886 and then 0.376 pixels per texel. First we switched to a clearer matching sign and resampled along both edges with a 48 × 40 UV grid. Then we laid out a dedicated 4608 × 1440 map for the near panel. This ratio measures magnification pressure. Enlarging the original cannot restore absent strokes.
 
-## 收住墙脚、轮胎和网丝
+## Finish wall bases, tires and fence wire
 
-混凝土护墙只调整悬空的下沿，固定顶部、水平位置、围网和牌面。Laguna Seca 局部把下沿埋到地面下约 79 mm 消除亮缝。以离地高度控制底部约 0.36 m 的土渍，横向模板纹和竖向雨痕分层。该材质用粗糙度 0.676–0.956，针孔 Bump 强度 0.34、距离 0.00123 m。胎墙按底圈两侧地面分别测高，坡面只修下圈，上层保留圆形。交错排列时固定随机种子，轻微改变朝向和间隙。
+Lower only floating bottom edges of concrete barriers. Keep top, XY, fence and signs fixed. Parts of Laguna Seca needed about 79 mm of burial to remove light leaks. Drive soil stains over the lower 0.36 m by height above ground. Separate horizontal formwork grain from vertical rain streaks. The material used roughness 0.676–0.956, pinhole Bump strength 0.34 and distance 0.00123 m. Sample terrain on both sides of a tire wall's bottom course. Adjust only that course on slopes, retaining round upper tires. Stagger with a fixed seed and slight orientation and gap variation.
 
-Thunderhill 后直道两段围网沿地面布柱，柱距分别约 4.13 m 和 3.38 m。斜顶伸出方向由侧视确认。每两柱之间裁出两组反向斜丝，沿网面法向相隔约 4.2 mm。驾驶距离用四边截面，外接半径约 2.78 mm。尺寸是此模型的视觉参数。连看几帧，若远网忽明忽暗，先检查重复面、细丝投影和像素滤波，别把网线整体加粗成黑墙。
+Two fence sections on the Thunderhill back straight follow the ground with post spacing about 4.13 m and 3.38 m. Check the top overhang direction in profile. Between each pair clip two opposing sets of diagonal wires about 4.2 mm apart along the fence normal. At driving distance use four-sided profiles with circumradius about 2.78 mm. These are visual parameters for this model. Step through several frames. For shimmering distant fences check duplicate faces, projected wire width and pixel filtering before thickening wire into a dark wall.
 
-最后用俯视检查外挑件是否越墙，沿赛道断面向上投射检查净空，再用低机位找柱脚漏光。把有意搭接的踏步和平台接缝单列，检查其他物件是否穿进车道。示例图由 Tailai Lihe 提供，详见[图版署名与使用范围](../NOTICE.md)。
+Check protrusions against the wall in plan, cast upward along road sections for clearance and inspect post bases from low down for light leaks. List deliberate step and platform joints separately and check other objects for intrusion into the driving surface. Plates by Tailai Lihe. See [credits and scope](../NOTICE.md).

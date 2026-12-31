@@ -1,67 +1,69 @@
-# Blender 车辆精细建模
+# Refining a vehicle in Blender
 
-**Tailai Lihe** · 中文实操教程与 Codex Skill · 159 号 Toyota GR Supra
+[简体中文](README.zh-CN.md)
 
-决定一块银漆像不像真的，有时只要先看它映到了什么。拉古纳塞卡第七秒，右灯下这块漆的反射线朝上 40.62°，曝光时只移动 1.65 像素。换到 Sonoma，同一块漆映到了路面，移动了 9.55 像素。该先换漆、调相机，还是修面？这套工作流把每个判断变成一次可检查的对照。
+**Tailai Lihe** · Practical guide and Codex skill · No. 159 Toyota GR Supra
 
-| 白模排演 · H1 F1853 | Cycles 底片 · 同帧 |
+Start with what the paint reflects. Seven seconds into Laguna Seca, a ray from the silver panel under the right headlamp points 40.62° above horizontal. The patch travels just 1.65 pixels during the exposure. At Sonoma, the same panel reflects the road and moves 9.55 pixels. Should you change the paint, camera or surface first? This workflow gives you a controlled comparison for each decision.
+
+| Clay rehearsal · H1 F1853 | Cycles frame · same instant |
 |---|---|
-| ![白模，含环境占位](assets/case/laguna-clay.png) | ![银色 159 正面回拍](assets/case/laguna.png) |
+| ![Clay with environment proxies](assets/case/laguna-clay.png) | ![Silver No. 159 filmed from ahead](assets/case/laguna.png) |
 
-*159 白模与渲染 © Tailai Lihe，仅随教程展示。[原底模与环境来源、完整署名](NOTICE.md)*
+*No. 159 clay and render © Tailai Lihe, for display with this tutorial only. [Base model, environment and full credits](NOTICE.md)*
 
-## 选一个入口
+## Choose a starting point
 
-- **直接看图**。下载解压，双击 [index.html](index.html)，可以拖动分界线对照白模和成片，在自己的照片上量两点的像素距离，也能切换拆装状态、比较同机位的六个测区。代码托管网站若显示 HTML 源码，请下载到本地打开。
-- **交给 Codex**。按 [Codex 技能目录说明](https://developers.openai.com/codex/skills/)将整个 `refine-blender-vehicle` 文件夹放到 `~/.agents/skills/`，只在本仓库使用可选 `.agents/skills/`。已有技能统一放在 `$CODEX_HOME/skills/` 或 `~/.codex/skills/` 的环境可沿用已有目录。只装一处，确保 [SKILL.md](SKILL.md) 直接位于 `refine-blender-vehicle/` 下。打开新会话试用下方请求，未显示时重启 Codex。
-- **做实验**。没有车辆模型也能跑。先试照片表、两块独立的 Blender 试片或轮胎子帧检查。技能不需要专用 Blender 插件或 MCP 服务。
+- **Browse the images.** Extract the download and double-click [index.html](index.html). Drag the divider across clay and final renders, measure two points in your own photo, switch assembly states or inspect six regions in matched shots. If your code host shows HTML source, open the downloaded page locally.
+- **Use Codex.** Follow the [Codex skill directory guide](https://developers.openai.com/codex/skills/). Place the full `refine-blender-vehicle` folder under `~/.agents/skills/` or use `.agents/skills/` for this repository only. Existing installations under `$CODEX_HOME/skills/` or `~/.codex/skills/` can keep that convention. Install once and check that [SKILL.md](SKILL.md) sits directly under `refine-blender-vehicle/`. Try the prompt below in a new chat. Restart Codex if necessary.
+- **Run a lab.** Start with the photo inventory, either standalone Blender sample or the tire subframe check. No vehicle model, special Blender add-on or MCP service is required.
 
 ```text
-用 $refine-blender-vehicle 检查我的车。先核对年款、改装阶段和底模授权。
-我只要修机盖孔旁的折光，保留现有翼子板、文字和贴纸。
-用一个独立角度复查，给我改前后、白模、光泽素面和成片对照。
+Use $refine-blender-vehicle to check my car. Verify the year, build stage and base mesh license first.
+Only fix the broken reflection by the hood vent. Preserve the fenders, lettering and decals.
+Check from an independent view. Show before and after, clay, plain gloss and final color.
 ```
 
-## 七步实操
+## Seven practical steps
 
-| 步骤 | 这一步要解决的问题 | 动手用的资料 |
+| Step | Question | Working material |
 |---|---|---|
-| 01 [选底模与实拍](references/evidence.md) | 哪张原片真的能描边，什么时候找车主补拍 | [拍摄清单](assets/templates/shots.csv) · [来源与授权](assets/templates/sources.csv) · [照片表](references/photo-tool.md) |
-| 02 [尺度与对机位](references/registration.md) | 如何把轮心、姿态与相机分开校正 | [相机拟合](references/camera-tool.md) · [机位表](assets/templates/cameras.csv) |
-| 03 [修面与法线](references/surfaces.md) | 通风槽周围为什么像被捏皱 | [法线实验](references/normal-lab.md) · [同机位三图](references/passes-tool.md) |
-| 04 [真实装配](references/assemblies.md) | 如何分辨切口、遮挡、薄膜和可拆件 | [网格审计](references/audit-tool.md) |
-| 04b [轮胎与悬挂行程](references/suspension.md) | 压肩时，胎肩为什么吃掉轮眉金线 | [逐帧与子帧检查](scripts/check_sweep.py) |
-| 05 [材质与节点](references/finishes.md) | 怎样让底层有颗粒、清漆仍能读出窗框 | [银漆实验](references/paint-tool.md) |
-| 06 [灯光与渲染](references/rendering.md) | 同一台车，为什么换个机位就显得真实 | [反射探针](references/probe-tool.md) · [复算 18 个测区读数](references/light-tool.md) |
-| 07 [验收与交付](references/delivery.md) | 怎样防止修一处、坏三处 | [单次改动记录](assets/templates/revision.md) |
+| 01 [Base mesh and photographs](references/evidence.md) | Which original supports tracing? When should the owner reshoot? | [Shot list](assets/templates/shots.csv) · [Source rights](assets/templates/sources.csv) · [Photo inventory](references/photo-tool.md) |
+| 02 [Scale and camera matching](references/registration.md) | How do I separate hub, pose and camera errors? | [Camera fitting](references/camera-tool.md) · [Camera log](assets/templates/cameras.csv) |
+| 03 [Surfaces and normals](references/surfaces.md) | Why does a vent look pinched? | [Normals lab](references/normal-lab.md) · [Matched passes](references/passes-tool.md) |
+| 04 [Assembly](references/assemblies.md) | Is this a cut, an occlusion, a film or a removable part? | [Mesh audit](references/audit-tool.md) |
+| 04b [Tires and suspension travel](references/suspension.md) | Why does the tire hide the gold stripe on a kerb? | [Frame and subframe checks](scripts/check_sweep.py) |
+| 05 [Materials and nodes](references/finishes.md) | How can flakes show through while a window reflection stays sharp? | [Silver paint lab](references/paint-tool.md) |
+| 06 [Lighting and rendering](references/rendering.md) | Why does the same car look more convincing from another angle? | [Reflection probe](references/probe-tool.md) · [Reproduce 18 readings](references/light-tool.md) |
+| 07 [Acceptance and delivery](references/delivery.md) | How do I catch regressions elsewhere? | [Revision log](assets/templates/revision.md) |
 
-## 从轮胎穿模学会查子帧
+## Learn to inspect subframes from a tire collision
 
-| 压肩时胎肩遮断金线 | 修正悬挂和车身响应后 |
+| Tire hides the stripe on the kerb | Revised suspension and body response |
 |---|---|
-| ![旧轨迹的右前轮](assets/case/jounce-before.webp) | ![同帧同机位复核](assets/case/jounce-after.webp) |
+| ![Right front tire on the old path](assets/case/jounce-before.webp) | ![Recheck at the same frame and viewpoint](assets/case/jounce-after.webp) |
 
-*Sonoma F1622 · 33 mm。159 案例 © Tailai Lihe，仅随教程展示。[完整来源](NOTICE.md)*
+*Sonoma F1622 · 33 mm. No. 159 case © Tailai Lihe, for display with this tutorial only. [Full credits](NOTICE.md)*
 
-先看贴在轮眉上的金线，再看轮胎有没有离开路肩。参照[装配补充课](references/suspension.md)计算轮端刚度，识别重复外倾和错误行程。试件没有用到车辆模型，改动 `--substeps` 就能复现只查整数帧的漏检。图册第四章还可拖动对照、切换弹簧安装位并试算轮端刚度。
+Watch the gold stripe on the arch and check whether the tire stays on the kerb. Use the [assembly supplement](references/suspension.md) to calculate wheel rate and spot repeated camber or incorrect travel. The fixture needs no car. Vary `--substeps` to reproduce a miss between integer frames. Chapter four also includes a draggable comparison, spring mounting options and a wheel rate calculator.
 
-## 先试一块曲面
+## Try a surface first
 
-请在可写的练习副本里运行示例，别把个人项目和生成文件放进准备公开的副本。下列命令都从本文件所在目录运行。`blender` 代表本机 Blender 可执行文件，脚本在 Blender 5.2.1 LTS 后台实测。macOS 安装在应用程序目录时可将它替换为 `/Applications/Blender.app/Contents/MacOS/Blender`。示例里的输出目录名须尚未使用。
+Work in a writable practice copy. Keep private projects and generated files outside the release copy. Run the commands here from this directory. Substitute your Blender executable for `blender`. The scripts were tested in background mode on Blender 5.2.1 LTS. A typical macOS installation uses `/Applications/Blender.app/Contents/MacOS/Blender`. Choose fresh output directory names.
 
 ```sh
-python3 scripts/photo_evidence.py assets/templates/observations.csv --part 翼端前后缘 --part 翼座两孔
+python3 scripts/photo_evidence.py assets/templates/observations.csv --part wing-chord --part mount-holes
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/normal_lab.py -- --out normal-study --save-lab
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/paint_lab.py -- --out paint-study --save-lab
 ```
 
-第一条只读虚构示例表，Python 3.9+ 无其他依赖。后两条各自从空场景生成一块通用试片。去掉 `--save-lab` 只保留输出图片。两套试片均不含任何车辆数据。
+The first command reads a fictional inventory with Python 3.9+ and no extra packages. The next two each build a generic coupon in an empty scene. Omit `--save-lab` for images only. Neither fixture contains car data.
 
-| 孔边自动法线 | 恢复完整曲面的法线 |
+| Automatic normals at the opening | Normals restored from the intact surface |
 |---|---|
-| ![孔缘亮带扭曲](assets/lab/automatic.png) | ![同一几何恢复反光](assets/lab/restored.png) |
+| ![Bent highlight around opening](assets/lab/automatic.png) | ![Restored reflection on identical geometry](assets/lab/restored.png) |
 
-只有相机拟合和 16 位光位复算需要普通 Python 的 NumPy、OpenCV。已有 `cv2` 可直接用。需要隔离环境时，可用下面的命令。Windows 可将 `.venv/bin/python` 换成 `.venv\Scripts\python.exe`。
+Only camera fitting and the 16-bit lighting measurements need NumPy and OpenCV in system Python. An existing `cv2` works. For isolation, use the commands below. On Windows replace `.venv/bin/python` with `.venv\Scripts\python.exe`.
 
 ```sh
 python3 -m venv .venv
@@ -70,11 +72,11 @@ python3 -m venv .venv
 .venv/bin/python scripts/measure_light.py
 ```
 
-照片表和标定架是两个独立的虚构样例。只有光位复算直接读取随包的三张 159 PNG。相机拟合输出矩阵以米计，不能套到另一张照片。对自己的工程，先阅读各脚本的约束并另存工作副本。
+The inventory and calibration fixture are separate fictional examples. Only the lighting measurement reads the three No. 159 PNGs. The fitted matrix is in meters and belongs to one photograph. Review each script's limits and save a copy of your project before use.
 
-## 维护图册与安全打包
+## Maintain and package the handbook
 
-看图和安装技能无需构建。维护者可在新的解压副本里运行下列命令。修改章节后请从 Markdown 重新生成 `index.html`。此命令会覆盖生成的首页，源码在 `tools/guide.html.in`、`assets/guide/` 和各章 Markdown 中。单文件阅读版和 ZIP 都要求使用新文件名。
+Reading and installation require no build. Maintainers can run these commands in a fresh extraction. Rebuild `index.html` and `index.zh-CN.html` from Markdown after chapter edits. This overwrites both generated pages. For a Chinese standalone handbook, add `--zh` to the `--portable` command and choose a different filename. Source lives in `tools/guide.html.in`, `assets/guide/` and the Markdown chapters. Use unused filenames for the standalone edition and ZIP.
 
 ```sh
 python3 -m venv .venv
@@ -87,12 +89,12 @@ python3 -m venv .venv
 .venv/bin/python -B tools/release.py --zip ../refine-blender-vehicle.zip
 ```
 
-- 以上用 Python 3.11 实测。运行 `.venv/bin/python -B tools/check_examples.py --blender blender` 还会在临时目录用 CPU 渲染两个试片，验证反射、网格保护和三图输出。可将末尾的 `blender` 换成可执行文件的完整路径。只想检查子帧穿模、严格模式和文件保护时，运行 `.venv/bin/python -B tools/check_examples.py --blender blender --sweep-only`，不触发渲染。
-- 图册构建和打包只依赖 Markdown 和 Beautiful Soup。系统有 `cwebp` 时，单文件版会将 PNG 编成较小的阅读图。精确复算始终用 ZIP 中的 16 位原图。
-- 打包只读取清单内的文件，并比对 `tools/images.sha256`、本地首页和许可。外部文件、缓存和新工程不会自动进入 ZIP。清单能发现图像变化，无法判断改动是否获准。替换图例时先人工检查版权、署名、画面和元数据，再更新清单与出处。发布前另查文本和模板有没有填入私人资料。
+- Tested with Python 3.11. Run `.venv/bin/python -B tools/check_examples.py --blender blender` to render both fixtures on CPU in a temporary directory and check reflections, mesh protection and three passes. Substitute the full executable path for the final `blender` as needed. Run `.venv/bin/python -B tools/check_examples.py --blender blender --sweep-only` for subframe intersections, strict mode and file protection without rendering.
+- The handbook build and packaging require only Markdown and Beautiful Soup. If `cwebp` is available, the portable edition compresses PNGs for reading. For precise measurements use the original 16-bit files in the ZIP.
+- The packer reads only listed files and checks `tools/images.sha256`, the local page and licenses. External files, caches and new projects stay out of the ZIP. A hash can flag changed images but cannot verify permissions. Review rights, credits, pixels and metadata before replacing examples and updating the manifest and sources. Check text and templates for personal data before publishing.
 
-## 作者与许可
+## Credits and terms
 
-工作流来源为 **Tailai Lihe《Blender 车辆精细建模》**。代码、教程文字、模板和通用试片采用 [MIT](LICENSE)。分发副本或实质部分须保留版权和许可声明。159 案例图片只可随教程展示并署名，含网页内的副本。[署名、改动说明与案例图使用范围](NOTICE.md)列出了底模、环境与赛道来源。
+Workflow by **Tailai Lihe, Refining a vehicle in Blender**. Code, tutorial text, templates and generic coupons use the [MIT license](LICENSE). Retain the copyright and permission notices in copies or substantial portions. The No. 159 images, including embedded copies, may only be displayed with the credited tutorial. See [credits, modifications and image terms](NOTICE.md) for base mesh, environment and circuit sources.
 
-基础模型 [Toyota GR Supra](https://sketchfab.com/3d-models/toyota-gr-supra-86f609515557438e93bd3c6145ef99ca) 由 Rtag63 / 3dmodels.cars 制作，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 改造车身、轮组、气动、内装、涂装及绑定。本包仅提供工作流和获准展示的二维案例。**不含 159 模型、工程、原始照片或可还原车辆的几何数据。**
+The base [Toyota GR Supra](https://sketchfab.com/3d-models/toyota-gr-supra-86f609515557438e93bd3c6145ef99ca) by Rtag63 / 3dmodels.cars is adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes include bodywork, wheels, aero, interior, livery and rig. The package supplies the workflow and approved 2D examples. **It excludes the No. 159 model, project files, original photographs and reconstructable vehicle geometry.**

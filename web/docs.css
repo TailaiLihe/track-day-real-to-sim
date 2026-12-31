@@ -100,3 +100,22 @@
  .reading {padding-top:19px}
  .reading nav a {padding:7px 9px}
 }
+
+.doc-actions{display:flex;align-items:center;gap:clamp(14px,2vw,27px)}
+.doc-actions .language{font-size:14px;font-weight:600}
+.doc-actions .language:hover{color:var(--accent)}
+html:lang(en) .reading article{line-height:1.68}
+html:lang(en) .reading .onpage a{line-height:1.35}
+html:lang(en) .reading article h1,html:lang(en) .reading article h2{line-height:1.15;text-wrap:balance}
+@media(max-width:520px){
+ .header .brand img{display:none}
+ .header .brand strong{font-size:17px;letter-spacing:-.75px}
+ .doc-actions {gap:10px}
+ .doc-actions .language,.doc-actions .nav-action{white-space:nowrap;font-size:12px}
+ .doc-actions .nav-action{padding:8px}
+}
+@media(max-width:370px){
+ .doc-actions {gap:6px}
+ .header .brand strong {font-size:15px}
+ .doc-actions .nav-action {padding-inline:5px;font-size:11px}
+}

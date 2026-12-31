@@ -15,7 +15,8 @@ class Gallery(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.files = {k: local_bytes(k, digest) for k, digest in read_manifest().items()
-                     if k.startswith("web/stills/") or k in {"index.html", "web/shots.json",
+                     if k.startswith("web/stills/") or k in {"index.html", "index.zh-CN.html", "web/shots.json",
+                                                            "docs/gallery.zh-CN.md",
                                                             "docs/gallery.md", "docs/gallery.en.md"}}
         cls.rows = json.loads(cls.files["web/shots.json"])
 
@@ -33,6 +34,15 @@ class Gallery(unittest.TestCase):
         self.assertIn("44.708 s", pages["index.html"])
         self.assertIn("48.375 s", pages["index.html"])
         html = pages["index.html"]
+        zh = self.files["index.zh-CN.html"].decode()
+        self.assertIn("VP Bridge", html)
+        self.assertIn("VP 桥", zh)
+        for row in self.rows:
+            self.assertIn(row["en"], html)
+            self.assertIn(row["name"], zh)
+            for cam, caption in row["captions_en"]:
+                self.assertIn(caption, html)
+        self.assertEqual(self.files["docs/gallery.md"], self.files["docs/gallery.en.md"])
         self.assertEqual(html.count('<a class="motion-link"'), 12)
         for clip, cues in (("vp", (1040, 1074, 1162)), ("carousel", (940, 985, 1019))):
             for frame in cues:

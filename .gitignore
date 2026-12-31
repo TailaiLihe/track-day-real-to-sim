@@ -58,3 +58,5 @@ node_modules/
 !skills/*/assets/templates/*.csv
 !skills/replay-track-lap/assets/practice-signals.csv
 !skills/replay-track-lap/assets/shot-list.csv
+!skills/build-blender-circuit/assets/review-demo.zh-CN.csv
+!skills/replay-track-lap/assets/shot-list.zh-CN.csv

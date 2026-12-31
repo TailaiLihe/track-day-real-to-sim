@@ -1,58 +1,60 @@
-# 柏油的细节该落在哪一层
+# Where asphalt detail belongs
 
-把下图放到原像素。左图从近到远都铺满浅色碎点，深色轮迹被切碎了。右图能沿着弧线追到一整条积胶，贴近看仍有骨料。先把这种差别量出来，再分开调底色、反光和磨损，能少走很多弯路。
+[Chinese edition](asphalt.zh-CN.md)
 
-| Laguna Seca · 旧材质 | 同机位 · 重铺外观 |
+View the images at native size. In the first, fine bright flecks cover the road from near to far and break up dark tire marks. In the second you can follow an entire rubber arc and still see aggregate close up. Measure the difference before adjusting base color, reflections and wear independently.
+
+| Laguna Seca · Old material | Same camera · Resurfaced look |
 | --- | --- |
-| ![细碎亮点占据整块路面，胶痕难以分辨](../assets/case/asphalt-old.webp) | ![深色骨料之间保留微小反差，积胶弧线连续](../assets/case/asphalt-new.webp) |
+| ![Bright flecks cover the road and obscure rubber marks](../assets/case/asphalt-old.webp) | ![Local contrast remains in the dark aggregate and the rubber arc is continuous](../assets/case/asphalt-new.webp) |
 
-## 复验这两张图
+## Repeat the measurement
 
-在技能根目录运行[柏油检查工具](../scripts/road_check.py)。它使用 NumPy 和 OpenCV。已有 `cv2` 可直接执行，缺少这两项时在自己的 Python 虚拟环境安装 `numpy` 和 `opencv-python-headless`。第一条命令读取包内样例，第二条换成自己的两张 8 位显示图。
+Run the [asphalt checker](../scripts/road_check.py) from the skill root. It uses NumPy and OpenCV. If you already have `cv2`, run it directly. Otherwise install `numpy` and `opencv-python-headless` in a virtual environment. The first command reads the supplied examples. Substitute your own 8-bit display images in the second.
 
 ```sh
 python3 scripts/road_check.py
 python3 scripts/road_check.py old.png new.png --roi 219 123 1569 709
 ```
 
-以裁后图左上为原点，参数依次为 X、Y、宽、高。样例取横向 [219, 1788)、纵向 [123, 832)，共 1,112,421 像素。输入自己的图片时，省略测区会使用整幅。两图必须等大，程序不会缩放、对齐或覆盖原图。
+The region uses X, Y, width and height measured from the top left of the cropped image. The example covers [219, 1788) horizontally and [123, 832) vertically, totaling 1,112,421 pixels. Omit the region to use your entire image. Both images must have the same dimensions. The program preserves their size, registration and files.
 
-工具先读整幅 8 位灰度，转为浮点。将灰度减去标准差为 2.1 像素的高斯模糊结果，再取测区。统计差值严格大于 8 个灰阶的比例，相当于归一化后大于 8/255。只数正差，保留测区外参与滤波的邻域。另对原灰度取第 10、50、90 百分位。
+The tool reads the full image in 8-bit grayscale and converts to floating point. It subtracts a Gaussian blur with standard deviation 2.1 pixels from the original gray values, then crops to the region. Count differences strictly greater than 8 levels, or 8/255 normalized. Count only positive differences and include neighbors outside the region during filtering. Also take the 10th, 50th and 90th percentiles of the original gray values.
 
-| 同一个框 | 亮粒像素 | 亮粒占比 | 原灰度 P10 / P50 / P90 |
+| Same region | Bright pixels | Bright fraction | Original gray P10 / P50 / P90 |
 | --- | ---: | ---: | --- |
-| 旧材质 | 278,040 | 24.994% | 52 / 74 / 104 |
-| 重铺外观 | 30,886 | 2.776% | 41 / 53 / 62 |
+| Old material | 278,040 | 24.994% | 52 / 74 / 104 |
+| Resurfaced look | 30,886 | 2.776% | 41 / 53 / 62 |
 
-两张图都是渲染，材质和输出处理都有变化。**2.776% 只描述这张图。** 一块涂成纯黑的平面能得到 0%，却丢掉了全部细节。自行测试时固定机位、光照、曝光、色彩管理、降噪与输出尺寸。在无白线、阴影边缘和标字的区域量颗粒，再单独看一处有补铺和轮迹的区域。把曝光压暗也会让亮粒比例降低，要同时观察中位数和两端的跨度。
+Both are renders with changes to material and output processing. **2.776% describes this image alone.** A pure black plane scores 0% while losing every detail. For your test lock camera, lighting, exposure, color management, denoising and dimensions. Measure grain away from lines, shadow edges and lettering, then inspect a separate patch with repairs and rubber. Lower exposure also reduces the bright fraction. Check the median and percentile spread together.
 
-## 在 Blender 接出第一块干地
+## Build a first dry patch in Blender
 
-1. **先铺一把尺。** 场景用米，建一张沿道路弧长和横向距离展开的 UV。用一米棋盘走过直道、发夹弯和闭环接缝，检查方格有没有突然拉长。Laguna 这组 2K 骨料用米制 UV 乘 (0.242, 0.243)，约每 4.1 m 重复一次。颜色、粗糙度、OpenGL 法线共用这组坐标。为走线另建一张不重复的 UV。
-2. **先只看颜色。** 普通彩色漫反射图按 sRGB 读取，粗糙度、法线和所有控制图设 Non-Color。将颜色接 RGB to BW、Map Range、Color Ramp，接入 Principled BSDF 的 Base Color，金属度为零。样例把场景线性亮度 0.021–0.115 用 Smoother Step 限幅到 0–1，色带两端的线性 RGB 为 (0.0241, 0.0214, 0.0172) 和 (0.0566, 0.0522, 0.0431)。这样骨料仍有深浅，强光留给灯光产生。换图先重取亮度范围。
-3. **让反光随材料变化。** 这张粗糙图的 0.35–0.944 映到 0.732–0.879，修补区加 0.022，轮迹区减 0.015，限幅后进 Roughness。轮迹由宽的积胶和窄的拖痕分别控制。先单看低角度高光是否仅在轮迹内变窄，再开颜色。
-4. **让法线沿着路拱走。** 法线贴图进 Normal Map，空间选 Tangent，指定对应 UV。用 Camera Data 的 View Distance 将 1–25 m 平滑映到强度 0.182–0.027。输出接 Bump 的 Normal，细粒高度接 Height，Distance 从 0.000617 m 试起，Strength 同样随距离减弱，最后进 BSDF 的 Normal。低角度打侧光，反向照一次，确认石粒没有凹凸颠倒。这是该机位的防闪烁调法，动画需复看强度过渡。
+1. **Establish scale.** In a metric scene unwrap UVs by road arc length and lateral distance. Follow a one-meter checker through straights, hairpins and the closing seam. Watch for sudden stretching. For these Laguna 2K aggregate maps multiply metric UVs by (0.242, 0.243) for repeats about every 4.1 m. Share coordinates across color, roughness and OpenGL normals. Give the driven line its own nonrepeating UVs.
+2. **Isolate color.** Read ordinary diffuse images as sRGB. Set roughness, normals and control maps to Non-Color. Feed color through RGB to BW, Map Range and Color Ramp into Principled BSDF Base Color with Metallic at zero. The example maps scene-linear luminance 0.021–0.115 to 0–1 with clamped Smoother Step. Linear RGB ramp endpoints are (0.0241, 0.0214, 0.0172) and (0.0566, 0.0522, 0.0431). This preserves aggregate variation and lets lights generate bright reflections. Remeasure luminance for each new source.
+3. **Vary reflections by material.** Remap roughness 0.35–0.944 to 0.732–0.879, add 0.022 on repairs and subtract 0.015 on tire paths. Clamp before Roughness. Control broad rubber and narrow streaks separately. Check whether grazing highlights narrow only in tire paths before restoring color.
+4. **Follow the crown with normals.** Feed the normal texture into Normal Map in Tangent space with the matching UV. Map Camera Data → View Distance smoothly from 1–25 m to strength 0.182–0.027. Feed the result into Bump Normal and fine-grain height into Height. Start Distance at 0.000617 m and lower Strength with distance. Feed the result into BSDF Normal. Reverse a raking side light to verify that stones read as raised. This anti-flicker setup is shot-specific. Inspect the strength transition in motion.
 
-**分清白点从哪里来。** 单看漫反射颜色就有白点，先压骨料亮端。转太阳后白点跟着移动，临时断开法线，固定粗糙度，逐层接回去找出是哪一级高光。若近看正常，退远后白点闪烁，先检查纹理过滤、法线强度和最细噪声。Laguna 后续版本把微孔层的颜色反差保留到原来的七成，毫米级凹凸仍然参与照明。每次只换一个节点，在连续几帧中检查。
+**Locate the source of white specks.** If the diffuse color already contains them, compress the upper aggregate values. If they move with the sun, disconnect normals temporarily and fix roughness. Restore layers singly to identify the highlight. For specks that flicker only at distance, check texture filtering, normal strength and the finest noise. Later Laguna revisions kept 70% of the original micropore color contrast while retaining millimeter bump in lighting. Change one node per test and inspect several consecutive frames.
 
-**先判断哪层缺像素。** 从路面同一点沿 U、V 各移一个纹素，分别投到最终画面。取两条屏幕位移组成的矩阵的最大奇异值，估计最吃紧方向上每个纹素覆盖多少像素。Laguna 前摄在光轴深度 5–10 m 的 4K 构图里，2K 骨料中位约 0.61 像素，2–3 m 则升到 1.78。近景能看见重复或模糊时优先换近摄扫描。若整条弯心胶痕走偏，先查走线 UV 与视频定位。
+**Find the layer short of pixels.** From one road point, step one texel along U and V separately. Project both into the final frame. The largest singular value of the matrix formed by the two screen displacements estimates pixels per texel along the limiting axis. In a 4K Laguna onboard view the 2K aggregate median was about 0.61 pixels at 5–10 m optical depth, rising to 1.78 at 2–3 m. Replace visibly repetitive or soft close-up textures with closer scans. For an entire misplaced rubber arc, check line UVs and video registration first.
 
-## 把车载里的胶痕落回地面
+## Project rubber marks back onto the pavement
 
-在已配准的道路上按里程和横向位置采点，保留路拱与高差。用每帧的相机位姿、内参和畸变把这些点投回原片，取同一地点在多帧里的相对暗度。若画面已经去畸变，投影也用校正后的相机。排除前车、机盖、白线、玻璃污渍和桥影，降低远端、画幅边缘和曝光极端区域的权重。
+Sample the registered road by distance and lateral position, retaining crown and elevation. Use per-frame pose, intrinsics and distortion to project into the source and measure relative darkness at each spot over multiple frames. Use the corrected camera for undistorted footage. Exclude other cars, hood, white lines, windshield dirt and bridge shadows. Downweight distant areas, frame edges and exposure extremes.
 
-用附近中性柏油的加权均值作基准，保留相对暗度。每帧的可信权重记作 w，取值 0–1。统计每格的有效观测数 `(Σw)² / Σ(w²)`、总权重和跨帧波动，权重全零时直接跳过。Laguna 以有效观测至少 3、总权重大于 0.8 统计覆盖，波动越大越少采信。2,832 帧投到 56,960 × 384 格后，只有约 57% 达到覆盖条件。缺口留给底材和经核对的手画线。把暗纹按置信度混入底色，另存支持度供复查。不要把整帧颜色烘到柏油上。
+Use a weighted mean of nearby neutral asphalt as the reference for relative darkness. Give each frame confidence w between 0 and 1. Per cell compute effective count `(Σw)² / Σ(w²)`, total weight and variation between frames. Skip all-zero weights. Laguna counted coverage at three or more effective observations and total weight above 0.8, trusting variable cells less. Projecting 2,832 frames onto 56,960 × 384 cells gave only about 57% coverage. Fill gaps with base material and reviewed hand-drawn lines. Mix darkness into base color by confidence and save support separately for review. Avoid baking full-frame color onto the road.
 
-**做一次反向验证。** 隐藏原片，单独把暗纹层接到自发光，用另一个车载机位看弯心。两道刹车痕应该沿同一片柏油接续。若一条痕迹投出两三道平行重影，先查相机时间和横向偏差。若桥洞在路上留下一整片黑斑，检查是否把投影阴影误算成胶痕。改好后断开自发光，恢复正常着色。
+**Verify in reverse.** Hide the recording, connect just the darkness layer to emission and view the apex from another camera. Two brake streaks should continue along the same asphalt. If one mark splits into parallel ghosts, inspect camera timing and lateral offsets. A black patch under a bridge may be a projected shadow mistaken for rubber. Disconnect emission and restore normal shading after the check.
 
-## Thunderhill T4 怎样把细粒和长胶痕接起来
+## Connect fine grain and long rubber streaks at Thunderhill T4
 
-| E017 · 同光照下的早期版本 | E017 · V03c |
+| E017 · Earlier version in matching light | E017 · V03c |
 | --- | --- |
-| ![白线外的蓝白路肩和弯前大块补铺](../assets/case/surface-weather.webp) | ![白线内侧出现顺走线散开的轮痕，路肩磨损跨过蓝白漆缝](../assets/case/surface-final.webp) |
+| ![Blue and white kerb beyond the line and a broad repair before the turn](../assets/case/surface-weather.webp) | ![Tire marks fan out along the line and wear continues across blue and white paint joints](../assets/case/surface-final.webp) |
 
-先沿左侧白线往坡顶看。新图近处有深浅不一的纵向轮迹，进入弯道后逐渐散开。大片补铺的边界依旧可读。草坡也改过，比较时用手遮住草地，只看同一块路面。
+Follow the left white line toward the crest. The new foreground has longitudinal marks of varying darkness that spread into the bend. The large repair boundary stays legible. Grass slopes also changed. Cover the grass and compare the same patch of road.
 
-- **大范围定位。** 把全圈分成 16 段排进 8192² 图集，每条 512 像素宽，四边各留 6 像素保护带。按原里程延伸采样填满保护带，检查每段首尾和闭环。R 存 21 处补铺，G 存积胶与拖痕，B 存填缝。各通道可单独预览。用平滑后的走线、制动和横向载荷估计哪里更容易留痕，再用实拍校正宽度和深浅。
-- **小范围起伏。** V03c 的 2K 细粒用世界坐标每 1.94 m 重复，给取样位置做轻微缓变偏移，补铺图集保持固定。这个水平投影分支用 OpenGL 法线的红绿通道构造扰动 `d = 0.83 × (R−0.5, G−0.5, 0)`。从 d 减去沿单位路面法线 N 的分量，得到 `d − N·dot(N,d)`，加回 N 后归一化。它和上面的切线法线是两种接法，择一使用。随后三层 Bump 按颗粒、碎屑、补缝依次串接，距离分别为 1.70、1.39、4.60 mm，强度分别为 0.438、0.198、0.400。只改变着色。
-- **漆面交界。** 用白线自身的横向坐标控制断续喷边，磨掉的地方露出柏油。蓝白路肩用连续弧长控制胎胶，让同一条痕迹穿过色块，崩漆处露出混凝土。若每个色块都从头出现同一条污迹，检查磨损 UV 是否在换色处归零。[路肩高差](curbs.md)仍需几何实现。
+- **Large-scale registration.** Pack the lap into 16 strips in an 8192² atlas, each 512 pixels wide with a 6-pixel guard on all sides. Extend sampling by original distance into the guards. Inspect every endpoint and the closing seam. R stores 21 repairs, G rubber and drags, B joint filler. Preview each independently. Estimate likely wear from the smoothed line, braking and lateral load. Use footage to correct width and darkness.
+- **Local relief.** The V03c 2K grain repeats every 1.94 m in world coordinates. Apply a small slowly varying offset to the sampling position and keep the repair atlas fixed. This horizontal projection uses OpenGL red and green normal channels for `d = 0.83 × (R−0.5, G−0.5, 0)`. Remove the component along the unit road normal N to obtain `d − N·dot(N,d)`. Add that to N and normalize. Choose either this construction or the tangent setup above. Chain three Bump layers for grain, debris and joint filler with distances of 1.70, 1.39 and 4.60 mm and strengths 0.438, 0.198 and 0.400 respectively. These affect shading only.
+- **Paint boundaries.** Use the white line's lateral coordinate to vary the sprayed edge and reveal asphalt where worn. On blue and white kerbs use continuous arc length to carry tire rubber across paint blocks and expose concrete where chipped. Repeated stains at the start of each block suggest wear UVs reset at every color change. Model [kerb elevation](curbs.md) in geometry.

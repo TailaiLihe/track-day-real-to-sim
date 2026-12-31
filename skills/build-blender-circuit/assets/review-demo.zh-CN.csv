@@ -1,0 +1,7 @@
+station,time,title,real,clay,old,new,note,route
+SO17,,T4 看台下的刹车区,,case/track-clay.webp,case/track-old.webp,case/track-new.webp,先核对左墙和路肩的终点。两版同时调整了地形和光照。案例图 © Tailai Lihe，仅随教程展示。,Sonoma Long
+F7907,,T5 右侧黄肩,case/yellow-ref.webp,,case/yellow-old.webp,case/yellow-new.webp,从白线看起。修后黄肩退到草侧。旧版与新版并排看改动，实拍仅核对位置。案例图 © Tailai Lihe，仅随教程展示。,Sonoma Long
+F9478,,T11 左侧锥桶,case/cones-ref.webp,,case/cones-old.webp,case/cones-new.webp,注意最靠近镜头的黑色底座和白线，避免只看锥桶中心。案例图 © Tailai Lihe，仅随教程展示。,Sonoma Long
+H1,,159 号车的轮下投影,,case/laguna-clay.webp,,case/laguna-color.webp,白模与彩图像素尺寸不同，只查轮廓。案例图 © Tailai Lihe，仅随教程展示。车辆基础作品 Rtag63 / 3dmodels.cars，CC BY 4.0。见配套 NOTICE.md。,Laguna Seca
+E017,,T4 路面纹理与补铺,,,case/surface-weather.webp,case/surface-final.webp,同天气同机位的两次渲染。检查封缝与补铺边缘。案例图 © Tailai Lihe，仅随教程展示。,Thunderhill East Bypass
+E037,,T9 越顶的云与红杆,,,case/ridge-grey.webp,case/ridge-sun.webp,两张图都是渲染。天气发生了变化，观察远山和红杆受光。案例图 © Tailai Lihe，仅随教程展示。,Thunderhill East Bypass

@@ -51,24 +51,24 @@ for (const wipe of all('.wipe')){
 all('[data-hood]').forEach(b=>b.onclick=()=>{
  const isPlain=b.dataset.hood==='plain'
  const v=isPlain?['hood-crease.jpg','hood-survey.jpg']:['hood-before.jpg','hood-after.jpg']
- const desc=isPlain?'光泽素面':'恢复碳纹'
- push('hood-left',v[0],desc+'，旧机盖孔口下方反光扭曲')
- push('hood-right',v[1],desc+'，恢复母面后反光连续')
+ const desc=isPlain?'Plain gloss':'Carbon weave'
+ push('hood-left',v[0],desc+', earlier reflection pinched below the vents')
+ push('hood-right',v[1],desc+', continuous reflection on the restored surface')
  all('[data-hood]').forEach(btn=>active(btn,b===btn))
 })
 const presets={a1:[212,640,'',''],a2:[1440,640,480,80]}
 const calcFields=all('.fields input')
 let calcSource='example'
 function showScale(){
- plain('calc-kind',calcSource==='local'?'当前照片':calcSource==='demo'?'159 侧视渲染':calcSource==='manual'?'手动输入':'虚构翼端示例')
+ plain('calc-kind',calcSource==='local'?'Current photo':calcSource==='demo'?'No. 159 profile':calcSource==='manual'?'Manual input':'Sample wing')
  const [sp,tg,r,l]=calcFields.map(i=>Number(i.value))
  const ok=n=>Number.isFinite(n)&&n>0
  const fmt=n=>!ok(n)?'—':n>99999||n<.01?n.toExponential(2):Number(n.toFixed(2)).toString()
  const rc=ok(sp)&&ok(tg)&&ok(sp/tg),sc=ok(r)&&ok(l)&&ok(r/l)
  plain('ratio',rc?fmt(sp/tg)+'×':'—');plain('density',sc?fmt(r/l):'—')
  plain('span',sc&&ok(sp)?fmt(sp/(r/l)):'—')
- const hint=!rc?'原片和成片跨度都需为正数。':sp<tg?'这个特征需要放大，优先找更近的原片。':'像素覆盖足够，再检查焦点和遮挡。'
- plain('scalehint',hint+(sc?'仅适用于紧邻、同面、同向的标尺。':'缺少有效标尺，只比较图像跨度。'))
+ const hint=!rc?'Both spans must be positive.':sp<tg?'This feature will be enlarged. Look for a closer original.':'Enough pixels. Check focus and occlusion.'
+ plain('scalehint',hint+(sc?'Use only a nearby ruler in the same plane and direction.':'No valid ruler. Comparing pixel spans only.'))
  all('[data-example]').forEach(b=>active(b,presets[b.dataset.example].every((v,i)=>String(v)===calcFields[i].value)))
 }
 calcFields.forEach((i,n)=>i.oninput=()=>{
@@ -109,9 +109,9 @@ function readout(){
  plain('measured',distance?distance.toFixed(1):'—')
  $('#measure-undo').disabled=!pts.length
  $('#use-span').disabled=$('#use-scale').disabled=!distance
- const xy=pts.map((v,i)=>'AB'[i]+' ('+v.map(x=>x.toFixed(1)).join(', ')+')').join('　')
- plain('photo-note',w+' × '+h+' px　'+(xy?xy+'。':'')+
-   (pts.length<2?'请点选'+(pts.length?'终点 B。':'起点 A。'):distance?'再点一次开始新测量。':'两点重合，请重新点选。'))
+ const xy=pts.map((v,i)=>'AB'[i]+' ('+v.map(x=>x.toFixed(1)).join(', ')+')').join(' ')
+ plain('photo-note',w+' × '+h+' px '+(xy?xy+'. ':'')+
+   (pts.length<2?'Select '+(pts.length?'endpoint B.':'starting point A.'):distance?'Click again to start a new measurement.':'Points coincide. Pick again.'))
 }
 function magnify(level,keep=true){
  const center=keep&&paper.clientWidth?[(win.scrollLeft+win.clientWidth/2)/paper.clientWidth,
@@ -156,9 +156,9 @@ $('#use-scale').onclick=()=>fillSpan(2)
 function setImage(url){
  const old=photoUrl
  photoUrl=url;pts=url?[]:sample.slice()
- measure.alt=url?'当前本机照片':'159 侧视渲染，两轮中心约相距 700 像素'
+ measure.alt=url?'Current local photo':'No. 159 profile with about 700 px between hubs'
  measure.src=url||src(example)
- plain('photo-id',url?'本机照片 · 仅本页查看':'159 · J2 侧视渲染 © Tailai Lihe')
+ plain('photo-id',url?'Local photo · this page only':'No. 159 · J2 profile © Tailai Lihe')
  if(old)URL.revokeObjectURL(old)
  clearValues()
  if(measure.complete)magnify(0,false)
@@ -170,7 +170,7 @@ choose.onchange=async()=>{
  const ticket=++generation
  const supported=['image/jpeg','image/png','image/webp','image/heic','image/heif'].includes(pic.type)
  if(!(supported||(!pic.type&&/\.(?:heic|heif|jpe?g|png|webp)$/i.test(pic.name)))||pic.size>35000000){
-  plain('photo-note','请用 35 MB 以内的 JPG、PNG 或 WebP。当前图片未改变。');return
+  plain('photo-note','Choose a JPG, PNG or WebP up to 35 MB. Current image unchanged.');return
  }
  const url=URL.createObjectURL(pic),checkPic=new Image()
  checkPic.src=url
@@ -181,55 +181,55 @@ choose.onchange=async()=>{
   setImage(url)
  }catch{
   URL.revokeObjectURL(url)
-  if(ticket===generation)plain('photo-note','浏览器无法解码。请另存同尺寸 JPG、PNG 或 WebP 后重试。当前图片未改变。')
+  if(ticket===generation)plain('photo-note','Decode failed. Try a same-size JPG, PNG or WebP. Current image unchanged.')
  }
 }
 readout()
 const items=[
- ['翼子板','轮后要有真正的凹面','16　/　前轮后缘',2,[
- ['旧白模','arch-before.jpg','旧白模的轮眉后侧仍然鼓满。把纹路涂黑，侧视依然看不到切入的轮廓。'],
- ['新白模','arch-clay.jpg','沿轮后切出内凹，保留接近水平的三角平台。即使关掉碳纹与金线，仍能读出切口。'],
- ['装车材质','arch-weave.jpg','侧面看像两条金线。换到斜上方看，会发现薄膜贴在三角平台的边缘。']
- ],'按旧白模、新白模、装车材质的顺序比较。先确认截面，再检查贴膜有没有悬空。'],
- ['制动','凸出来的大部分是盘帽','E2　/　F958',1,[
- ['排演白模','brake-clay.png','白模只用来看装配关系。这是早期排演，制动件细节还没有定稿。'],
- ['无垫片','brake-off.webp','垫片随轮圈拆下，留下银色的盘帽。注意摩擦带的环形磨痕与轮拱里的脏污。'],
- ['有垫片','brake-on.webp','加回一片 10 mm 垫片。观察中心黑色薄片，别把整个轴向凸起都算成垫片。']
- ],'检查旋转层级时把轮子转 90°。盘和轮圈一起转，卡钳仍跟随转向节。'],
- ['塔顶','看不见的中心孔','V7　/　机舱装配',0,[
- ['整装','tower-dressed.jpg','左下角只露出一部分白色塔身，中心孔被上方饰板挡住。撑杆下的空滤盒留有一条凹槽。'],
- ['移开饰板','tower-open.jpg','拆去覆盖件可以看见圆孔和筋条。看左下和右上两个固定点，两侧基准仍保持对称。']
- ],'拆件照用来建内部，整装照用来定遮挡。先放塔顶和撑杆，再给空滤盒做让位。'],
- ['底盘','两条排气管中间缺了什么？','B10　/　中央隔热件',1,[
- ['U01','floor-before.jpg','两根排气之间，能看到不该露出的深色地板。只看左右护板很容易漏掉中间这一片。'],
- ['U02','floor-after.jpg','补上隔热瓦压筋与相邻板件。朝上采样 309 条线，先撞到舱内地板的从 273 条降为 0。']
- ],'同机位检查隔热瓦边缘和螺钉周围是否仍能看见地板。'],
- ['方向盘','取下盘圈，原厂按键留下','V10.2　/　驾驶位',0,[
- ['装上','steering-on.jpg','按车主指定的 300 mm 外径重做盘圈，复核辐条、快拆与驾驶视角的仪表遮挡。'],
- ['取下','steering-off.jpg','盘圈和辐条离开柱端，原厂两组按键、拨片、红钮与底座仍在原位。']
- ],'切换装卸时，173 个柱端部件的世界变换保持不变。六孔分布圆为估算。'],
- ['桶椅与尾箱','织带弯了，展开宽度不变','V10.2　/　座舱与尾箱',0,[
- ['EVO 双座','seat.jpg','穿过肩孔向下看，银色六点带在折叠处会显窄。沿横向截面弧线量，全长保持两英寸。'],
- ['拆空尾箱','cargo.jpg','从后方检查裸露的钣金台阶、电瓶位置和固定架。蓝色横杆与前排座椅应在同一坐标系。']
- ],'两张是不同角度。28 段织带共查了 2610 个截面，展开宽度约 50.80 mm。带尾堆叠为静态近似。']
+ ['Fender','Recess the panel behind the tire','16 / Behind the front wheel',2,[
+ ['Old clay','arch-before.jpg','The old arch still bulges behind the wheel. Black paint alone leaves the profile uncut.'],
+ ['New clay','arch-clay.jpg','Recess the trailing edge and keep a nearly horizontal triangular shelf. The opening reads even with weave and gold switched off.'],
+ ['Finished','arch-weave.jpg','Two stripes appear in profile. A high oblique shows one film around the shelf edge.']
+ ],'Compare old clay, new clay and finish in order. Verify the section and check that the film sits flush.'],
+ ['Brakes','The disc hat accounts for most of the depth','E2 / F958',1,[
+ ['Clay','brake-clay.png','The early clay checks assembly order. Brake details were still in development.'],
+ ['No spacer','brake-off.webp','The spacer came off with the rim. Look at the silver hat, concentric rotor wear and dirt in the arch.'],
+ ['Spacer on','brake-on.webp','A 10 mm spacer is back. Look for the thin dark piece at the center of the larger protrusion.']
+ ],'Turn the wheel 90°. The disc and rim spin together while the caliper follows the knuckle.'],
+ ['Tower','The hidden center hole','V7 / Engine bay',0,[
+ ['Assembled','tower-dressed.jpg','Trim covers the center hole. Part of the white tower remains visible at lower left. The airbox is recessed under the brace.'],
+ ['Trim off','tower-open.jpg','With the cover removed the hole and ribs are visible. Compare the lower left and upper right mounting points for symmetry.']
+ ],'Use detached views for internal structure and assembled views for occlusion. Place tower and brace before shaping the airbox relief.'],
+ ['Floor','What belongs between the exhausts?','B10 / Center heat shield',1,[
+ ['U01','floor-before.jpg','Dark cabin floor shows between the pipes. Looking only at side panels can miss this.'],
+ ['U02','floor-after.jpg','Add the ribbed shield and neighboring panels. Of 309 upward rays, early floor hits fall from 273 to 0.']
+ ],'Inspect edges and screw heads from the same camera for any trace of exposed cabin floor.'],
+ ['Steering','Wheel off, factory controls in place','V10.2 / Driver',0,[
+ ['Fitted','steering-on.jpg','Rebuild the rim to the confirmed 300 mm diameter. Inspect spokes, quick release and driver sight lines to the instruments.'],
+ ['Removed','steering-off.jpg','Rim and spokes leave the column. Both original button groups, paddles, red button and base stay in position.']
+ ],'All 173 column parts retained their world transforms across the two states. The six-hole pitch circle is estimated.'],
+ ['Seats and trunk','A bent belt keeps its unfolded width','V10.2 / Cabin and trunk',0,[
+ ['EVO seats','seat.jpg','The silver six-point belts look narrow where they fold below the shoulder slots. Measured along each cross section they stay two inches wide.'],
+ ['Bare trunk','cargo.jpg','Check stamped steps, battery position and brackets from the rear. Register the blue brace with the front seats.']
+ ],'These are different angles. Across 28 belt segments and 2610 sections, unfolded width was about 50.80 mm. Stacked tails are a static approximation.']
 ]
 let part=0
 tabs('parts-nav',items.map(i=>i[0]),i=>{
  part=i
  const [name,title,id,defaultView,options,tip]=items[i]
- plain('part-title',title);plain('part-index','159　/　'+name);plain('part-tip',tip)
+ plain('part-title',title);plain('part-index','159 / '+name);plain('part-tip',tip)
  tabs('part-tabs',options.map(t=>t[0]),j=>{
     const [label,file,caption]=options[j]
     push('part-img',file,name+' · '+label+' · '+caption)
-    plain('part-id',id+'　·　'+label);plain('part-note',caption)
+    plain('part-id',id+' · '+label);plain('part-note',caption)
  },defaultView)
 })
 $('#next-part').onclick=()=>all('#parts-nav button')[(part+1)%items.length].click()
 const paint=[
- ['错误接法','wrong','故意放大清漆上的扰动','把 1300 µm、强度 0.62 的粗起伏接入清漆，第二条灯带变得模糊。这组只为示范错误。'],
- ['干净基线','smooth','让清漆先用未扰动的法线','底层颗粒仍在。先找到清楚的反射边界，再判断亮带的宽度是不是来自漆。'],
- ['独立清漆','separate','让两种法线各自工作','底层颗粒各自进 Normal。清漆从低频到细频串接三档轻微扰动，单独进 Coat Normal。与干净基线相近是预期效果。'],
- ['移动灯卡','moved','反光上移了 23 个像素','只把细灯卡的 Y 坐标从 0.360 m 改到 0.518 m。第 300 列的局部峰值由第 223 行移到第 200 行，漆面参数不变。']
+ ['Miswired','wrong','Exaggerated coat distortion','At 1300 µm and strength 0.62 the coarse bump blurs the second strip. This deliberate error makes the effect obvious.'],
+ ['Clean','smooth','Begin with a clean coat normal','Base flakes remain active. Find a sharp reflection boundary before judging how the paint affects its width.'],
+ ['Separate','separate','Use independent normals','Send flakes to each base Normal. Chain three gentle bumps from low to fine into Coat Normal. Expect a subtle difference from the clean sample.'],
+ ['Card moved','moved','The reflection rises 23 pixels','Moving only the thin card from Y 0.360 m to 0.518 m shifts the local peak in column 300 from row 223 to row 200. Paint settings stay fixed.']
 ]
 tabs('paint-tabs',paint.map(p=>p[0]),i=>{
  const [label,file,title,note]=paint[i]
@@ -239,22 +239,22 @@ tabs('paint-tabs',paint.map(p=>p[0]),i=>{
 $('#marks').onclick=e=>{
  const b=e.currentTarget,show=b.getAttribute('aria-pressed')!=='true'
  active(b,show);all('#roads .sight').forEach(n=>n.hidden=!show)
- b.textContent=show?'隐藏取样点':'显示取样点'
+ b.textContent=show?'Hide samples':'Show samples'
 }
-const suns=[['A　偏前光','front'],['B　侧光','side'],['C　侧光关磨耗','clean']]
+const suns=[['A · Front','front'],['B · Side','side'],['C · Side, wear off','clean']]
 const readings=[
- ['车标下亮带',827,394,883,405,221.4,152.6,152.6,'换成侧光后，车标下的亮带收暗了约 69。移除磨耗对这里几乎没有影响。'],
- ['车鼻上方',865,366,900,382,175.8,147,147,'车鼻比偏前光时暗约 29。和门板一起看，能看出光向的作用。'],
- ['灯下包围',725,409,778,419,194.1,177.9,177.9,'包围收暗约 16。这处对光位的反应比车标下的窄亮带小。'],
- ['车门凹面',436,364,456,392,83.4,138.2,138.2,'车标下方变暗，车门却亮了约 55。整体降低曝光做不到这种变化。'],
- ['轮圈',544,397,567,472,62.1,113.3,113.3,'辐条受光增加，读数提高约 51。先调光位，再决定轮圈是否需要更亮的金属。'],
- ['前铲端板',582,490,597,509,35.1,70.5,36.5,'侧光让端板变亮。只关掉磨耗后读数回落约 34，优先检查这里的蒙版。']
+ ['Badge stripe',827,394,883,405,221.4,152.6,152.6,'Side light lowers the stripe by about 69. Removing wear has almost no effect here.'],
+ ['Upper nose',865,366,900,382,175.8,147,147,'The nose darkens by about 29. Compare the door to see the effect of light direction.'],
+ ['Bumper',725,409,778,419,194.1,177.9,177.9,'The bumper darkens by about 16. It responds less than the narrow stripe under the badge.'],
+ ['Door scoop',436,364,456,392,83.4,138.2,138.2,'The stripe darkens while the door gains about 55. A global exposure cut cannot do this.'],
+ ['Rim',544,397,567,472,62.1,113.3,113.3,'More light reaches the spokes, raising the reading by about 51. Check light direction before choosing a brighter metal.'],
+ ['Endplate',582,490,597,509,35.1,70.5,36.5,'Side light lifts the splitter endplate. Disabling wear alone drops the reading by about 34. Check its mask first.']
 ]
 let rid=0,li=1
 function showROI(){
  const [t,x,y,r,b,...rest]=readings[rid],box=$('#roi')
  box.style.left=x/12.8+'%';box.style.top=y/7.2+'%';box.style.width=(r-x)/12.8+'%';box.style.height=(b-y)/7.2+'%'
- plain('roi-note',t+'　·　'+(r-x)+' × '+(b-y)+' px')
+ plain('roi-note',t+' · '+(r-x)+' × '+(b-y)+' px')
  plain('sun-note',rest[3])
  select($('#rois'),rid)
  all('.sunrow').forEach(row=>all('span',row).forEach((s,i)=>s.classList.toggle('pick',i===li+1)))
@@ -268,7 +268,7 @@ readings.forEach((d,i)=>{
  $('#rois').append(b)
 })
 tabs('sun-tabs',suns.map(s=>s[0]),i=>{
- li=i;push('sun-img','sun-'+suns[i][1]+'.png','Sonoma 测试 · '+suns[i][0]);showROI()
+ li=i;push('sun-img','sun-'+suns[i][1]+'.png','Sonoma test · '+suns[i][0]);showROI()
 },1)
 function tally(){plain('checked',all('.checks input:checked').length+' / '+all('.checks input').length)}
 all('.checks input').forEach(c=>c.onchange=tally)
@@ -288,17 +288,19 @@ function loadDoc(key,scroll=0){
  const doc=byId('article-'+key)
  if(!doc)return
  current=key;body.replaceChildren(doc.content.cloneNode(true));plain('reader-title',doc.dataset.label)
+ const alternate=reader.querySelector('.language')
+ if(alternate)alternate.hash='doc-'+key
  $('#goback').hidden=!historyDocs.length
  all('img[data-src]',body).forEach(img=>{img.src=src(img.dataset.src)})
  all('pre code',body).forEach(code=>{
-   const b=document.createElement('button');b.type='button';b.className='copycode';b.textContent='复制'
+   const b=document.createElement('button');b.type='button';b.className='copycode';b.textContent='Copy'
    b.onclick=async()=>{
      let copied=false
      try{await navigator.clipboard.writeText(code.textContent);copied=true}
      catch{const r=document.createRange();r.selectNodeContents(code);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)
        try{copied=document.execCommand('copy')}catch{}
      }
-     b.textContent=copied?'已复制':'文字已选中';setTimeout(()=>b.textContent='复制',2200)
+     b.textContent=copied?'Copied':'Text selected';setTimeout(()=>b.textContent='Copy',2200)
    }
    code.parentElement.append(b)
  })
@@ -355,10 +357,19 @@ function wheelRate(){
  const kw=k*9.80665/(l*l)
  plain('wheel-k',valid?kw.toFixed(kw<1?3:1):'—')
  plain('wheel-z',valid?(1000/kw).toFixed(kw>50000?4:2):'—')
- plain('rate-info',valid?'L = 轮心行程 ÷ 弹簧行程。仅估主簧的准静态贡献。':'请输入 0.1 至 200 kgf/mm 的主簧刚度和 0.1 至 10 的杠杆比。')
+ plain('rate-info',valid?'L = wheel travel ÷ spring travel. Quasi-static main spring estimate only.':'Enter a spring rate from 0.1 to 200 kgf/mm and leverage from 0.1 to 10.')
 }
 for(const b of rateBtns)b.onclick=()=>{lever.value=b.dataset.lever;wheelRate()}
 for(const x of [lever,spring])x.addEventListener('input',wheelRate)
 wheelRate()
 window.addEventListener('hashchange',sectionDoc);sectionDoc()
 })()
+
+{
+  const link = document.querySelector('.language')
+  if (link) {
+    const sync = () => { link.hash = location.hash }
+    sync()
+    addEventListener('hashchange', sync)
+  }
+}

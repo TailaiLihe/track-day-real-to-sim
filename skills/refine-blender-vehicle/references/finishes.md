@@ -1,61 +1,63 @@
-# 金属漆的颗粒与清漆的反光
+# Metallic flakes and clearcoat reflections
 
-把一条白色长灯带照在曲面上。清漆决定灯带的边界能不能读清，底层改变边界周围较宽的银色明暗。想让底下有颗粒，上面仍能读出窗框，就给两层各自的法线。先完成[素面检查](surfaces.md)，否则漆面的噪声会让真折痕更难找。
+[Chinese edition](finishes.zh-CN.md)
 
-## 从输出往回读
+Aim a long white strip at a curved panel. The clearcoat controls the sharp edge of the reflection. The base controls the broader silver tones around it. Give each layer its own normal to keep flakes visible beneath a readable window frame. Complete the [plain-surface check](surfaces.md) first. Paint noise can hide a crease.
 
-在 Shader Editor 找到当前渲染引擎实际使用的 Material Output，从 Surface 沿连线回到 Mix Shader、两个 Principled BSDF 和各输入。查看节点组内部、贴图色彩空间、蒙版、驱动和着色器位移。插口已接线时，旁边的默认数值常常不参与最后结果。保留一支原始材质作对照，只给检查物体分离出新副本。
+## Trace back from the output
 
-以下为 159 在 Laguna H1 车壳与前杠银漆的**洁净区域**近似搭法，源自项目中 `Porcelain` 与 `Pearl fascia` 的活动节点。原工程还有分区磨耗和蒙版。数值是创作参数，不能当作实测的光学常数或漆厚。用 [Principled BSDF](https://docs.blender.org/manual/en/5.0/render/shader_nodes/shader/principled.html) 和[银漆实验脚本](paint-tool.md)可在没有车模时复现这条主线路。
+In the Shader Editor, find the Material Output used by the active renderer. Follow Surface back through Mix Shader, the two Principled BSDFs and their inputs. Inspect groups, texture color spaces, masks, drivers and shader displacement. A wired socket usually bypasses its displayed default. Preserve an original branch and isolate a copy for the test object only.
 
-## 搭一块银漆
+This approximates **clean areas** of the No. 159 Laguna H1 shell and front bumper from live `Porcelain` and `Pearl fascia` nodes. The project also uses regional wear and masks. These are creative settings. They do not measure optical constants or paint thickness. Rebuild the main path without a car using [Principled BSDF](https://docs.blender.org/manual/en/5.0/render/shader_nodes/shader/principled.html) and the [silver paint lab](paint-tool.md).
 
-1. 统一为 1 BU = 1 m，测试物体缩放 1，使用 **Object** 坐标。不同分件若要连续的纹理，用同一个随车运动的参照物提供坐标。避免纹理在运动时滑过车身。使用线性 RGB 数值，别把线性数值再按 sRGB 读一次。
-2. 建 A、B 两个 Principled，填下表。先把清漆法线接 Geometry 的 Normal，保留平滑表面。观察亮带、反射物和轮廓线。再打开底层颗粒，最后逐级打开清漆的低、中、细频段。
-3. Mix Shader 第一输入 A，第二输入 B，Fac 为 **0.515**，接 Material Output 的 Surface。每个分支都带自己的底层和相同的清漆输入。不要再向上叠第二层全权重反光壳。
+## Build a silver paint sample
 
-| 输入 | A 较窄的银底反射 | B 较宽的颗粒反射 |
+1. Set 1 BU = 1 m, unit scale and **Object** coordinates. For continuity across parts, use one coordinate reference that moves with the car. Keep texture fixed to bodywork in motion. Enter linear RGB once and avoid reinterpreting those numbers as sRGB.
+2. Create Principled A and B with the table below. Feed Geometry Normal into Coat Normal for a smooth start. Inspect light strips, reflected objects and silhouette. Enable base flakes, then add low, middle and fine coat frequencies in order.
+3. Connect A to the first and B to the second Mix Shader input. Use Fac **0.515** and connect to Material Output Surface. Each branch has its own base with identical coat inputs. One coat per branch is sufficient.
+
+| Input | A · narrow silver reflection | B · broad flake reflection |
 |---|---:|---:|
-| Base Color，线性 RGB | (0.417, 0.454, 0.512) | 同 A |
+| Base Color, linear RGB | (0.417, 0.454, 0.512) | Same as A |
 | Metallic | 0.774 | 0.597 |
-| Roughness 中心值 | 0.157 | 0.409 |
-| Roughness 范围 | 0.141928–0.172072 | 0.378–0.440 |
-| IOR / Specular IOR Level | 1.48 / 0.206 | 同 A |
-| Normal 的 Height | 3D Voronoi F1 的 Color，Scale 951 | 3D Noise 的 Fac，Scale 191，Detail 2.5，Roughness 0.589 |
+| Roughness center | 0.157 | 0.409 |
+| Roughness range | 0.141928–0.172072 | 0.378–0.440 |
+| IOR / Specular IOR Level | 1.48 / 0.206 | Same as A |
+| Height for Normal | 3D Voronoi F1 Color, Scale 951 | 3D Noise Fac, Scale 191, Detail 2.5, Roughness 0.589 |
 | Bump Distance / Strength | 89 µm / 0.047 | 105 µm / 0.021 |
-| Coat Weight / IOR | 0.91 / 1.497 | 同 A |
-| Coat Roughness | 0.0172656–0.02178 | 同 A |
+| Coat Weight / IOR | 0.91 / 1.497 | Same as A |
+| Coat Roughness | 0.0172656–0.02178 | Same as A |
 
-**粗糙度的接线。** 把下表细频 Noise 的 Fac 作为两个 Map Range 的 Value，以 0.255–0.751 为输入区间，分别映射到上表的底层范围，勾 Clamp。另用中频 Noise 的 Fac，把 0.214–0.776 映射到两支共用的 Coat Roughness 范围。不要把单个 Noise 的 0–1 直接灌入清漆粗糙度。
+**Roughness wiring.** Feed the fine Noise Fac below into Value on two Map Range nodes. Map 0.255–0.751 to the respective base ranges above with Clamp. Map middle Noise Fac from 0.214–0.776 into the shared Coat Roughness range. Keep raw 0–1 noise out of the coat roughness input.
 
-**清漆的独立链。** 新建三个归一化的 3D Noise，各自的 Fac 只向对应 Bump 的 Height 送高度。前一级 Bump 的 Normal 输出接下一级的 Normal 输入。最后一个输出同时接 A、B 的 **Coat Normal**。两个底层颗粒各自只进自己的 **Normal**。
+**Separate coat chain.** Create three normalized 3D Noise nodes. Feed each Fac into its corresponding Bump Height. Chain each Bump Normal output into the next Normal input. Connect the last output to **Coat Normal** on both A and B. Each flake pattern drives only its own base **Normal**.
 
-| 层 | Scale | Detail | Noise Roughness | Bump Distance | Strength |
+| Layer | Scale | Detail | Noise Roughness | Bump Distance | Strength |
 |---|---:|---:|---:|---:|---:|
-| 低频 | 4.31 | 2.16 | 0.570 | 179 µm | 0.25745 |
-| 中频 | 104 | 2.664 | 0.540 | 12.8 µm | 0.17497 |
-| 细频 | 1034 | 1.716 | 0.582 | 3.5 µm | 0.14685 |
+| Low | 4.31 | 2.16 | 0.570 | 179 µm | 0.25745 |
+| Middle | 104 | 2.664 | 0.540 | 12.8 µm | 0.17497 |
+| Fine | 1034 | 1.716 | 0.582 | 3.5 µm | 0.14685 |
 
-`1 µm = 0.000001 m`，即 179 µm 在本例 Distance 中填 `0.000179`。单位、物体尺度和坐标源都会改变结果。Noise 的 Scale 也不能直接当成颗粒直径。外部高度纹理以 Non-Color 输入 [Bump](https://docs.blender.org/manual/en/5.0/render/shader_nodes/displacement/bump.html) 的 Height。切线法线图以 Non-Color 经 [Normal Map](https://docs.blender.org/manual/en/5.0/render/shader_nodes/displacement/normal_map.html) 解码，检查对应 UV 与绿色通道约定，不能把法线图当作高度。
+`1 µm = 0.000001 m`, so 179 µm uses Distance `0.000179` here. Units, object scale and coordinate source affect the result. Noise Scale does not directly measure flake diameter. Feed external height textures as Non-Color into [Bump](https://docs.blender.org/manual/en/5.0/render/shader_nodes/displacement/bump.html) Height. Decode tangent normals as Non-Color with [Normal Map](https://docs.blender.org/manual/en/5.0/render/shader_nodes/displacement/normal_map.html). Verify UV and green channel convention. Use a dedicated height input for height maps.
 
-## 在这个机位，哪一层出了问题
+## Which layer fails in this view?
 
-| 症状 | 只改这一项 | 如何判断 |
+| Symptom | Change just this | Interpretation |
 |---|---|---|
-| 高光断在一个点上 | 换光泽素面，让长条反射横扫 | 若始终卡在同一点，回到截面、法线和重复面 |
-| 整片银漆偏平 | 不改材质，只转动相机或环境明暗边界 | 若重新读到曲率，先保护原材质。见[同车不同镜头](rendering.md) |
-| 底层有颗粒，清漆也像砂纸 | 暂时让 Coat Normal 取干净的表面法线 | 边界清楚后逐级恢复三档扰动，不牺牲底层 |
-| 只有运动时发糊 | 固定同帧，先关快门模糊，再单独关景深 | 若静帧清楚，量曝光时的主体像移，再看降噪是否抹掉细线 |
-| 管线中途发灰 | 用同一个线性输入核实两端的 View Transform、Look、曝光和显示编码 | 确认没有双重色调映射，再改底色 |
+| Highlight breaks at one point | Sweep a long reflection over plain gloss | If the break stays put, check sections, normals and duplicate faces |
+| Silver appears flat | Keep the material, rotate camera or environment boundary | If curvature returns, preserve the material. See [same car, different shots](rendering.md) |
+| Flakes show but coat looks sandy | Feed clean surface normals into Coat Normal | Once sharp, restore perturbations layer by layer while keeping the base |
+| Soft only in motion | Lock the frame, disable shutter blur, then test depth of field separately | If static detail holds, measure exposure displacement and check denoising on fine lines |
+| Gray partway through the pipeline | Test the same linear input with both ends' View Transform, Look, exposure and display encoding | Rule out double tone mapping before editing the base |
 
-## 碳纤维、玻璃和橡胶
+## Carbon fiber, glass and rubber
 
-**编织碳纤维。** 用真实近照数一个有尺度区域内的重复单元，给 2×2 斜纹单独 UV。先铺检查格确认物理尺度和斜向，再让经、纬束错两格压叠，利用切向反射与低振幅高度表现束间变化。图案和织纹分开映射。机盖、翼子板跨材质拼接时用同一比例与完整边界，按实物裁片决定方向。锻造碎片纹与编织纹不可互换。前铲底面收掉抛光的锐边倒影，保留织物规律。金线用平膜。
+**Woven carbon.** Count repeats in a measured close-up. Give 2×2 twill its own UVs. Check physical size and diagonal with a grid. Offset interlocking warp and weft by two cells. Use tangent reflections and shallow height for bundle variation. Map graphics separately. Match scale and complete boundaries across hood and fender materials, orienting by actual cut panels. Distinguish forged chips from weave. Reduce crisp polished reflections under the splitter while keeping the weave. Keep gold strips flat.
 
-H1 的 Wrap 主清漆粗糙度约 0.036，IOR 1.501。后期 07 静态翼子板采用独立材质，Coat Weight / IOR / Roughness 约 0.893 / 1.472 / 0.057。两个版本分别记录。远景中一旦纹路只剩一两个像素，先衰减束内极细光泽和法线，再衰减编织基频，保留平均明暗与反射。H1 为自定义材质设置的像素角补偿是 `1.04 × 36 / (1280 × 55) ≈ 0.0005318`，来自水平画幅、像素宽度和焦距。这个经验系数只在这套节点内使用。换镜头要按投影距离和斜角重测。
+H1 Wrap used coat roughness near 0.036 and IOR 1.501. The later 07 static fender used a separate material with Coat Weight / IOR / Roughness near 0.893 / 1.472 / 0.057. Log both versions separately. When a repeat falls to one or two pixels, attenuate fine bundle gloss and normals before the main weave frequency. Preserve average values and reflection. H1's custom nodes used a pixel angle correction of `1.04 × 36 / (1280 × 55) ≈ 0.0005318` from sensor width, pixel width and focal length. That empirical factor belongs to these nodes. Retest projected distance and angle when changing cameras.
 
-**前挡。** 先拆开玻璃、黑色陶瓷边、雨刷、反光贴纸和舱内部件，检查是否有两张重合玻璃或反向面。H1 用 Fresnel IOR 1.516 控制光泽反射与折射，粗糙度约 0.009 与 0.0068。折射支路线性色约 (0.797, 0.857, 0.868)。阴影线走独立透明分支是当时的艺术取舍。换到有厚度的真实双界面或其他渲染器时要重校。看正面与掠射角，玻璃应映出天空，也能隐约读到仪表与座椅。
+**Windshield.** Separate glass, black ceramic border, wipers, reflective decals and cabin. Check for coincident panes and reversed faces. H1 used Fresnel IOR 1.516 between glossy reflection and refraction with roughness near 0.009 and 0.0068 respectively. Refraction linear color was about (0.797, 0.857, 0.868). Transparent shadow rays were an artistic choice. Recalibrate for a real double interface with thickness or another renderer. At normal and grazing angles look for sky reflections and faint dash and seat detail.
 
-**轮胎。** 侧壁与胎面分开。项目中的示例设置为金属度 0、清漆权重 0、IOR 1.46。侧壁 Specular IOR Level 0.247，粗糙度约 0.600–0.753，Bump 55 µm / 0.194。胎面为 0.139、0.674–0.827、95 µm / 0.275。保留真实胎肩弧和接地压扁，文字别做成亮白塑料。磨耗落在有接触、热和粉尘依据的区域，判断时暂时关掉磨耗蒙版，别给全车加同一种粗糙。
+**Tires.** Separate sidewall and tread. Example values are metallic 0, coat weight 0 and IOR 1.46. The sidewall uses Specular IOR Level 0.247, roughness about 0.600–0.753 and Bump 55 µm / 0.194. Tread uses 0.139, 0.674–0.827 and 95 µm / 0.275. Keep shoulder curvature and contact flattening. Avoid bright plastic lettering. Place wear where contact, heat or dust support it. Disable the wear mask during diagnosis and vary roughness by material.
 
-工作流与参数整理 © Tailai Lihe · [署名与使用范围](../NOTICE.md)
+Workflow and settings © Tailai Lihe · [Credits and usage](../NOTICE.md)

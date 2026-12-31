@@ -67,7 +67,7 @@ class Review(unittest.TestCase):
             writer = csv.DictWriter(handle, fields)
             writer.writeheader()
             for i, row in enumerate(rows):
-                writer.writerow({"station": f"S{i+1}", "title": "切弯", **row})
+                writer.writerow({"station": f"S{i+1}", "title": "Corner entry", **row})
 
     def test_cli_output_is_self_contained_and_exclusive(self):
         self.write({"old": "a.png", "new": "b.png", "time": "01:03.500"})
@@ -89,7 +89,7 @@ class Review(unittest.TestCase):
     def test_plain_text_fields_cannot_escape_script(self):
         title = '</script><img src=x onerror="alert(1)"> & @@CODE@@ \u2028'
         self.write({"title": title + "!", "real": "a.png", "new": "b.png",
-                    "note": '第一行, "第二行"\n换行', "route": "<PRIVATE>"})
+                    "note": 'First line, "Second line"\nNew line', "route": "<PRIVATE>"})
         self.assertEqual(board.build(self.csv, self.out), (1, 2))
         html = self.out.read_text(encoding="utf-8")
         self.assertNotIn("<PRIVATE>", html)
@@ -108,7 +108,7 @@ class Review(unittest.TestCase):
         self.assertIn("if(!available(l)||!available(r)", board.JS)
 
     def test_mixed_routes_and_duplicate_station(self):
-        self.write({"route": "长圈", "clay": "a.png"}, {"station": "S1", "route": "短圈", "new": "b.png"})
+        self.write({"route": "Long", "clay": "a.png"}, {"station": "S1", "route": "Short", "new": "b.png"})
         self.assertEqual(len(board.collect(self.csv)["rows"]), 2)
         self.write({"old": "a.png"}, {"station": "S1", "new": "b.png"})
         with self.assertRaises(ValueError):
@@ -118,7 +118,7 @@ class Review(unittest.TestCase):
         (self.work / "same.png").write_bytes(png())
         for name in ("a.png", "same.png"):
             self.write({"real": "a.png", "new": name})
-            with self.assertRaisesRegex(ValueError, "重复"):
+            with self.assertRaisesRegex(ValueError, "duplicate"):
                 board.collect(self.csv)
 
     def test_png_and_jpeg_strip_metadata(self):
@@ -130,7 +130,7 @@ class Review(unittest.TestCase):
 
     def test_reject_rotated_exif(self):
         exif = b"II" + struct.pack("<HIHHHIH", 42, 8, 1, 274, 3, 1, 6) + bytes(6)
-        with self.assertRaisesRegex(ValueError, "方向"):
+        with self.assertRaisesRegex(ValueError, "orientation"):
             board.png(png(extra=chunk(b"eXIf", exif)))
 
     def test_reject_paths_links_and_nonimages(self):

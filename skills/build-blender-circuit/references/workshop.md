@@ -1,14 +1,16 @@
-# 把第一个弯做出来
+# Build your first corner
 
-没有车载也可以跟做。本章从一张中线横断面表生成 **80 m 的虚构右弯**。先认准白线外缘，观察齿尖、长坡和锥桶落点。然后把参数改错一次，看看哪些问题能被脚本发现。所有几何均在读者本机生成。
+[Chinese edition](workshop.zh-CN.md)
 
-| 去掉颜色，检查斜光下的齿影 | 同一相机，在漆面中找齿缝 |
+No onboard recording is required. This chapter builds a **fictional 80 m right turn** from a table of centerline sections. Identify the outer white-line edge, then inspect tooth peaks, long ramps and cone placement. Deliberately change a parameter and see which problems the script detects. All geometry is generated locally.
+
+| Inspect tooth shadows in clay under raking light | Find the tooth boundaries through paint from the same camera |
 |---|---|
-| ![练习弯道，白模沿光方向显出独立的短坡和长坡](../assets/lab/corner-clay.webp) | ![同一弯道的彩色路肩、白线与草带，远端是黄色凸脊](../assets/lab/corner-color.webp) |
+| ![Light reveals distinct short and long slopes in the clay bend](../assets/lab/corner-clay.webp) | ![Color kerbs, white line and grass at the same turn, with a yellow crest beyond](../assets/lab/corner-color.webp) |
 
-## 第一次运行
+## First run
 
-用 Python 3.10 或更新版本。以下命令均从技能根目录运行，输出目录用新名字。装好桌面版 Blender 后，可把命令中的 `blender` 换成可执行文件的完整路径。macOS 常用 `/Applications/Blender.app/Contents/MacOS/Blender`，Windows PowerShell 在带空格的带引号路径前加调用运算符 `&`。本章用 Blender 5.2.1 LTS 实测，其他版本先跑这一段。
+Use Python 3.10 or later. Run the commands from the skill root with fresh output directory names. After installing desktop Blender, substitute its executable path for `blender` if needed. On macOS this is often `/Applications/Blender.app/Contents/MacOS/Blender`. In Windows PowerShell put the call operator `&` before a quoted path containing spaces. This chapter was tested with Blender 5.2.1 LTS. Try this section first on other versions.
 
 ```sh
 python3 scripts/circuit.py demo --out-dir work/bend
@@ -16,54 +18,54 @@ python3 scripts/circuit.py check work/bend --report work/geometry.json
 blender -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 --python scripts/corner_lab.py -- --source work/bend --out-dir work/v01 --width 1440 --samples 24 --save
 ```
 
-1. 打开 `work/bend/sections.csv` 和 `layout.json`。第一条命令只写这两份输入。没有 Blender 也能运行前两条命令和单元测试。
-2. 检查 `geometry.json`。预置例有 161 个站位，沿 XY 投影约 80 m，建成 8,090 个上表面四边面，统计不含路肩底面、裙边、草带、锥桶和修改器。右侧 29 个红白漆块共 29 齿，下一段黄色脊峰高 0.10 m。左侧平带高 9 mm，后面 28 个漆块共 140 齿。四个底座与含白线的道路投影重叠均为 0。
-3. 查看 `work/v01/clay.png`、`color.png`、`report.json`，再打开 `study.blend`。渲染用 Cycles CPU，同机位、同随机种子，材质覆盖只用于第一张。默认 960 像素宽、12 采样。透明区展示了实验切片的边界。去掉 `--save` 就只出图和报告。只需工程时配合 `--save --no-render`。
-4. 在 Blender 选中 `01 • Road`，Tab 进入编辑模式。打开叠加层的面朝向，在顶部检查是否有翻面。UV 编辑器里 `Metres` 横向为带符号的横距，纵向为平面里程，数值超出 0–1 很正常。选路肩时，UV 起点是各自分段的路侧和段首。切到 Shader Editor 看 `01 | asphalt`。改变 `Wear` 的混合量只应影响胶痕。练习用程序噪声和两条示意车辙，实景制作另见[路面](asphalt.md)。
-5. 切换数字键盘 0 查看相机。想自由走动，在 3D 视图按 F3 搜索 `Fly Navigation`，WASD 移动，Esc 取消。换机位请复制 `Lab` 相机，保留验证用的原相机。无数字键盘可从视图菜单进入相机视图。
+1. Open `work/bend/sections.csv` and `layout.json`. The first command writes only these inputs. The first two commands and unit tests work without Blender.
+2. Inspect `geometry.json`. The preset has 161 stations over about 80 m in XY and builds 8,090 top-surface quads. This count excludes kerb undersides, skirts, verges, cones and modifiers. On the right, 29 red and white blocks cover 29 teeth and the next yellow crest peaks at 0.10 m. The left flat strip is 9 mm high and the following 28 paint blocks cover 140 teeth. All four bases have zero projected overlap with the road including the white line.
+3. Inspect `work/v01/clay.png`, `color.png` and `report.json`, then open `study.blend`. Both use Cycles CPU with the same view and seed. Only the first render gets a material override. Defaults are 960 px wide and 12 samples. Transparency shows the limits of the cutaway. Omit `--save` for images and a report only. Use `--save --no-render` for a project alone.
+4. In Blender select `01 • Road` and press Tab for Edit Mode. Enable Face Orientation under Overlays and check the top for flipped faces. In the UV Editor, `Metres` uses signed lateral distance horizontally and planar chainage vertically. Values outside 0–1 are expected. Kerb UVs start at the road-facing edge and beginning of each segment. Inspect `01 | asphalt` in the Shader Editor. Changing the `Wear` mix should affect only rubber. The exercise uses procedural noise and two illustrative tracks. For real surfaces read [asphalt](asphalt.md).
+5. Toggle camera view with Numpad 0. For free movement press F3 in the 3D viewport and search for `Fly Navigation`. Use WASD to move and Esc to cancel. Duplicate the `Lab` camera before changing views to keep the validation camera intact. Without a keypad use the View menu.
 
-| 在侧面看短升长降 | 在左侧数一块漆中的齿 | 在高处看每种断面的范围 |
+| Short rise and long descent in profile | Count teeth in one left paint block | Inspect the extent of each profile from above |
 |---|---|---|
-| ![短坡确实抬起，长坡逐渐落回](../assets/lab/tooth.webp) | ![同一块红漆下五个连续短齿](../assets/lab/multi.webp) | ![左侧平带和锥桶，右侧锯齿与黄肩均在白线外](../assets/lab/wide.webp) |
+| ![A short ramp rises and the long ramp gradually returns](../assets/lab/tooth.webp) | ![Five consecutive teeth under a single red paint block](../assets/lab/multi.webp) | ![Left flat and cones, right serrations and yellow kerb, all outside the white lines](../assets/lab/wide.webp) |
 
-把上面第三条命令的 `--out-dir` 换成新文件夹，再加 `--view profile --station 13.75`、`--view detail --station 45 --side L` 或 `--view wide --station 14 --verge 2.5`，依次得到三种观察角度。`--view plan` 为北向上正射，便于找越线、断口或重叠。自定义数据长得不同时，检查 `--station` 所在里程真的有路肩。相机按近地短弯设计，大尺度地形须重新构图。
+In the third command, change `--out-dir` to a new directory and add `--view profile --station 13.75`, `--view detail --station 45 --side L` or `--view wide --station 14 --verge 2.5` for these three angles respectively. Use `--view plan` for a north-up orthographic view to find crossings, gaps and overlap. With custom data check that `--station` falls on a kerb. Reframe for larger terrain because the cameras target a short bend near ground level.
 
-## 输入表与算法
+## Input tables and construction
 
-`sections.csv` 用米制局部坐标。每行对应一个断面，按前进顺序排列。默认开口。设 `closed` 为 `true` 时，横断面表的末端自动连回第一行，若最后一行与首行完全相同只用一次。重复一行但横坡不同会拒绝。顶点重用的同时最后一圈 UV 写到终点里程，闭环的贴图仍须检查周期。
+`sections.csv` uses local metric coordinates. Order the sections by travel, one per row. The default is open. Set `closed` to `true` to connect the end back to the first row. An identical closing row is used only once. A duplicate with a different crossfall is rejected. Vertices are reused while UVs on the final loop extend to end distance. Check texture periodicity at the seam.
 
-| 列 | 填什么 | 最容易犯的错 |
+| Column | Meaning | Common error |
 |---|---|---|
-| `x_m, y_m, z_m` | 断面中心的东、北和路面高度 | 填了纬度经度，或把车的走线当道路中心 |
-| `left_m, right_m` | 到左右铺装边界的正数宽度，含白线 | 把两侧都写成全宽，或把外侧草带算进路面 |
-| `bank_pct` | 横坡百分数，正值为左高，填写 3 表示 3% | 填角度或写成 0.03 |
-| `crown_m` | 相对横坡平面，两侧边缘额外下落量 | 又把路拱加到已含路拱的中心高度上 |
+| `x_m, y_m, z_m` | East, north and pavement height at section center | Entering latitude/longitude or substituting the racing line for the road center |
+| `left_m, right_m` | Positive half-widths to pavement boundaries including the white lines | Entering full width twice or including the grass verge |
+| `bank_pct` | Crossfall percentage, positive for left high. Enter 3 for 3% | Entering degrees or 0.03 |
+| `crown_m` | Extra edge drop below the crossfall plane | Adding crown again to center height that already includes it |
 
-取相邻平面单位切向的平均方向并归一化，得到 T。左法向 L = (−Ty, Tx)。偏距 u 左正右负，半宽 w 取所在侧。横断面点的水平位置为中心加 uL，高程为 `z_m + u × bank_pct / 100 − crown_m × (u/w)²`。边线是道路最外一列面，默认 0.14 m。外侧支承面接着横坡延伸，路拱项保持在路缘值。每个主路断面横向六等分每侧内带，再各加一列白线。扭曲很大的断面要加密并复查两条对角线。
+Normalize the mean of adjoining planar unit tangents to obtain T. The left normal is L = (−Ty, Tx). Offset u is positive left and negative right. Use the half-width w on that side. Horizontal position is center plus uL. Height is `z_m + u × bank_pct / 100 − crown_m × (u/w)²`. Edge lines occupy the outermost face strips, 0.14 m by default. Beyond them the support continues the crossfall with the crown term held at its edge value. Each main-road section divides each inner half into six equal strips and adds a white line per side. Densify twisted sections and inspect both diagonals.
 
-`layout.json` 的 `curbs` 列表决定路肩。`start_m/end_m` 沿中线平面里程，`side` 用 L 或 R。`kind` 选 `flat` 宽平、`raised` 凸脊、`saw` 锯齿。`width_m/height_m` 取横向宽度与相对支承面的名义峰高。`taper_m` 仅控制两端渐低。`first` 指首块 Red、White 或整段 Yellow。`rise` 是每齿短升坡的比例。铺装边界的三维弧长除以 `pitch_m × teeth_per_paint`，四舍五入为完整漆块数，再反算实际齿距。对平带和凸脊，`pitch_m` 只定漆块或细分长度。一整圈跨过零点的路肩要先把接缝移到该段之外，避免两个端头在中间落地。
+In `layout.json` the `curbs` list defines kerbs. Measure `start_m/end_m` along planar centerline distance. Use L or R for `side`. Set `kind` to `flat` for broad paint, `raised` for a crest or `saw` for serrations. `width_m/height_m` specify lateral width and nominal peak above support. `taper_m` lowers the ends only. `first` selects an initial Red or White block or solid Yellow. `rise` is the short rising fraction of a tooth. Divide 3D pavement edge length by `pitch_m × teeth_per_paint`, round to whole paint blocks and recompute actual tooth pitch. On flats and crests, `pitch_m` controls paint or subdivision length. Move a loop seam outside a kerb crossing zero so two tapered ends do not meet midway.
 
-## 三个可复验的练习
+## Three repeatable experiments
 
-每项都从原始 `bend` 文件夹各复制一份。修改后运行 `python3 scripts/circuit.py check work/bend-test`，用副本名替换 `bend-test`。先不带 `--report`，或每次给报告一个新文件名。退出码 2 表示输入、参数或写入有问题。查看 `clear` 之前先看 `marker_count`，数量为零时没有可检验的底座。
+Make a separate copy of the original `bend` directory per test. After editing run `python3 scripts/circuit.py check work/bend-test` with your copy's name in place of `bend-test`. Omit `--report` initially or supply a fresh report name each time. Exit code 2 indicates an input, argument or write error. Check `marker_count` before `clear`. A count of zero means there are no bases to test.
 
-- **锥桶看似在外。** 复制输入，把首个 `markers` 的 `outside_m` 从 0.53 改成 0.10。锥桶中心仍在路外，但 0.36 m 方底座压进 8 cm。重跑 `check` 得 `overlap_m2 = 0.0288` 和退出码 3。恢复原值后通过。检查对每个断面四边形做平面裁剪，计算方形底座的投影面积。实验底座沿世界 Z 轴竖直挤出。换用倾斜、倒角或有修改器的成品时，要重取求值后的世界顶点，对 XY 凸包做保守检查，再按三角面复测。它会把白线算在道路内，不判断其他路肩、静物、立交层或车身净空。
-- **漆色一样，过肩完全不同。** 把右侧第一段 `pitch_m` 改成 0.158，`teeth_per_paint` 改成 5。漆块仍是 29 块，齿数变成 145。固定低机位看白模，数一格的齿影。换回去再试把 `rise` 调到 0.30。
-- **区分位置和材质。** 把 `line_m` 改为 0.20，右黄肩的峰高与外缘位置不应变，白漆只往道路内侧扩宽。若要整条边界外移，改半宽并复测锥桶。若只想沥青深一些，保留几何与相机，重新检查[几何基线](audit.md)。
+- **The cone looks clear.** In the copy change `outside_m` on the first item of `markers` from 0.53 to 0.10. The center stays outside the road but the 0.36 m square base intrudes 8 cm. Rerun `check` for `overlap_m2 = 0.0288` and exit code 3. Restore the original value to pass. The checker clips against each section quad in plan view to measure projected base area. Practice bases extrude along world Z. For tilted, beveled or modified finished objects use evaluated world vertices, screen conservatively with the XY convex hull and verify against triangles. The check includes the white line in the road and excludes other kerbs, props, overpass levels and vehicle clearance.
+- **Identical paint, different ride.** Change `pitch_m` on the first right section to 0.158 and `teeth_per_paint` to 5. Paint count stays 29 while teeth rise to 145. From a fixed low camera count the clay shadows in one block. Restore the values, then try `rise` at 0.30.
+- **Separate position and material.** Change `line_m` to 0.20. The right yellow crest and outer edge should stay put while the white line broadens inward. To move the entire edge change half-width and retest cones. For darker asphalt alone keep geometry and camera fixed and recheck the [geometry baseline](audit.md).
 
-### 黄肩的三个独立尺寸
+### Three independent dimensions of the yellow kerb
 
-如果想复现 [Sonoma T5](curbs.md) 的横向关系，给 `layout.json` 顶层写 `"line_m": 0.13, "inset_m": 0.085`，然后在右侧 `raised` 段内写 `"width_m": 1.16, "gap_m": 0.009, "height_m": 0.10, "height_base": "edge"`。白线外沿距铺装边界向路内 85 mm，凸肩向草地留 9 mm，峰值相对同里程路缘 100 mm。`height_base` 默认为 `support`，使用延伸的横坡。两者在有横坡的路段会给出不同的峰顶 Z。练习脚本的通用凸脊在全宽的 70% 处最高，T5 图解约在 60%。要改变峰顶位置，在 `raised` 段里添加下列 `profile` 字段。每一对数字是全宽的比例和对应峰高的比例。横向坐标从 0 严格增至 1，第一点高度为 0，最高处为 1。允许 3–65 对非负采样点。报告的 `first_peak_offset_m` 是中段第一个名义峰顶到铺装边缘的水平偏距，本例为 `0.009 + 1.16 × 0.60 = 0.705 m`。
+To reproduce the lateral layout at [Sonoma T5](curbs.md), set `"line_m": 0.13, "inset_m": 0.085` at the top of `layout.json`, then set `"width_m": 1.16, "gap_m": 0.009, "height_m": 0.10, "height_base": "edge"` inside the right `raised` segment. The outer white edge sits 85 mm inboard, the crest starts 9 mm onto the grass side and the peak rises 100 mm above the edge at the same station. `height_base` defaults to `support`, the continued crossfall. On a bank the two bases give different peak Z. The generic crest peaks at 70% width and the T5 study near 60%. To move the peak add the following `profile` to the `raised` segment. Pairs define width fraction and height fraction. Horizontal coordinates increase strictly from 0 to 1. Start at height 0 and reach a maximum of 1. Supply 3–65 nonnegative pairs. The report's `first_peak_offset_m` gives horizontal distance from pavement edge to the first nominal peak at mid-segment, here `0.009 + 1.16 × 0.60 = 0.705 m`.
 
 ```json
 {"profile": [[0,0], [0.07,0.13], [0.32,0.63], [0.6,1], [0.85,0.8], [0.96,0.32], [1,0]]}
 ```
 
-只取对象中的字段，合入已有的凸脊参数。换一个输出目录，加 `--view detail --station 37.2` 观察中段。练习的白线退距应用于全段两侧，实际工程还须做局部接头、草侧坡脚与实测横断面的渐变。
+Merge only the field inside the object into your crest parameters. Use a fresh output folder and add `--view detail --station 37.2` to inspect the middle. The lab applies white-line inset on both sides throughout. In a real scene model local joins, the grass-side toe and gradual changes between measured sections.
 
-### 用图文手册导出自己的练习
+### Export an exercise from the illustrated guide
 
-在工具页或[路肩章节](curbs.md)先调锯齿，再调横断面。点「下载练习参数」得到 `guide-bend.json`，放在练习副本的技能根目录。它把上图的两种断面放在虚构弯道右侧，保留左侧 4 个锥桶，与默认实验的四段路肩不同。为避免生成侵入主路的样本，负偏距或零峰高时按钮不可用。展开图下的「把这两种路肩放进 Blender」可复制完整命令。
+In Tools or the [kerb chapter](curbs.md), adjust the teeth and then the cross section. Select “Download exercise settings” for `guide-bend.json` and place it in the practice copy's skill root. This setup puts both illustrated profiles on the right and keeps four cones on the left. The default lab uses four kerb segments. The button is disabled at negative offset or zero height to avoid an invalid example. Expand “Build these two kerbs in Blender” under the diagram to copy the commands.
 
 ```sh
 python3 scripts/circuit.py demo --layout guide-bend.json --out-dir work/guide
@@ -71,18 +73,18 @@ python3 scripts/circuit.py check work/guide
 blender -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 --python scripts/corner_lab.py -- --source work/guide --out-dir work/view-yellow --view detail --station 37.2 --save
 ```
 
-`--layout` 读取整张布置表，不向旧工程写入。检查时看 `curbs` 的 `teeth`、`pitch_m`、`highest_above_reference_m` 和 `first_peak_offset_m`。图中锯齿是目标齿距，实际值按完整漆块数回算。换到低机位复查齿数及脚边的白漆，例图中的高度经过放大。本地选择的照片和真实路段坐标均不参与生成。
+`--layout` reads the entire layout without writing to an older project. Inspect `teeth`, `pitch_m`, `highest_above_reference_m` and `first_peak_offset_m` under `curbs`. The diagram shows target pitch. The actual value reflects whole paint blocks. Check tooth count and white paint at the base from a low camera. The illustration exaggerates height. Generation uses neither locally selected photos nor real road coordinates.
 
-### 识别底边悬空
+### Detect a floating lower edge
 
-| 固定厚度 | 封边后的同一段 |
+| Fixed thickness | Same section with a closed skirt |
 | --- | --- |
-| ![黄肩尽头的草侧边缘有一道黑缝，阴影下可见悬空](../assets/lab/verge-open.webp) | ![锁定主路和峰顶，向下延伸后的黄肩外缘与草侧连续](../assets/lab/verge-closed.webp) |
+| ![A dark gap under the grass-side end of the yellow kerb reveals a floating edge](../assets/lab/verge-open.webp) | ![With road and peak fixed, the extended outer edge meets the grass continuously](../assets/lab/verge-closed.webp) |
 
-两图来自练习弯道的右侧，取 37.2 m 机位，960 × 540、12 采样。把分界线拖过左上方的黄肩外沿。那里最先暴露出底面没有接到草坡的问题。画幅右上的空白处是短弯切片的边界。
+Both views show the right side of the lab at 37.2 m, 960 × 540 and 12 samples. Drag the divider over the yellow outer edge at upper left. A gap between the base and the grass slope appears there first. The empty area at upper right is the boundary of the short cutaway.
 
-**沿 Z 方向封边。** 右侧向下的横坡为 4.9% 时，1.16 m 宽、偏距 9 mm 的凸肩外侧下方，支承面比主路缘低约 57 mm。只给顶面加 22 mm 厚度会在坡脚留缝。练习脚本把每个底点的 XY 保持不变，Z 取支承面和上表面的较低者再减 40 mm，沿外轮廓缝合侧面。上表面负责高度检查，闭合网格负责投影检查。实际场地还要沿草地边界查埋深与遮挡。
+**Close the skirt along Z.** With crossfall descending right at 4.9%, the support below the far side of a 1.16 m crest with 9 mm offset lies about 57 mm below the road edge. A top only 22 mm thick leaves a gap at the toe. The lab retains each bottom point's XY and assigns Z to the lower of support and top minus 40 mm. It stitches side faces around the perimeter. Use the top for height checks and the closed mesh for projection checks. On real terrain inspect burial and occlusion along the grass edge.
 
-导入时会将离采样站不足 0.01 mm 的路肩端点吸附到该站，避免极短的面在写入单精度网格后塌缩。该容差只为数值处理服务。
+Import snaps kerb endpoints within 0.01 mm of a sampling station to that station to keep tiny faces from collapsing in a single-precision mesh. This is a numerical tolerance only.
 
-实际赛道先取有边界实证的 30–100 m 做一段。实验工具检查局部翻折和同侧区间重叠，无法证明整条路没有自交、远处的断面没有重叠，也不处理分岔、跨线桥、非对称多峰拱和复杂收尖。草带默认各宽 7.5 m，在小半径处可用 `--verge 0` 隔离主路问题，再按实测地形接边。草带及其材质只作结构底色。实景另做地形和草叶，按路线几何检查清单复核。
+For a real circuit, start with 30–100 m of verified boundaries. The lab checks local folds and overlapping same-side intervals. It cannot rule out global self-intersection or overlaps between distant sections. Forks, overpasses, asymmetric multi-peak crowns and complex tapers need separate treatment. Verges default to 7.5 m on each side. On tight radii use `--verge 0` to isolate main-road problems, then join to measured terrain. Verge colors are structural placeholders. Build terrain and blades separately for realism and follow the route geometry checklist.

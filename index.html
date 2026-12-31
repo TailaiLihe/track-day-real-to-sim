@@ -1,14 +1,18 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Track Day Real to SIM · 用车载视频和遥测重建赛道日</title>
-  <meta name="description" content="用三套开源 Codex Skill 在 Blender 里重建车辆、赛道和单圈回放。观看两条赛道的同步短片与 24 组实拍、白模和渲染对照，跟随 12 秒虚构练习对照转向、制动和声音。">
+  <title>Track Day Real to SIM · Rebuild a lap in Blender</title>
+  <meta name="description" content="Turn onboard video and telemetry into a Blender replay with three open-source Codex skills. Compare 24 camera views at two circuits and inspect motion and sound in a 12-second practice lap.">
   <meta name="source-branch" content="main">
   <meta name="theme-color" content="#0e1113">
   <meta property="og:title" content="Track Day Real to SIM">
-  <meta property="og:description" content="从车载视频和遥测，到 Blender 里的三维回放。三套开源 Skill，附交互手册与可复现练习。">
+  <meta property="og:description" content="Reconstruct a lap in Blender from onboard video and telemetry. Three open-source skills, interactive handbooks and hands-on exercises.">
+  <link rel="alternate" hreflang="en" href="index.html">
+  <link rel="alternate" hreflang="zh-CN" href="index.zh-CN.html">
+  <link rel="alternate" hreflang="x-default" href="index.html">
+  <script src="web/language.js" defer></script>
   <link rel="icon" href="web/marque.svg" type="image/svg+xml">
   <link rel="stylesheet" href="web/style.css">
   <script src="web/practice.js" defer></script>
@@ -18,7 +22,7 @@
   <script src="web/sync.js" defer></script>
 </head>
 <body id="top" class="home">
-<a href="#main" class="skip">跳到正文</a>
+<a href="#main" class="skip">Skip to content</a>
 <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="ne" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
   <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"/></symbol>
@@ -33,10 +37,11 @@
 </svg>
 <header class="header">
   <div class="wrap nav">
-    <a class="brand" href="#top" aria-label="Track Day Real to SIM 首页"><img src="web/marque.svg" alt="" width="40" height="26"><strong>Real to SIM</strong></a>
-    <nav id="navigation" aria-label="页面导航"><a href="#gallery">镜头图集</a><a href="#guides">三套手册</a><a href="#practice">回放练习</a><a href="#start">快速开始</a><a href="docs/index.html">使用文档</a></nav>
-    <button id="menu" type="button" aria-label="展开菜单" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h20M2 17h20"/></svg></button>
-    <a class="nav-action" id="source" href="#install">安装 Skill <svg aria-hidden="true"><use href="#down"/></svg></a>
+    <a class="brand" href="#top" aria-label="Track Day Real to SIM home"><img src="web/marque.svg" alt="" width="40" height="26"><strong>Real to SIM</strong></a>
+    <nav id="navigation" aria-label="Main navigation"><a href="#gallery">Gallery</a><a href="#guides">Handbooks</a><a href="#practice">Replay lab</a><a href="#start">Quick start</a><a href="docs/index.html">Docs</a></nav>
+    <button id="menu" type="button" aria-label="Open menu" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h20M2 17h20"/></svg></button>
+    <a class="language" data-language href="index.zh-CN.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+    <a class="nav-action" id="source" href="#install">Install skills <svg aria-hidden="true"><use href="#down"/></svg></a>
   </div>
 </header>
 <main id="main">
@@ -49,16 +54,16 @@
       <div class="hero-copy">
         <div class="kicker"><i></i> Blender <b>×</b> Codex <b>·</b> 3 Open Source Skills</div>
         <h1 id="project"><span>Track Day</span> <span>Real to <em>SIM</em></span></h1>
-        <p>用车载视频和遥测数据，在 Blender 里<br class="wide">重建你跑过的这一圈。</p>
+        <p>Rebuild your lap in Blender <br class="wide">from onboard video and telemetry.</p>
         <div class="actions">
-          <a class="primary" href="#gallery">浏览 24 组镜头 <svg aria-hidden="true"><use href="#down"/></svg></a>
-          <a class="watch" href="web/motion/vp.mp4" data-sync="vp"><svg aria-hidden="true"><use href="#go"/></svg>播放同步对照</a>
+          <a class="primary" href="#gallery">Explore 24 views <svg aria-hidden="true"><use href="#down"/></svg></a>
+          <a class="watch" href="web/motion/vp.mp4" data-sync="vp"><svg aria-hidden="true"><use href="#go"/></svg>Watch in sync</a>
         </div>
       </div>
       <div class="cover-mark">
-        <a href="#ls-1162" aria-label="查看 Laguna Seca 六号弯对照"><span>Laguna Seca <b>/</b> T6</span> <span>GR SUPRA <b>·</b> #159</span></a>
-        <div class="phases" role="group" aria-label="封面机位" hidden>
-          <button type="button" data-phase="clay" aria-pressed="false">白模</button><button type="button" data-phase="render" aria-pressed="true">渲染</button>
+        <a href="#ls-1162" aria-label="Compare Turn 6 at Laguna Seca"><span>Laguna Seca <b>/</b> T6</span> <span>GR SUPRA <b>·</b> #159</span></a>
+        <div class="phases" role="group" aria-label="Cover view" hidden>
+          <button type="button" data-phase="clay" aria-pressed="false">Clay</button><button type="button" data-phase="render" aria-pressed="true">Render</button>
         </div>
       </div>
     </div>
@@ -67,829 +72,829 @@
     <div class="gallery-heading">
       <div>
         <div class="tag"><i></i> Shot gallery <b>/</b> 24 views</div>
-        <h2 id="gallery-title">同一瞬间，三个画面</h2>
+        <h2 id="gallery-title">One lap, three views</h2>
       </div>
       <div class="filters" hidden>
-        <div class="track-switch" role="group" aria-label="选择赛道">
-          <button type="button" data-circuit="all" aria-pressed="true">全部</button>
+        <div class="track-switch" role="group" aria-label="Select circuit">
+          <button type="button" data-circuit="all" aria-pressed="true">Both</button>
           <button type="button" data-circuit="ls" aria-pressed="false">Laguna Seca</button>
           <button type="button" data-circuit="so" aria-pressed="false">Sonoma</button>
         </div>
         <label class="camera-filter">
-          <select id="camera-filter" aria-label="筛选机位">
-            <option value="all">全部机位</option>
-            <option value="front">车载前摄</option>
-            <option value="chase">车尾追拍</option>
-            <option value="air">俯拍</option>
-            <option value="pan">摇摄与并行</option>
-            <option value="close">轮边低机位</option>
-            <option value="head">迎面回拍</option>
+          <select id="camera-filter" aria-label="Filter cameras">
+            <option value="all">All cameras</option>
+            <option value="front">Onboard</option>
+            <option value="chase">Chase</option>
+            <option value="air">Overhead</option>
+            <option value="pan">Pan and tracking</option>
+            <option value="close">Wheel level</option>
+            <option value="head">Head-on</option>
           </select>
           <svg viewBox="0 0 18 18" aria-hidden="true"><path d="m4 7 5 5 5-5"/></svg>
         </label>
       </div>
     </div>
-    <p class="how">每组依次为车载实拍、白模和最终渲染。切换虚拟机位时，实拍和圈内时间保持不变。<a href="docs/gallery.html">按圈内顺序看图 ↗</a></p>
-    <noscript>点图查看原尺寸。所有机位已按时刻展开。</noscript>
+    <p class="how">Each set shows the recording, clay preview and final render. Switch virtual cameras at the same lap time while the onboard reference stays in place. <a href="docs/gallery.html">View in lap order ↗</a></p>
+    <noscript>Open an image at full size. All views are shown for each moment.</noscript>
     <div class="contact-sheet">
       <!-- gallery:start -->
       <article class="moment" id="ls-1074" data-track="ls" aria-labelledby="ls-1074-name">
         <header class="shot-head">
           <div>
-            <h3 id="ls-1074-name"><span>Laguna Seca · B4</span> VP 桥</h3>
+            <h3 id="ls-1074-name"><span>Laguna Seca · B4</span> VP Bridge</h3>
             <div class="timing"><span>F1074</span> <span>44.708 s</span></div>
           </div>
-          <div class="shot-tools" hidden><div class="angle-switch" role="group" aria-label="切换Laguna Seca · B4的虚拟机位"><button type="button" aria-controls="ls-1074-front" data-angle="front">前摄</button><button type="button" aria-controls="ls-1074-rig" data-angle="rig">车尾追拍</button></div><button type="button" class="loupe" aria-label="拉帘对照，Laguna Seca · B4，VP 桥"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><div class="angle-switch" role="group" aria-label="Change camera at Laguna Seca · B4"><button type="button" aria-controls="ls-1074-front" data-angle="front">Onboard</button><button type="button" aria-controls="ls-1074-rig" data-angle="rig">Rear chase</button></div><button type="button" class="loupe" aria-label="Compare, Laguna Seca · B4, VP Bridge"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="ls-1074-front" data-group="front" data-label="前摄" data-lens="20.1">
+        <div class="shot-set" id="ls-1074-front" data-group="front" data-label="Onboard" data-lens="20.1">
           <div class="trio">
-            <a class="still" href="web/stills/ls-1074-real.webp" aria-label="放大Laguna Seca · B4，VP 桥，实拍 · 车载前摄，F1074">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1074-real.webp" alt="Laguna Seca · B4，VP 桥，实拍 · 车载前摄，F1074" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/ls-1074-real.webp" aria-label="Enlarge Laguna Seca · B4, VP Bridge, Real · Onboard, F1074">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1074-real.webp" alt="Laguna Seca · B4, VP Bridge, Real · Onboard, F1074" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1074-front-clay.webp" aria-label="放大Laguna Seca · B4，VP 桥，白模 · 前摄，F1074">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1074-front-clay.webp" alt="Laguna Seca · B4，VP 桥，白模 · 前摄，F1074" width="1280" height="720">
-              <span class="stage-tag"><b>白模</b>前摄</span>
+            <a class="still" href="web/stills/ls-1074-front-clay.webp" aria-label="Enlarge Laguna Seca · B4, VP Bridge, Clay · Onboard, F1074">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1074-front-clay.webp" alt="Laguna Seca · B4, VP Bridge, Clay · Onboard, F1074" width="1280" height="720">
+              <span class="stage-tag"><b>Clay</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1074-front-render.webp" aria-label="放大Laguna Seca · B4，VP 桥，渲染 · 前摄，F1074">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1074-front-render.webp" alt="Laguna Seca · B4，VP 桥，渲染 · 前摄，F1074" width="1280" height="720">
-              <span class="stage-tag"><b>渲染</b>前摄</span>
+            <a class="still" href="web/stills/ls-1074-front-render.webp" aria-label="Enlarge Laguna Seca · B4, VP Bridge, Render · Onboard, F1074">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1074-front-render.webp" alt="Laguna Seca · B4, VP Bridge, Render · Onboard, F1074" width="1280" height="720">
+              <span class="stage-tag"><b>Render</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">20.1 mm</span><p>先看桥面在画面中的高度，再沿右边的红白路肩往远处看。白模省去了广告牌，桥洞和路缘更容易辨认。</p><a class="motion-link" href="web/motion/vp.mp4" data-sync="vp" data-freeze="1074" aria-label="从Laguna Seca · B4，VP 桥的前摄查看七秒同步对照"><svg aria-hidden="true"><use href="#go"/></svg>同步回放 · 7 秒</a></div>
+          <div class="commentary"><span class="glass">20.1 mm</span><p>Compare the height of the bridge with the line of the kerb on the right. The clay pass leaves the signage off so the opening is easier to read.</p><a class="motion-link" href="web/motion/vp.mp4" data-sync="vp" data-freeze="1074" aria-label="Replay seven seconds at Laguna Seca · B4, VP Bridge, Onboard"><svg aria-hidden="true"><use href="#go"/></svg>Sync replay · 7 s</a></div>
         </div>
-        <div class="shot-set" id="ls-1074-rig" data-group="chase" data-label="车尾追拍" data-lens="26">
+        <div class="shot-set" id="ls-1074-rig" data-group="chase" data-label="Rear chase" data-lens="26">
           <div class="trio">
-            <a class="still" href="web/stills/ls-1074-real.webp" aria-label="放大Laguna Seca · B4，VP 桥，实拍 · 车载前摄，F1074">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1074-real.webp" alt="Laguna Seca · B4，VP 桥，实拍 · 车载前摄，F1074" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/ls-1074-real.webp" aria-label="Enlarge Laguna Seca · B4, VP Bridge, Real · Onboard, F1074">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1074-real.webp" alt="Laguna Seca · B4, VP Bridge, Real · Onboard, F1074" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1074-rig-clay.webp" aria-label="放大Laguna Seca · B4，VP 桥，白模 · 车尾追拍，F1074">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1074-rig-clay.webp" alt="Laguna Seca · B4，VP 桥，白模 · 车尾追拍，F1074" width="1280" height="640">
-              <span class="stage-tag"><b>白模</b>车尾追拍</span>
+            <a class="still" href="web/stills/ls-1074-rig-clay.webp" aria-label="Enlarge Laguna Seca · B4, VP Bridge, Clay · Rear chase, F1074">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1074-rig-clay.webp" alt="Laguna Seca · B4, VP Bridge, Clay · Rear chase, F1074" width="1280" height="640">
+              <span class="stage-tag"><b>Clay</b>Rear chase</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1074-rig-render.webp" aria-label="放大Laguna Seca · B4，VP 桥，渲染 · 车尾追拍，F1074">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1074-rig-render.webp" alt="Laguna Seca · B4，VP 桥，渲染 · 车尾追拍，F1074" width="1280" height="640">
-              <span class="stage-tag"><b>渲染</b>车尾追拍</span>
+            <a class="still" href="web/stills/ls-1074-rig-render.webp" aria-label="Enlarge Laguna Seca · B4, VP Bridge, Render · Rear chase, F1074">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1074-rig-render.webp" alt="Laguna Seca · B4, VP Bridge, Render · Rear chase, F1074" width="1280" height="640">
+              <span class="stage-tag"><b>Render</b>Rear chase</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">26 mm</span><p>机位退到车尾，桥就在车顶上方。用右侧路肩作参照，可以看出右轮和赛道边线之间还留了多少距离。</p><a class="motion-link" href="web/motion/vp.mp4" data-sync="vp" data-freeze="1074" aria-label="从Laguna Seca · B4，VP 桥的车尾追拍查看七秒同步对照"><svg aria-hidden="true"><use href="#go"/></svg>同步回放 · 7 秒</a></div>
+          <div class="commentary"><span class="glass">26 mm</span><p>Move behind the car and the same right-hand kerb shows the gap between the tires and the edge of the track.</p><a class="motion-link" href="web/motion/vp.mp4" data-sync="vp" data-freeze="1074" aria-label="Replay seven seconds at Laguna Seca · B4, VP Bridge, Rear chase"><svg aria-hidden="true"><use href="#go"/></svg>Sync replay · 7 s</a></div>
         </div>
       </article>
       <article class="moment" id="ls-1162" data-track="ls" aria-labelledby="ls-1162-name">
         <header class="shot-head">
           <div>
-            <h3 id="ls-1162-name"><span>Laguna Seca · T6</span> 左轮压肩</h3>
+            <h3 id="ls-1162-name"><span>Laguna Seca · T6</span> Inside kerb</h3>
             <div class="timing"><span>F1162</span> <span>48.375 s</span></div>
           </div>
-          <div class="shot-tools" hidden><div class="angle-switch" role="group" aria-label="切换Laguna Seca · T6的虚拟机位"><button type="button" aria-controls="ls-1162-rig" data-angle="rig">左前低机位</button><button type="button" aria-controls="ls-1162-front" data-angle="front">前摄</button></div><button type="button" class="loupe" aria-label="拉帘对照，Laguna Seca · T6，左轮压肩"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><div class="angle-switch" role="group" aria-label="Change camera at Laguna Seca · T6"><button type="button" aria-controls="ls-1162-rig" data-angle="rig">Low front left</button><button type="button" aria-controls="ls-1162-front" data-angle="front">Onboard</button></div><button type="button" class="loupe" aria-label="Compare, Laguna Seca · T6, Inside kerb"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="ls-1162-rig" data-group="close" data-label="左前低机位" data-lens="37">
+        <div class="shot-set" id="ls-1162-rig" data-group="close" data-label="Low front left" data-lens="37">
           <div class="trio">
-            <a class="still" href="web/stills/ls-1162-real.webp" aria-label="放大Laguna Seca · T6，左轮压肩，实拍 · 车载前摄，F1162">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1162-real.webp" alt="Laguna Seca · T6，左轮压肩，实拍 · 车载前摄，F1162" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/ls-1162-real.webp" aria-label="Enlarge Laguna Seca · T6, Inside kerb, Real · Onboard, F1162">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1162-real.webp" alt="Laguna Seca · T6, Inside kerb, Real · Onboard, F1162" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1162-rig-clay.webp" aria-label="放大Laguna Seca · T6，左轮压肩，白模 · 左前低机位，F1162">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1162-rig-clay.webp" alt="Laguna Seca · T6，左轮压肩，白模 · 左前低机位，F1162" width="1280" height="640">
-              <span class="stage-tag"><b>白模</b>左前低机位</span>
+            <a class="still" href="web/stills/ls-1162-rig-clay.webp" aria-label="Enlarge Laguna Seca · T6, Inside kerb, Clay · Low front left, F1162">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1162-rig-clay.webp" alt="Laguna Seca · T6, Inside kerb, Clay · Low front left, F1162" width="1280" height="640">
+              <span class="stage-tag"><b>Clay</b>Low front left</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1162-rig-render.webp" aria-label="放大Laguna Seca · T6，左轮压肩，渲染 · 左前低机位，F1162">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1162-rig-render.webp" alt="Laguna Seca · T6，左轮压肩，渲染 · 左前低机位，F1162" width="1280" height="640">
-              <span class="stage-tag"><b>渲染</b>左前低机位</span>
+            <a class="still" href="web/stills/ls-1162-rig-render.webp" aria-label="Enlarge Laguna Seca · T6, Inside kerb, Render · Low front left, F1162">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1162-rig-render.webp" alt="Laguna Seca · T6, Inside kerb, Render · Low front left, F1162" width="1280" height="640">
+              <span class="stage-tag"><b>Render</b>Low front left</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">37 mm</span><p>前摄里，路肩已经钻进了引擎盖下方。把相机移到左前轮外侧，就能看见轮胎、红白路肩和黄色凸台的相对位置。</p><a class="motion-link" href="web/motion/vp.mp4" data-sync="vp" data-freeze="1162" aria-label="从Laguna Seca · T6，左轮压肩的左前低机位查看七秒同步对照"><svg aria-hidden="true"><use href="#go"/></svg>同步回放 · 7 秒</a></div>
+          <div class="commentary"><span class="glass">37 mm</span><p>The kerb has disappeared below the hood. Moving the camera outside reveals the tire, the painted kerb and the raised yellow strip.</p><a class="motion-link" href="web/motion/vp.mp4" data-sync="vp" data-freeze="1162" aria-label="Replay seven seconds at Laguna Seca · T6, Inside kerb, Low front left"><svg aria-hidden="true"><use href="#go"/></svg>Sync replay · 7 s</a></div>
         </div>
-        <div class="shot-set" id="ls-1162-front" data-group="front" data-label="前摄" data-lens="20.1">
+        <div class="shot-set" id="ls-1162-front" data-group="front" data-label="Onboard" data-lens="20.1">
           <div class="trio">
-            <a class="still" href="web/stills/ls-1162-real.webp" aria-label="放大Laguna Seca · T6，左轮压肩，实拍 · 车载前摄，F1162">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1162-real.webp" alt="Laguna Seca · T6，左轮压肩，实拍 · 车载前摄，F1162" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/ls-1162-real.webp" aria-label="Enlarge Laguna Seca · T6, Inside kerb, Real · Onboard, F1162">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1162-real.webp" alt="Laguna Seca · T6, Inside kerb, Real · Onboard, F1162" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1162-front-clay.webp" aria-label="放大Laguna Seca · T6，左轮压肩，白模 · 前摄，F1162">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1162-front-clay.webp" alt="Laguna Seca · T6，左轮压肩，白模 · 前摄，F1162" width="1280" height="720">
-              <span class="stage-tag"><b>白模</b>前摄</span>
+            <a class="still" href="web/stills/ls-1162-front-clay.webp" aria-label="Enlarge Laguna Seca · T6, Inside kerb, Clay · Onboard, F1162">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1162-front-clay.webp" alt="Laguna Seca · T6, Inside kerb, Clay · Onboard, F1162" width="1280" height="720">
+              <span class="stage-tag"><b>Clay</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1162-front-render.webp" aria-label="放大Laguna Seca · T6，左轮压肩，渲染 · 前摄，F1162">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1162-front-render.webp" alt="Laguna Seca · T6，左轮压肩，渲染 · 前摄，F1162" width="1280" height="720">
-              <span class="stage-tag"><b>渲染</b>前摄</span>
+            <a class="still" href="web/stills/ls-1162-front-render.webp" aria-label="Enlarge Laguna Seca · T6, Inside kerb, Render · Onboard, F1162">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1162-front-render.webp" alt="Laguna Seca · T6, Inside kerb, Render · Onboard, F1162" width="1280" height="720">
+              <span class="stage-tag"><b>Render</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">20.1 mm</span><p>沿左侧白线看它消失在机盖下的位置。弯道向上爬，远处护墙在画面里向右下方倾斜。</p><a class="motion-link" href="web/motion/vp.mp4" data-sync="vp" data-freeze="1162" aria-label="从Laguna Seca · T6，左轮压肩的前摄查看七秒同步对照"><svg aria-hidden="true"><use href="#go"/></svg>同步回放 · 7 秒</a></div>
+          <div class="commentary"><span class="glass">20.1 mm</span><p>Follow the white line until it disappears under the hood. The outside wall slopes down to the right as the road climbs.</p><a class="motion-link" href="web/motion/vp.mp4" data-sync="vp" data-freeze="1162" aria-label="Replay seven seconds at Laguna Seca · T6, Inside kerb, Onboard"><svg aria-hidden="true"><use href="#go"/></svg>Sync replay · 7 s</a></div>
         </div>
       </article>
       <article class="moment" id="so-1019" data-track="so" aria-labelledby="so-1019-name">
         <header class="shot-head">
           <div>
-            <h3 id="so-1019-name"><span>Sonoma · T6</span> Carousel 出弯</h3>
+            <h3 id="so-1019-name"><span>Sonoma · T6</span> Carousel exit</h3>
             <div class="timing"><span>F1019</span> <span>42.417 s</span></div>
           </div>
-          <div class="shot-tools" hidden><div class="angle-switch" role="group" aria-label="切换Sonoma · T6的虚拟机位"><button type="button" aria-controls="so-1019-rig" data-angle="rig">低位追车</button><button type="button" aria-controls="so-1019-front" data-angle="front">前摄</button></div><button type="button" class="loupe" aria-label="拉帘对照，Sonoma · T6，Carousel 出弯"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><div class="angle-switch" role="group" aria-label="Change camera at Sonoma · T6"><button type="button" aria-controls="so-1019-rig" data-angle="rig">Low chase</button><button type="button" aria-controls="so-1019-front" data-angle="front">Onboard</button></div><button type="button" class="loupe" aria-label="Compare, Sonoma · T6, Carousel exit"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="so-1019-rig" data-group="chase" data-label="低位追车" data-lens="49">
+        <div class="shot-set" id="so-1019-rig" data-group="chase" data-label="Low chase" data-lens="49">
           <div class="trio">
-            <a class="still" href="web/stills/so-1019-real.webp" aria-label="放大Sonoma · T6，Carousel 出弯，实拍 · 车载前摄，F1019">
-              <img loading="lazy" decoding="async" src="web/stills/so-1019-real.webp" alt="Sonoma · T6，Carousel 出弯，实拍 · 车载前摄，F1019" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/so-1019-real.webp" aria-label="Enlarge Sonoma · T6, Carousel exit, Real · Onboard, F1019">
+              <img loading="lazy" decoding="async" src="web/stills/so-1019-real.webp" alt="Sonoma · T6, Carousel exit, Real · Onboard, F1019" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-1019-rig-clay.webp" aria-label="放大Sonoma · T6，Carousel 出弯，白模 · 低位追车，F1019">
-              <img loading="lazy" decoding="async" src="web/stills/so-1019-rig-clay.webp" alt="Sonoma · T6，Carousel 出弯，白模 · 低位追车，F1019" width="1280" height="640">
-              <span class="stage-tag"><b>白模</b>低位追车</span>
+            <a class="still" href="web/stills/so-1019-rig-clay.webp" aria-label="Enlarge Sonoma · T6, Carousel exit, Clay · Low chase, F1019">
+              <img loading="lazy" decoding="async" src="web/stills/so-1019-rig-clay.webp" alt="Sonoma · T6, Carousel exit, Clay · Low chase, F1019" width="1280" height="640">
+              <span class="stage-tag"><b>Clay</b>Low chase</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-1019-rig-render.webp" aria-label="放大Sonoma · T6，Carousel 出弯，渲染 · 低位追车，F1019">
-              <img loading="lazy" decoding="async" src="web/stills/so-1019-rig-render.webp" alt="Sonoma · T6，Carousel 出弯，渲染 · 低位追车，F1019" width="1280" height="640">
-              <span class="stage-tag"><b>渲染</b>低位追车</span>
+            <a class="still" href="web/stills/so-1019-rig-render.webp" aria-label="Enlarge Sonoma · T6, Carousel exit, Render · Low chase, F1019">
+              <img loading="lazy" decoding="async" src="web/stills/so-1019-rig-render.webp" alt="Sonoma · T6, Carousel exit, Render · Low chase, F1019" width="1280" height="640">
+              <span class="stage-tag"><b>Render</b>Low chase</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">49 mm</span><p>镜头沿行驶路线跟随，车身转动时相机不跟着一起转。对照尾翼和路缘能看清车头朝向，单帧无法确定侧滑角。</p><a class="motion-link" href="web/motion/carousel.mp4" data-sync="carousel" data-freeze="1019" aria-label="从Sonoma · T6，Carousel 出弯的低位追车查看七秒同步对照"><svg aria-hidden="true"><use href="#go"/></svg>同步回放 · 7 秒</a></div>
+          <div class="commentary"><span class="glass">49 mm</span><p>The camera follows the path without inheriting every change in body yaw. The wing and road edge give a visual reference. A single frame cannot establish a slip angle.</p><a class="motion-link" href="web/motion/carousel.mp4" data-sync="carousel" data-freeze="1019" aria-label="Replay seven seconds at Sonoma · T6, Carousel exit, Low chase"><svg aria-hidden="true"><use href="#go"/></svg>Sync replay · 7 s</a></div>
         </div>
-        <div class="shot-set" id="so-1019-front" data-group="front" data-label="前摄" data-lens="20">
+        <div class="shot-set" id="so-1019-front" data-group="front" data-label="Onboard" data-lens="20">
           <div class="trio">
-            <a class="still" href="web/stills/so-1019-real.webp" aria-label="放大Sonoma · T6，Carousel 出弯，实拍 · 车载前摄，F1019">
-              <img loading="lazy" decoding="async" src="web/stills/so-1019-real.webp" alt="Sonoma · T6，Carousel 出弯，实拍 · 车载前摄，F1019" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/so-1019-real.webp" aria-label="Enlarge Sonoma · T6, Carousel exit, Real · Onboard, F1019">
+              <img loading="lazy" decoding="async" src="web/stills/so-1019-real.webp" alt="Sonoma · T6, Carousel exit, Real · Onboard, F1019" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-1019-front-clay.webp" aria-label="放大Sonoma · T6，Carousel 出弯，白模 · 前摄，F1019">
-              <img loading="lazy" decoding="async" src="web/stills/so-1019-front-clay.webp" alt="Sonoma · T6，Carousel 出弯，白模 · 前摄，F1019" width="1280" height="720">
-              <span class="stage-tag"><b>白模</b>前摄</span>
+            <a class="still" href="web/stills/so-1019-front-clay.webp" aria-label="Enlarge Sonoma · T6, Carousel exit, Clay · Onboard, F1019">
+              <img loading="lazy" decoding="async" src="web/stills/so-1019-front-clay.webp" alt="Sonoma · T6, Carousel exit, Clay · Onboard, F1019" width="1280" height="720">
+              <span class="stage-tag"><b>Clay</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-1019-front-render.webp" aria-label="放大Sonoma · T6，Carousel 出弯，渲染 · 前摄，F1019">
-              <img loading="lazy" decoding="async" src="web/stills/so-1019-front-render.webp" alt="Sonoma · T6，Carousel 出弯，渲染 · 前摄，F1019" width="1280" height="720">
-              <span class="stage-tag"><b>渲染</b>前摄</span>
+            <a class="still" href="web/stills/so-1019-front-render.webp" aria-label="Enlarge Sonoma · T6, Carousel exit, Render · Onboard, F1019">
+              <img loading="lazy" decoding="async" src="web/stills/so-1019-front-render.webp" alt="Sonoma · T6, Carousel exit, Render · Onboard, F1019" width="1280" height="720">
+              <span class="stage-tag"><b>Render</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">20 mm</span><p>左边的草坡遮住了弯道出口。观察树丛、黑色防护墙和左侧白线在画面中的交点。</p><a class="motion-link" href="web/motion/carousel.mp4" data-sync="carousel" data-freeze="1019" aria-label="从Sonoma · T6，Carousel 出弯的前摄查看七秒同步对照"><svg aria-hidden="true"><use href="#go"/></svg>同步回放 · 7 秒</a></div>
+          <div class="commentary"><span class="glass">20 mm</span><p>The bank hides the exit. Compare where the bushes, the dark barrier and the left edge line meet.</p><a class="motion-link" href="web/motion/carousel.mp4" data-sync="carousel" data-freeze="1019" aria-label="Replay seven seconds at Sonoma · T6, Carousel exit, Onboard"><svg aria-hidden="true"><use href="#go"/></svg>Sync replay · 7 s</a></div>
         </div>
       </article>
       <article class="moment" id="ls-1468" data-track="ls" aria-labelledby="ls-1468-name">
         <header class="shot-head">
           <div>
-            <h3 id="ls-1468-name"><span>Laguna Seca · T8</span> Corkscrew 螺旋弯</h3>
+            <h3 id="ls-1468-name"><span>Laguna Seca · T8</span> The Corkscrew</h3>
             <div class="timing"><span>F1468</span> <span>61.125 s</span></div>
           </div>
-          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="拉帘对照，Laguna Seca · T8，Corkscrew 螺旋弯"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="Compare, Laguna Seca · T8, The Corkscrew"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="ls-1468-rig" data-group="air" data-label="垂直俯拍" data-lens="31">
+        <div class="shot-set" id="ls-1468-rig" data-group="air" data-label="Overhead" data-lens="31">
           <div class="trio">
-            <a class="still" href="web/stills/ls-1468-real.webp" aria-label="放大Laguna Seca · T8，Corkscrew 螺旋弯，实拍 · 车载前摄，F1468">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1468-real.webp" alt="Laguna Seca · T8，Corkscrew 螺旋弯，实拍 · 车载前摄，F1468" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/ls-1468-real.webp" aria-label="Enlarge Laguna Seca · T8, The Corkscrew, Real · Onboard, F1468">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1468-real.webp" alt="Laguna Seca · T8, The Corkscrew, Real · Onboard, F1468" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1468-rig-clay.webp" aria-label="放大Laguna Seca · T8，Corkscrew 螺旋弯，白模 · 垂直俯拍，F1468">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1468-rig-clay.webp" alt="Laguna Seca · T8，Corkscrew 螺旋弯，白模 · 垂直俯拍，F1468" width="1280" height="640">
-              <span class="stage-tag"><b>白模</b>垂直俯拍</span>
+            <a class="still" href="web/stills/ls-1468-rig-clay.webp" aria-label="Enlarge Laguna Seca · T8, The Corkscrew, Clay · Overhead, F1468">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1468-rig-clay.webp" alt="Laguna Seca · T8, The Corkscrew, Clay · Overhead, F1468" width="1280" height="640">
+              <span class="stage-tag"><b>Clay</b>Overhead</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1468-rig-render.webp" aria-label="放大Laguna Seca · T8，Corkscrew 螺旋弯，渲染 · 垂直俯拍，F1468">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1468-rig-render.webp" alt="Laguna Seca · T8，Corkscrew 螺旋弯，渲染 · 垂直俯拍，F1468" width="1280" height="640">
-              <span class="stage-tag"><b>渲染</b>垂直俯拍</span>
+            <a class="still" href="web/stills/ls-1468-rig-render.webp" aria-label="Enlarge Laguna Seca · T8, The Corkscrew, Render · Overhead, F1468">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1468-rig-render.webp" alt="Laguna Seca · T8, The Corkscrew, Render · Overhead, F1468" width="1280" height="640">
+              <span class="stage-tag"><b>Render</b>Overhead</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">31 mm</span><p>前摄越过坡顶时，下一段路被坡度挡住了。垂直俯拍把两个弯心放进同一张图里，能看清左转接右转的路线。</p></div>
+          <div class="commentary"><span class="glass">31 mm</span><p>The crest hides the next section from the driver. The overhead view puts both apexes in one frame.</p></div>
         </div>
       </article>
       <article class="moment" id="so-0985" data-track="so" aria-labelledby="so-0985-name">
         <header class="shot-head">
           <div>
-            <h3 id="so-0985-name"><span>Sonoma · T6</span> Carousel 弯心</h3>
+            <h3 id="so-0985-name"><span>Sonoma · T6</span> Carousel apex</h3>
             <div class="timing"><span>F0985</span> <span>41.000 s</span></div>
           </div>
-          <div class="shot-tools" hidden><div class="angle-switch" role="group" aria-label="切换Sonoma · T6的虚拟机位"><button type="button" aria-controls="so-0985-front" data-angle="front">前摄</button><button type="button" aria-controls="so-0985-rig" data-angle="rig">高位俯跟</button></div><button type="button" class="loupe" aria-label="拉帘对照，Sonoma · T6，Carousel 弯心"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><div class="angle-switch" role="group" aria-label="Change camera at Sonoma · T6"><button type="button" aria-controls="so-0985-front" data-angle="front">Onboard</button><button type="button" aria-controls="so-0985-rig" data-angle="rig">High chase</button></div><button type="button" class="loupe" aria-label="Compare, Sonoma · T6, Carousel apex"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="so-0985-front" data-group="front" data-label="前摄" data-lens="20">
+        <div class="shot-set" id="so-0985-front" data-group="front" data-label="Onboard" data-lens="20">
           <div class="trio">
-            <a class="still" href="web/stills/so-0985-real.webp" aria-label="放大Sonoma · T6，Carousel 弯心，实拍 · 车载前摄，F0985">
-              <img loading="lazy" decoding="async" src="web/stills/so-0985-real.webp" alt="Sonoma · T6，Carousel 弯心，实拍 · 车载前摄，F0985" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/so-0985-real.webp" aria-label="Enlarge Sonoma · T6, Carousel apex, Real · Onboard, F0985">
+              <img loading="lazy" decoding="async" src="web/stills/so-0985-real.webp" alt="Sonoma · T6, Carousel apex, Real · Onboard, F0985" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-0985-front-clay.webp" aria-label="放大Sonoma · T6，Carousel 弯心，白模 · 前摄，F0985">
-              <img loading="lazy" decoding="async" src="web/stills/so-0985-front-clay.webp" alt="Sonoma · T6，Carousel 弯心，白模 · 前摄，F0985" width="1280" height="720">
-              <span class="stage-tag"><b>白模</b>前摄</span>
+            <a class="still" href="web/stills/so-0985-front-clay.webp" aria-label="Enlarge Sonoma · T6, Carousel apex, Clay · Onboard, F0985">
+              <img loading="lazy" decoding="async" src="web/stills/so-0985-front-clay.webp" alt="Sonoma · T6, Carousel apex, Clay · Onboard, F0985" width="1280" height="720">
+              <span class="stage-tag"><b>Clay</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-0985-front-render.webp" aria-label="放大Sonoma · T6，Carousel 弯心，渲染 · 前摄，F0985">
-              <img loading="lazy" decoding="async" src="web/stills/so-0985-front-render.webp" alt="Sonoma · T6，Carousel 弯心，渲染 · 前摄，F0985" width="1280" height="720">
-              <span class="stage-tag"><b>渲染</b>前摄</span>
+            <a class="still" href="web/stills/so-0985-front-render.webp" aria-label="Enlarge Sonoma · T6, Carousel apex, Render · Onboard, F0985">
+              <img loading="lazy" decoding="async" src="web/stills/so-0985-front-render.webp" alt="Sonoma · T6, Carousel apex, Render · Onboard, F0985" width="1280" height="720">
+              <span class="stage-tag"><b>Render</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">20 mm</span><p>沿内侧红白路肩看弧线，再看外侧白墙从哪里开始露出。实拍与模拟的天气不同，几何位置比明暗更适合做参照。</p><a class="motion-link" href="web/motion/carousel.mp4" data-sync="carousel" data-freeze="985" aria-label="从Sonoma · T6，Carousel 弯心的前摄查看七秒同步对照"><svg aria-hidden="true"><use href="#go"/></svg>同步回放 · 7 秒</a></div>
+          <div class="commentary"><span class="glass">20 mm</span><p>Compare the inside kerb and the start of the outside wall. Conditions differ between the two views, so geometry is a better reference than brightness.</p><a class="motion-link" href="web/motion/carousel.mp4" data-sync="carousel" data-freeze="985" aria-label="Replay seven seconds at Sonoma · T6, Carousel apex, Onboard"><svg aria-hidden="true"><use href="#go"/></svg>Sync replay · 7 s</a></div>
         </div>
-        <div class="shot-set" id="so-0985-rig" data-group="air" data-label="高位俯跟" data-lens="37">
+        <div class="shot-set" id="so-0985-rig" data-group="air" data-label="High chase" data-lens="37">
           <div class="trio">
-            <a class="still" href="web/stills/so-0985-real.webp" aria-label="放大Sonoma · T6，Carousel 弯心，实拍 · 车载前摄，F0985">
-              <img loading="lazy" decoding="async" src="web/stills/so-0985-real.webp" alt="Sonoma · T6，Carousel 弯心，实拍 · 车载前摄，F0985" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/so-0985-real.webp" aria-label="Enlarge Sonoma · T6, Carousel apex, Real · Onboard, F0985">
+              <img loading="lazy" decoding="async" src="web/stills/so-0985-real.webp" alt="Sonoma · T6, Carousel apex, Real · Onboard, F0985" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-0985-rig-clay.webp" aria-label="放大Sonoma · T6，Carousel 弯心，白模 · 高位俯跟，F0985">
-              <img loading="lazy" decoding="async" src="web/stills/so-0985-rig-clay.webp" alt="Sonoma · T6，Carousel 弯心，白模 · 高位俯跟，F0985" width="1280" height="640">
-              <span class="stage-tag"><b>白模</b>高位俯跟</span>
+            <a class="still" href="web/stills/so-0985-rig-clay.webp" aria-label="Enlarge Sonoma · T6, Carousel apex, Clay · High chase, F0985">
+              <img loading="lazy" decoding="async" src="web/stills/so-0985-rig-clay.webp" alt="Sonoma · T6, Carousel apex, Clay · High chase, F0985" width="1280" height="640">
+              <span class="stage-tag"><b>Clay</b>High chase</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-0985-rig-render.webp" aria-label="放大Sonoma · T6，Carousel 弯心，渲染 · 高位俯跟，F0985">
-              <img loading="lazy" decoding="async" src="web/stills/so-0985-rig-render.webp" alt="Sonoma · T6，Carousel 弯心，渲染 · 高位俯跟，F0985" width="1280" height="640">
-              <span class="stage-tag"><b>渲染</b>高位俯跟</span>
+            <a class="still" href="web/stills/so-0985-rig-render.webp" aria-label="Enlarge Sonoma · T6, Carousel apex, Render · High chase, F0985">
+              <img loading="lazy" decoding="async" src="web/stills/so-0985-rig-render.webp" alt="Sonoma · T6, Carousel apex, Render · High chase, F0985" width="1280" height="640">
+              <span class="stage-tag"><b>Render</b>High chase</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">37 mm</span><p>从车顶上方往下看，车身和左侧路肩之间的空隙一目了然。白模去掉了车漆和投影，方便先核对横向位置。</p><a class="motion-link" href="web/motion/carousel.mp4" data-sync="carousel" data-freeze="985" aria-label="从Sonoma · T6，Carousel 弯心的高位俯跟查看七秒同步对照"><svg aria-hidden="true"><use href="#go"/></svg>同步回放 · 7 秒</a></div>
+          <div class="commentary"><span class="glass">37 mm</span><p>From above, look at the gap between the body and the left kerb. The clay pass makes the edge easy to read without reflections or shadows.</p><a class="motion-link" href="web/motion/carousel.mp4" data-sync="carousel" data-freeze="985" aria-label="Replay seven seconds at Sonoma · T6, Carousel apex, High chase"><svg aria-hidden="true"><use href="#go"/></svg>Sync replay · 7 s</a></div>
         </div>
       </article>
       <article class="moment" id="ls-0193" data-track="ls" aria-labelledby="ls-0193-name">
         <header class="shot-head">
           <div>
-            <h3 id="ls-0193-name"><span>Laguna Seca · T2</span> Andretti 发卡弯</h3>
+            <h3 id="ls-0193-name"><span>Laguna Seca · T2</span> Andretti Hairpin</h3>
             <div class="timing"><span>F0193</span> <span>08.000 s</span></div>
           </div>
-          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="拉帘对照，Laguna Seca · T2，Andretti 发卡弯"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="Compare, Laguna Seca · T2, Andretti Hairpin"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="ls-0193-front" data-group="front" data-label="前摄" data-lens="20.1">
+        <div class="shot-set" id="ls-0193-front" data-group="front" data-label="Onboard" data-lens="20.1">
           <div class="trio">
-            <a class="still" href="web/stills/ls-0193-real.webp" aria-label="放大Laguna Seca · T2，Andretti 发卡弯，实拍 · 车载前摄，F0193">
-              <img loading="lazy" decoding="async" src="web/stills/ls-0193-real.webp" alt="Laguna Seca · T2，Andretti 发卡弯，实拍 · 车载前摄，F0193" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/ls-0193-real.webp" aria-label="Enlarge Laguna Seca · T2, Andretti Hairpin, Real · Onboard, F0193">
+              <img loading="lazy" decoding="async" src="web/stills/ls-0193-real.webp" alt="Laguna Seca · T2, Andretti Hairpin, Real · Onboard, F0193" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-0193-front-clay.webp" aria-label="放大Laguna Seca · T2，Andretti 发卡弯，白模 · 前摄，F0193">
-              <img loading="lazy" decoding="async" src="web/stills/ls-0193-front-clay.webp" alt="Laguna Seca · T2，Andretti 发卡弯，白模 · 前摄，F0193" width="1280" height="640">
-              <span class="stage-tag"><b>白模</b>前摄</span>
+            <a class="still" href="web/stills/ls-0193-front-clay.webp" aria-label="Enlarge Laguna Seca · T2, Andretti Hairpin, Clay · Onboard, F0193">
+              <img loading="lazy" decoding="async" src="web/stills/ls-0193-front-clay.webp" alt="Laguna Seca · T2, Andretti Hairpin, Clay · Onboard, F0193" width="1280" height="640">
+              <span class="stage-tag"><b>Clay</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-0193-front-render.webp" aria-label="放大Laguna Seca · T2，Andretti 发卡弯，渲染 · 前摄，F0193">
-              <img loading="lazy" decoding="async" src="web/stills/ls-0193-front-render.webp" alt="Laguna Seca · T2，Andretti 发卡弯，渲染 · 前摄，F0193" width="1280" height="640">
-              <span class="stage-tag"><b>渲染</b>前摄</span>
+            <a class="still" href="web/stills/ls-0193-front-render.webp" aria-label="Enlarge Laguna Seca · T2, Andretti Hairpin, Render · Onboard, F0193">
+              <img loading="lazy" decoding="async" src="web/stills/ls-0193-front-render.webp" alt="Laguna Seca · T2, Andretti Hairpin, Render · Onboard, F0193" width="1280" height="640">
+              <span class="stage-tag"><b>Render</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">20.1 mm</span><p>看红白路肩左边的绿色缓冲带和黄色凸台。白模保留这些颜色，方便核对弯心位置和缓冲带宽度。</p></div>
+          <div class="commentary"><span class="glass">20.1 mm</span><p>Look at the green runoff and yellow strip beside the red and white kerb. The clay pass preserves their colors for checking position and width.</p></div>
         </div>
       </article>
       <article class="moment" id="ls-0284" data-track="ls" aria-labelledby="ls-0284-name">
         <header class="shot-head">
           <div>
-            <h3 id="ls-0284-name"><span>Laguna Seca · T2</span> 第二弯心</h3>
+            <h3 id="ls-0284-name"><span>Laguna Seca · T2</span> Second apex</h3>
             <div class="timing"><span>F0284</span> <span>11.792 s</span></div>
           </div>
-          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="拉帘对照，Laguna Seca · T2，第二弯心"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="Compare, Laguna Seca · T2, Second apex"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="ls-0284-rig" data-group="pan" data-label="弯外摇摄" data-lens="68">
+        <div class="shot-set" id="ls-0284-rig" data-group="pan" data-label="Trackside pan" data-lens="68">
           <div class="trio">
-            <a class="still" href="web/stills/ls-0284-real.webp" aria-label="放大Laguna Seca · T2，第二弯心，实拍 · 车载前摄，F0284">
-              <img loading="lazy" decoding="async" src="web/stills/ls-0284-real.webp" alt="Laguna Seca · T2，第二弯心，实拍 · 车载前摄，F0284" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/ls-0284-real.webp" aria-label="Enlarge Laguna Seca · T2, Second apex, Real · Onboard, F0284">
+              <img loading="lazy" decoding="async" src="web/stills/ls-0284-real.webp" alt="Laguna Seca · T2, Second apex, Real · Onboard, F0284" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-0284-rig-clay.webp" aria-label="放大Laguna Seca · T2，第二弯心，白模 · 弯外摇摄，F0284">
-              <img loading="lazy" decoding="async" src="web/stills/ls-0284-rig-clay.webp" alt="Laguna Seca · T2，第二弯心，白模 · 弯外摇摄，F0284" width="1280" height="640">
-              <span class="stage-tag"><b>白模</b>弯外摇摄</span>
+            <a class="still" href="web/stills/ls-0284-rig-clay.webp" aria-label="Enlarge Laguna Seca · T2, Second apex, Clay · Trackside pan, F0284">
+              <img loading="lazy" decoding="async" src="web/stills/ls-0284-rig-clay.webp" alt="Laguna Seca · T2, Second apex, Clay · Trackside pan, F0284" width="1280" height="640">
+              <span class="stage-tag"><b>Clay</b>Trackside pan</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-0284-rig-render.webp" aria-label="放大Laguna Seca · T2，第二弯心，渲染 · 弯外摇摄，F0284">
-              <img loading="lazy" decoding="async" src="web/stills/ls-0284-rig-render.webp" alt="Laguna Seca · T2，第二弯心，渲染 · 弯外摇摄，F0284" width="1280" height="640">
-              <span class="stage-tag"><b>渲染</b>弯外摇摄</span>
+            <a class="still" href="web/stills/ls-0284-rig-render.webp" aria-label="Enlarge Laguna Seca · T2, Second apex, Render · Trackside pan, F0284">
+              <img loading="lazy" decoding="async" src="web/stills/ls-0284-rig-render.webp" alt="Laguna Seca · T2, Second apex, Render · Trackside pan, F0284" width="1280" height="640">
+              <span class="stage-tag"><b>Render</b>Trackside pan</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">68 mm</span><p>先看前摄里的内侧路缘，再看侧面的两个轮心。横向摇摄把前后轮和黄色凸台放进同一画面。</p></div>
+          <div class="commentary"><span class="glass">68 mm</span><p>Find the inside kerb in the onboard image. The side view shows the two wheel centers and the yellow strip together.</p></div>
         </div>
       </article>
       <article class="moment" id="ls-0345" data-track="ls" aria-labelledby="ls-0345-name">
         <header class="shot-head">
           <div>
-            <h3 id="ls-0345-name"><span>Laguna Seca · T2–3</span> 出弯外抛</h3>
+            <h3 id="ls-0345-name"><span>Laguna Seca · T2–3</span> Track out</h3>
             <div class="timing"><span>F0345</span> <span>14.333 s</span></div>
           </div>
-          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="拉帘对照，Laguna Seca · T2–3，出弯外抛"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="Compare, Laguna Seca · T2–3, Track out"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="ls-0345-rig" data-group="close" data-label="右后轮跟拍" data-lens="32">
+        <div class="shot-set" id="ls-0345-rig" data-group="close" data-label="Right rear" data-lens="32">
           <div class="trio">
-            <a class="still" href="web/stills/ls-0345-real.webp" aria-label="放大Laguna Seca · T2–3，出弯外抛，实拍 · 车载前摄，F0345">
-              <img loading="lazy" decoding="async" src="web/stills/ls-0345-real.webp" alt="Laguna Seca · T2–3，出弯外抛，实拍 · 车载前摄，F0345" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/ls-0345-real.webp" aria-label="Enlarge Laguna Seca · T2–3, Track out, Real · Onboard, F0345">
+              <img loading="lazy" decoding="async" src="web/stills/ls-0345-real.webp" alt="Laguna Seca · T2–3, Track out, Real · Onboard, F0345" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-0345-rig-clay.webp" aria-label="放大Laguna Seca · T2–3，出弯外抛，白模 · 右后轮跟拍，F0345">
-              <img loading="lazy" decoding="async" src="web/stills/ls-0345-rig-clay.webp" alt="Laguna Seca · T2–3，出弯外抛，白模 · 右后轮跟拍，F0345" width="1280" height="640">
-              <span class="stage-tag"><b>白模</b>右后轮跟拍</span>
+            <a class="still" href="web/stills/ls-0345-rig-clay.webp" aria-label="Enlarge Laguna Seca · T2–3, Track out, Clay · Right rear, F0345">
+              <img loading="lazy" decoding="async" src="web/stills/ls-0345-rig-clay.webp" alt="Laguna Seca · T2–3, Track out, Clay · Right rear, F0345" width="1280" height="640">
+              <span class="stage-tag"><b>Clay</b>Right rear</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-0345-rig-render.webp" aria-label="放大Laguna Seca · T2–3，出弯外抛，渲染 · 右后轮跟拍，F0345">
-              <img loading="lazy" decoding="async" src="web/stills/ls-0345-rig-render.webp" alt="Laguna Seca · T2–3，出弯外抛，渲染 · 右后轮跟拍，F0345" width="1280" height="640">
-              <span class="stage-tag"><b>渲染</b>右后轮跟拍</span>
+            <a class="still" href="web/stills/ls-0345-rig-render.webp" aria-label="Enlarge Laguna Seca · T2–3, Track out, Render · Right rear, F0345">
+              <img loading="lazy" decoding="async" src="web/stills/ls-0345-rig-render.webp" alt="Laguna Seca · T2–3, Track out, Render · Right rear, F0345" width="1280" height="640">
+              <span class="stage-tag"><b>Render</b>Right rear</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">32 mm</span><p>右侧路肩在前摄里由近及远延伸。低机位能看清后轮落在红白带上的位置，成片还能看到轮圈和地面的运动模糊。</p></div>
+          <div class="commentary"><span class="glass">32 mm</span><p>The right kerb stretches into the distance in the onboard shot. From behind, the contact patch is visible against the stripes. The final pass adds motion blur.</p></div>
         </div>
       </article>
       <article class="moment" id="ls-0811" data-track="ls" aria-labelledby="ls-0811-name">
         <header class="shot-head">
           <div>
-            <h3 id="ls-0811-name"><span>Laguna Seca · B3</span> 制动区</h3>
+            <h3 id="ls-0811-name"><span>Laguna Seca · B3</span> Braking zone</h3>
             <div class="timing"><span>F0811</span> <span>33.750 s</span></div>
           </div>
-          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="拉帘对照，Laguna Seca · B3，制动区"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="Compare, Laguna Seca · B3, Braking zone"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="ls-0811-rig" data-group="head" data-label="迎面回拍" data-lens="54">
+        <div class="shot-set" id="ls-0811-rig" data-group="head" data-label="Looking back" data-lens="54">
           <div class="trio">
-            <a class="still" href="web/stills/ls-0811-real.webp" aria-label="放大Laguna Seca · B3，制动区，实拍 · 车载前摄，F0811">
-              <img loading="lazy" decoding="async" src="web/stills/ls-0811-real.webp" alt="Laguna Seca · B3，制动区，实拍 · 车载前摄，F0811" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/ls-0811-real.webp" aria-label="Enlarge Laguna Seca · B3, Braking zone, Real · Onboard, F0811">
+              <img loading="lazy" decoding="async" src="web/stills/ls-0811-real.webp" alt="Laguna Seca · B3, Braking zone, Real · Onboard, F0811" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-0811-rig-clay.webp" aria-label="放大Laguna Seca · B3，制动区，白模 · 迎面回拍，F0811">
-              <img loading="lazy" decoding="async" src="web/stills/ls-0811-rig-clay.webp" alt="Laguna Seca · B3，制动区，白模 · 迎面回拍，F0811" width="1280" height="640">
-              <span class="stage-tag"><b>白模</b>迎面回拍</span>
+            <a class="still" href="web/stills/ls-0811-rig-clay.webp" aria-label="Enlarge Laguna Seca · B3, Braking zone, Clay · Looking back, F0811">
+              <img loading="lazy" decoding="async" src="web/stills/ls-0811-rig-clay.webp" alt="Laguna Seca · B3, Braking zone, Clay · Looking back, F0811" width="1280" height="640">
+              <span class="stage-tag"><b>Clay</b>Looking back</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-0811-rig-render.webp" aria-label="放大Laguna Seca · B3，制动区，渲染 · 迎面回拍，F0811">
-              <img loading="lazy" decoding="async" src="web/stills/ls-0811-rig-render.webp" alt="Laguna Seca · B3，制动区，渲染 · 迎面回拍，F0811" width="1280" height="640">
-              <span class="stage-tag"><b>渲染</b>迎面回拍</span>
+            <a class="still" href="web/stills/ls-0811-rig-render.webp" aria-label="Enlarge Laguna Seca · B3, Braking zone, Render · Looking back, F0811">
+              <img loading="lazy" decoding="async" src="web/stills/ls-0811-rig-render.webp" alt="Laguna Seca · B3, Braking zone, Render · Looking back, F0811" width="1280" height="640">
+              <span class="stage-tag"><b>Render</b>Looking back</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">54 mm</span><p>相机移到车前往回拍，实拍右侧的红白路肩出现在画面左边。对照路肩和围栏，先弄清行驶方向。</p></div>
+          <div class="commentary"><span class="glass">54 mm</span><p>The virtual camera faces the approaching Supra. The right-hand kerb in the onboard image now appears on the left.</p></div>
         </div>
       </article>
       <article class="moment" id="ls-1040" data-track="ls" aria-labelledby="ls-1040-name">
         <header class="shot-head">
           <div>
-            <h3 id="ls-1040-name"><span>Laguna Seca · T5–6</span> 上坡直道</h3>
+            <h3 id="ls-1040-name"><span>Laguna Seca · T5–6</span> Uphill straight</h3>
             <div class="timing"><span>F1040</span> <span>43.292 s</span></div>
           </div>
-          <div class="shot-tools" hidden><div class="angle-switch" role="group" aria-label="切换Laguna Seca · T5–6的虚拟机位"><button type="button" aria-controls="ls-1040-rig" data-angle="rig">车侧并行</button><button type="button" aria-controls="ls-1040-front" data-angle="front">前摄</button></div><button type="button" class="loupe" aria-label="拉帘对照，Laguna Seca · T5–6，上坡直道"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><div class="angle-switch" role="group" aria-label="Change camera at Laguna Seca · T5–6"><button type="button" aria-controls="ls-1040-rig" data-angle="rig">Side tracking</button><button type="button" aria-controls="ls-1040-front" data-angle="front">Onboard</button></div><button type="button" class="loupe" aria-label="Compare, Laguna Seca · T5–6, Uphill straight"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="ls-1040-rig" data-group="pan" data-label="车侧并行" data-lens="48">
+        <div class="shot-set" id="ls-1040-rig" data-group="pan" data-label="Side tracking" data-lens="48">
           <div class="trio">
-            <a class="still" href="web/stills/ls-1040-real.webp" aria-label="放大Laguna Seca · T5–6，上坡直道，实拍 · 车载前摄，F1040">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1040-real.webp" alt="Laguna Seca · T5–6，上坡直道，实拍 · 车载前摄，F1040" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/ls-1040-real.webp" aria-label="Enlarge Laguna Seca · T5–6, Uphill straight, Real · Onboard, F1040">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1040-real.webp" alt="Laguna Seca · T5–6, Uphill straight, Real · Onboard, F1040" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1040-rig-clay.webp" aria-label="放大Laguna Seca · T5–6，上坡直道，白模 · 车侧并行，F1040">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1040-rig-clay.webp" alt="Laguna Seca · T5–6，上坡直道，白模 · 车侧并行，F1040" width="1280" height="640">
-              <span class="stage-tag"><b>白模</b>车侧并行</span>
+            <a class="still" href="web/stills/ls-1040-rig-clay.webp" aria-label="Enlarge Laguna Seca · T5–6, Uphill straight, Clay · Side tracking, F1040">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1040-rig-clay.webp" alt="Laguna Seca · T5–6, Uphill straight, Clay · Side tracking, F1040" width="1280" height="640">
+              <span class="stage-tag"><b>Clay</b>Side tracking</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1040-rig-render.webp" aria-label="放大Laguna Seca · T5–6，上坡直道，渲染 · 车侧并行，F1040">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1040-rig-render.webp" alt="Laguna Seca · T5–6，上坡直道，渲染 · 车侧并行，F1040" width="1280" height="640">
-              <span class="stage-tag"><b>渲染</b>车侧并行</span>
+            <a class="still" href="web/stills/ls-1040-rig-render.webp" aria-label="Enlarge Laguna Seca · T5–6, Uphill straight, Render · Side tracking, F1040">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1040-rig-render.webp" alt="Laguna Seca · T5–6, Uphill straight, Render · Side tracking, F1040" width="1280" height="640">
+              <span class="stage-tag"><b>Render</b>Side tracking</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">48 mm</span><p>相机与车并行，轮心和侧裙在白模里很清楚。成片里车门上的号码依旧清晰，后方的护栏已经拉成了线。</p><a class="motion-link" href="web/motion/vp.mp4" data-sync="vp" data-freeze="1040" aria-label="从Laguna Seca · T5–6，上坡直道的车侧并行查看七秒同步对照"><svg aria-hidden="true"><use href="#go"/></svg>同步回放 · 7 秒</a></div>
+          <div class="commentary"><span class="glass">48 mm</span><p>Check the wheel centers and side skirt in the clay pass. In the final pass the door number stays sharp as the barrier streaks past.</p><a class="motion-link" href="web/motion/vp.mp4" data-sync="vp" data-freeze="1040" aria-label="Replay seven seconds at Laguna Seca · T5–6, Uphill straight, Side tracking"><svg aria-hidden="true"><use href="#go"/></svg>Sync replay · 7 s</a></div>
         </div>
-        <div class="shot-set" id="ls-1040-front" data-group="front" data-label="前摄" data-lens="20.1">
+        <div class="shot-set" id="ls-1040-front" data-group="front" data-label="Onboard" data-lens="20.1">
           <div class="trio">
-            <a class="still" href="web/stills/ls-1040-real.webp" aria-label="放大Laguna Seca · T5–6，上坡直道，实拍 · 车载前摄，F1040">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1040-real.webp" alt="Laguna Seca · T5–6，上坡直道，实拍 · 车载前摄，F1040" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/ls-1040-real.webp" aria-label="Enlarge Laguna Seca · T5–6, Uphill straight, Real · Onboard, F1040">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1040-real.webp" alt="Laguna Seca · T5–6, Uphill straight, Real · Onboard, F1040" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1040-front-clay.webp" aria-label="放大Laguna Seca · T5–6，上坡直道，白模 · 前摄，F1040">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1040-front-clay.webp" alt="Laguna Seca · T5–6，上坡直道，白模 · 前摄，F1040" width="1280" height="720">
-              <span class="stage-tag"><b>白模</b>前摄</span>
+            <a class="still" href="web/stills/ls-1040-front-clay.webp" aria-label="Enlarge Laguna Seca · T5–6, Uphill straight, Clay · Onboard, F1040">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1040-front-clay.webp" alt="Laguna Seca · T5–6, Uphill straight, Clay · Onboard, F1040" width="1280" height="720">
+              <span class="stage-tag"><b>Clay</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1040-front-render.webp" aria-label="放大Laguna Seca · T5–6，上坡直道，渲染 · 前摄，F1040">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1040-front-render.webp" alt="Laguna Seca · T5–6，上坡直道，渲染 · 前摄，F1040" width="1280" height="720">
-              <span class="stage-tag"><b>渲染</b>前摄</span>
+            <a class="still" href="web/stills/ls-1040-front-render.webp" aria-label="Enlarge Laguna Seca · T5–6, Uphill straight, Render · Onboard, F1040">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1040-front-render.webp" alt="Laguna Seca · T5–6, Uphill straight, Render · Onboard, F1040" width="1280" height="720">
+              <span class="stage-tag"><b>Render</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">20.1 mm</span><p>从坡底看向桥洞。近处红白路肩的位置仍有差异，可以用它检查前摄标定和横向位置。</p><a class="motion-link" href="web/motion/vp.mp4" data-sync="vp" data-freeze="1040" aria-label="从Laguna Seca · T5–6，上坡直道的前摄查看七秒同步对照"><svg aria-hidden="true"><use href="#go"/></svg>同步回放 · 7 秒</a></div>
+          <div class="commentary"><span class="glass">20.1 mm</span><p>Look up the hill toward the bridge. The near kerb still differs in position, a useful clue for checking calibration and lateral placement.</p><a class="motion-link" href="web/motion/vp.mp4" data-sync="vp" data-freeze="1040" aria-label="Replay seven seconds at Laguna Seca · T5–6, Uphill straight, Onboard"><svg aria-hidden="true"><use href="#go"/></svg>Sync replay · 7 s</a></div>
         </div>
       </article>
       <article class="moment" id="ls-1205" data-track="ls" aria-labelledby="ls-1205-name">
         <header class="shot-head">
           <div>
-            <h3 id="ls-1205-name"><span>Laguna Seca · T6</span> 沿坡拉升</h3>
+            <h3 id="ls-1205-name"><span>Laguna Seca · T6</span> Uphill exit</h3>
             <div class="timing"><span>F1205</span> <span>50.167 s</span></div>
           </div>
-          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="拉帘对照，Laguna Seca · T6，沿坡拉升"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="Compare, Laguna Seca · T6, Uphill exit"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="ls-1205-rig" data-group="air" data-label="斜上方跟拍" data-lens="44">
+        <div class="shot-set" id="ls-1205-rig" data-group="air" data-label="Rising chase" data-lens="44">
           <div class="trio">
-            <a class="still" href="web/stills/ls-1205-real.webp" aria-label="放大Laguna Seca · T6，沿坡拉升，实拍 · 车载前摄，F1205">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1205-real.webp" alt="Laguna Seca · T6，沿坡拉升，实拍 · 车载前摄，F1205" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/ls-1205-real.webp" aria-label="Enlarge Laguna Seca · T6, Uphill exit, Real · Onboard, F1205">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1205-real.webp" alt="Laguna Seca · T6, Uphill exit, Real · Onboard, F1205" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1205-rig-clay.webp" aria-label="放大Laguna Seca · T6，沿坡拉升，白模 · 斜上方跟拍，F1205">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1205-rig-clay.webp" alt="Laguna Seca · T6，沿坡拉升，白模 · 斜上方跟拍，F1205" width="1280" height="640">
-              <span class="stage-tag"><b>白模</b>斜上方跟拍</span>
+            <a class="still" href="web/stills/ls-1205-rig-clay.webp" aria-label="Enlarge Laguna Seca · T6, Uphill exit, Clay · Rising chase, F1205">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1205-rig-clay.webp" alt="Laguna Seca · T6, Uphill exit, Clay · Rising chase, F1205" width="1280" height="640">
+              <span class="stage-tag"><b>Clay</b>Rising chase</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1205-rig-render.webp" aria-label="放大Laguna Seca · T6，沿坡拉升，渲染 · 斜上方跟拍，F1205">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1205-rig-render.webp" alt="Laguna Seca · T6，沿坡拉升，渲染 · 斜上方跟拍，F1205" width="1280" height="640">
-              <span class="stage-tag"><b>渲染</b>斜上方跟拍</span>
+            <a class="still" href="web/stills/ls-1205-rig-render.webp" aria-label="Enlarge Laguna Seca · T6, Uphill exit, Render · Rising chase, F1205">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1205-rig-render.webp" alt="Laguna Seca · T6, Uphill exit, Render · Rising chase, F1205" width="1280" height="640">
+              <span class="stage-tag"><b>Render</b>Rising chase</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">44 mm</span><p>车辆从左侧弯心跑向右侧出口。把相机抬高，观察轮胎轨迹和右侧绿色缓冲带之间的距离。</p></div>
+          <div class="commentary"><span class="glass">44 mm</span><p>As the car tracks out to the right, the higher view reveals the distance to the green strip.</p></div>
         </div>
       </article>
       <article class="moment" id="ls-1518" data-track="ls" aria-labelledby="ls-1518-name">
         <header class="shot-head">
           <div>
-            <h3 id="ls-1518-name"><span>Laguna Seca · T8A</span> 螺旋弯落坡</h3>
+            <h3 id="ls-1518-name"><span>Laguna Seca · T8A</span> Corkscrew descent</h3>
             <div class="timing"><span>F1518</span> <span>63.208 s</span></div>
           </div>
-          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="拉帘对照，Laguna Seca · T8A，螺旋弯落坡"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="Compare, Laguna Seca · T8A, Corkscrew descent"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="ls-1518-rig" data-group="chase" data-label="贴地追车" data-lens="49">
+        <div class="shot-set" id="ls-1518-rig" data-group="chase" data-label="Low chase" data-lens="49">
           <div class="trio">
-            <a class="still" href="web/stills/ls-1518-real.webp" aria-label="放大Laguna Seca · T8A，螺旋弯落坡，实拍 · 车载前摄，F1518">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1518-real.webp" alt="Laguna Seca · T8A，螺旋弯落坡，实拍 · 车载前摄，F1518" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/ls-1518-real.webp" aria-label="Enlarge Laguna Seca · T8A, Corkscrew descent, Real · Onboard, F1518">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1518-real.webp" alt="Laguna Seca · T8A, Corkscrew descent, Real · Onboard, F1518" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1518-rig-clay.webp" aria-label="放大Laguna Seca · T8A，螺旋弯落坡，白模 · 贴地追车，F1518">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1518-rig-clay.webp" alt="Laguna Seca · T8A，螺旋弯落坡，白模 · 贴地追车，F1518" width="1280" height="640">
-              <span class="stage-tag"><b>白模</b>贴地追车</span>
+            <a class="still" href="web/stills/ls-1518-rig-clay.webp" aria-label="Enlarge Laguna Seca · T8A, Corkscrew descent, Clay · Low chase, F1518">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1518-rig-clay.webp" alt="Laguna Seca · T8A, Corkscrew descent, Clay · Low chase, F1518" width="1280" height="640">
+              <span class="stage-tag"><b>Clay</b>Low chase</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1518-rig-render.webp" aria-label="放大Laguna Seca · T8A，螺旋弯落坡，渲染 · 贴地追车，F1518">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1518-rig-render.webp" alt="Laguna Seca · T8A，螺旋弯落坡，渲染 · 贴地追车，F1518" width="1280" height="640">
-              <span class="stage-tag"><b>渲染</b>贴地追车</span>
+            <a class="still" href="web/stills/ls-1518-rig-render.webp" aria-label="Enlarge Laguna Seca · T8A, Corkscrew descent, Render · Low chase, F1518">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1518-rig-render.webp" alt="Laguna Seca · T8A, Corkscrew descent, Render · Low chase, F1518" width="1280" height="640">
+              <span class="stage-tag"><b>Render</b>Low chase</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">49 mm</span><p>对照尾翼上缘、轮胎和远处护墙。贴近路面的相机保留了路面横坡和车身姿态在画面中的夹角。</p></div>
+          <div class="commentary"><span class="glass">49 mm</span><p>Compare the rear wing to the road and the distant barrier. A low camera preserves the apparent angle between the body and the banked surface.</p></div>
         </div>
       </article>
       <article class="moment" id="ls-1820" data-track="ls" aria-labelledby="ls-1820-name">
         <header class="shot-head">
           <div>
-            <h3 id="ls-1820-name"><span>Laguna Seca · T10</span> 右弯切入</h3>
+            <h3 id="ls-1820-name"><span>Laguna Seca · T10</span> Right-hand apex</h3>
             <div class="timing"><span>F1820</span> <span>75.792 s</span></div>
           </div>
-          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="拉帘对照，Laguna Seca · T10，右弯切入"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="Compare, Laguna Seca · T10, Right-hand apex"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="ls-1820-rig" data-group="close" data-label="右前低机位" data-lens="35">
+        <div class="shot-set" id="ls-1820-rig" data-group="close" data-label="Low front right" data-lens="35">
           <div class="trio">
-            <a class="still" href="web/stills/ls-1820-real.webp" aria-label="放大Laguna Seca · T10，右弯切入，实拍 · 车载前摄，F1820">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1820-real.webp" alt="Laguna Seca · T10，右弯切入，实拍 · 车载前摄，F1820" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/ls-1820-real.webp" aria-label="Enlarge Laguna Seca · T10, Right-hand apex, Real · Onboard, F1820">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1820-real.webp" alt="Laguna Seca · T10, Right-hand apex, Real · Onboard, F1820" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1820-rig-clay.webp" aria-label="放大Laguna Seca · T10，右弯切入，白模 · 右前低机位，F1820">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1820-rig-clay.webp" alt="Laguna Seca · T10，右弯切入，白模 · 右前低机位，F1820" width="1280" height="640">
-              <span class="stage-tag"><b>白模</b>右前低机位</span>
+            <a class="still" href="web/stills/ls-1820-rig-clay.webp" aria-label="Enlarge Laguna Seca · T10, Right-hand apex, Clay · Low front right, F1820">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1820-rig-clay.webp" alt="Laguna Seca · T10, Right-hand apex, Clay · Low front right, F1820" width="1280" height="640">
+              <span class="stage-tag"><b>Clay</b>Low front right</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/ls-1820-rig-render.webp" aria-label="放大Laguna Seca · T10，右弯切入，渲染 · 右前低机位，F1820">
-              <img loading="lazy" decoding="async" src="web/stills/ls-1820-rig-render.webp" alt="Laguna Seca · T10，右弯切入，渲染 · 右前低机位，F1820" width="1280" height="640">
-              <span class="stage-tag"><b>渲染</b>右前低机位</span>
+            <a class="still" href="web/stills/ls-1820-rig-render.webp" aria-label="Enlarge Laguna Seca · T10, Right-hand apex, Render · Low front right, F1820">
+              <img loading="lazy" decoding="async" src="web/stills/ls-1820-rig-render.webp" alt="Laguna Seca · T10, Right-hand apex, Render · Low front right, F1820" width="1280" height="640">
+              <span class="stage-tag"><b>Render</b>Low front right</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">35 mm</span><p>近看右前轮经过红白路肩的位置。白模把几个颜色分区保留下来，渲染补上了树影、轮胎阴影和漆面反射。</p></div>
+          <div class="commentary"><span class="glass">35 mm</span><p>Look at the front tire passing over the kerb. The clay pass keeps the color bands, and the final pass adds shadows and reflections.</p></div>
         </div>
       </article>
       <article class="moment" id="so-0104" data-track="so" aria-labelledby="so-0104-name">
         <header class="shot-head">
           <div>
-            <h3 id="so-0104-name"><span>Sonoma · T1</span> 上坡过桥</h3>
+            <h3 id="so-0104-name"><span>Sonoma · T1</span> Uphill bridge</h3>
             <div class="timing"><span>F0104</span> <span>04.292 s</span></div>
           </div>
-          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="拉帘对照，Sonoma · T1，上坡过桥"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="Compare, Sonoma · T1, Uphill bridge"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="so-0104-front" data-group="front" data-label="前摄" data-lens="20">
+        <div class="shot-set" id="so-0104-front" data-group="front" data-label="Onboard" data-lens="20">
           <div class="trio">
-            <a class="still" href="web/stills/so-0104-real.webp" aria-label="放大Sonoma · T1，上坡过桥，实拍 · 车载前摄，F0104">
-              <img loading="lazy" decoding="async" src="web/stills/so-0104-real.webp" alt="Sonoma · T1，上坡过桥，实拍 · 车载前摄，F0104" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/so-0104-real.webp" aria-label="Enlarge Sonoma · T1, Uphill bridge, Real · Onboard, F0104">
+              <img loading="lazy" decoding="async" src="web/stills/so-0104-real.webp" alt="Sonoma · T1, Uphill bridge, Real · Onboard, F0104" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-0104-front-clay.webp" aria-label="放大Sonoma · T1，上坡过桥，白模 · 前摄，F0104">
-              <img loading="lazy" decoding="async" src="web/stills/so-0104-front-clay.webp" alt="Sonoma · T1，上坡过桥，白模 · 前摄，F0104" width="1280" height="720">
-              <span class="stage-tag"><b>白模</b>前摄</span>
+            <a class="still" href="web/stills/so-0104-front-clay.webp" aria-label="Enlarge Sonoma · T1, Uphill bridge, Clay · Onboard, F0104">
+              <img loading="lazy" decoding="async" src="web/stills/so-0104-front-clay.webp" alt="Sonoma · T1, Uphill bridge, Clay · Onboard, F0104" width="1280" height="720">
+              <span class="stage-tag"><b>Clay</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-0104-front-render.webp" aria-label="放大Sonoma · T1，上坡过桥，渲染 · 前摄，F0104">
-              <img loading="lazy" decoding="async" src="web/stills/so-0104-front-render.webp" alt="Sonoma · T1，上坡过桥，渲染 · 前摄，F0104" width="1280" height="720">
-              <span class="stage-tag"><b>渲染</b>前摄</span>
+            <a class="still" href="web/stills/so-0104-front-render.webp" aria-label="Enlarge Sonoma · T1, Uphill bridge, Render · Onboard, F0104">
+              <img loading="lazy" decoding="async" src="web/stills/so-0104-front-render.webp" alt="Sonoma · T1, Uphill bridge, Render · Onboard, F0104" width="1280" height="720">
+              <span class="stage-tag"><b>Render</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">20 mm</span><p>从左侧白墙延伸到天桥下方，核对桥墩的位置和道路上升的角度。再看右边草坡遮住了多少桥面。</p></div>
+          <div class="commentary"><span class="glass">20 mm</span><p>Follow the white wall to the foot of the bridge. Compare the uphill grade and how much of the bridge the grass bank hides.</p></div>
         </div>
       </article>
       <article class="moment" id="so-0618" data-track="so" aria-labelledby="so-0618-name">
         <header class="shot-head">
           <div>
-            <h3 id="so-0618-name"><span>Sonoma · T4</span> 下坡右弯</h3>
+            <h3 id="so-0618-name"><span>Sonoma · T4</span> Downhill right</h3>
             <div class="timing"><span>F0618</span> <span>25.708 s</span></div>
           </div>
-          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="拉帘对照，Sonoma · T4，下坡右弯"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="Compare, Sonoma · T4, Downhill right"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="so-0618-rig" data-group="pan" data-label="高位摇摄" data-lens="64">
+        <div class="shot-set" id="so-0618-rig" data-group="pan" data-label="Elevated pan" data-lens="64">
           <div class="trio">
-            <a class="still" href="web/stills/so-0618-real.webp" aria-label="放大Sonoma · T4，下坡右弯，实拍 · 车载前摄，F0618">
-              <img loading="lazy" decoding="async" src="web/stills/so-0618-real.webp" alt="Sonoma · T4，下坡右弯，实拍 · 车载前摄，F0618" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/so-0618-real.webp" aria-label="Enlarge Sonoma · T4, Downhill right, Real · Onboard, F0618">
+              <img loading="lazy" decoding="async" src="web/stills/so-0618-real.webp" alt="Sonoma · T4, Downhill right, Real · Onboard, F0618" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-0618-rig-clay.webp" aria-label="放大Sonoma · T4，下坡右弯，白模 · 高位摇摄，F0618">
-              <img loading="lazy" decoding="async" src="web/stills/so-0618-rig-clay.webp" alt="Sonoma · T4，下坡右弯，白模 · 高位摇摄，F0618" width="1280" height="640">
-              <span class="stage-tag"><b>白模</b>高位摇摄</span>
+            <a class="still" href="web/stills/so-0618-rig-clay.webp" aria-label="Enlarge Sonoma · T4, Downhill right, Clay · Elevated pan, F0618">
+              <img loading="lazy" decoding="async" src="web/stills/so-0618-rig-clay.webp" alt="Sonoma · T4, Downhill right, Clay · Elevated pan, F0618" width="1280" height="640">
+              <span class="stage-tag"><b>Clay</b>Elevated pan</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-0618-rig-render.webp" aria-label="放大Sonoma · T4，下坡右弯，渲染 · 高位摇摄，F0618">
-              <img loading="lazy" decoding="async" src="web/stills/so-0618-rig-render.webp" alt="Sonoma · T4，下坡右弯，渲染 · 高位摇摄，F0618" width="1280" height="640">
-              <span class="stage-tag"><b>渲染</b>高位摇摄</span>
+            <a class="still" href="web/stills/so-0618-rig-render.webp" aria-label="Enlarge Sonoma · T4, Downhill right, Render · Elevated pan, F0618">
+              <img loading="lazy" decoding="async" src="web/stills/so-0618-rig-render.webp" alt="Sonoma · T4, Downhill right, Render · Elevated pan, F0618" width="1280" height="640">
+              <span class="stage-tag"><b>Render</b>Elevated pan</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">64 mm</span><p>实拍前方的蓝车没有进入这一圈的重建。右侧路肩是共同参照，侧面可以看到 159 号车与弯心的距离。</p></div>
+          <div class="commentary"><span class="glass">64 mm</span><p>The blue car ahead was outside the scope of this reconstruction. Use the inside kerb to locate car 159 at the apex.</p></div>
         </div>
       </article>
       <article class="moment" id="so-0940" data-track="so" aria-labelledby="so-0940-name">
         <header class="shot-head">
           <div>
-            <h3 id="so-0940-name"><span>Sonoma · T6</span> Carousel 入弯</h3>
+            <h3 id="so-0940-name"><span>Sonoma · T6</span> Carousel entry</h3>
             <div class="timing"><span>F0940</span> <span>39.125 s</span></div>
           </div>
-          <div class="shot-tools" hidden><div class="angle-switch" role="group" aria-label="切换Sonoma · T6的虚拟机位"><button type="button" aria-controls="so-0940-front" data-angle="front">前摄</button><button type="button" aria-controls="so-0940-rig" data-angle="rig">弯外横移</button></div><button type="button" class="loupe" aria-label="拉帘对照，Sonoma · T6，Carousel 入弯"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><div class="angle-switch" role="group" aria-label="Change camera at Sonoma · T6"><button type="button" aria-controls="so-0940-front" data-angle="front">Onboard</button><button type="button" aria-controls="so-0940-rig" data-angle="rig">Outside tracking</button></div><button type="button" class="loupe" aria-label="Compare, Sonoma · T6, Carousel entry"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="so-0940-front" data-group="front" data-label="前摄" data-lens="20">
+        <div class="shot-set" id="so-0940-front" data-group="front" data-label="Onboard" data-lens="20">
           <div class="trio">
-            <a class="still" href="web/stills/so-0940-real.webp" aria-label="放大Sonoma · T6，Carousel 入弯，实拍 · 车载前摄，F0940">
-              <img loading="lazy" decoding="async" src="web/stills/so-0940-real.webp" alt="Sonoma · T6，Carousel 入弯，实拍 · 车载前摄，F0940" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/so-0940-real.webp" aria-label="Enlarge Sonoma · T6, Carousel entry, Real · Onboard, F0940">
+              <img loading="lazy" decoding="async" src="web/stills/so-0940-real.webp" alt="Sonoma · T6, Carousel entry, Real · Onboard, F0940" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-0940-front-clay.webp" aria-label="放大Sonoma · T6，Carousel 入弯，白模 · 前摄，F0940">
-              <img loading="lazy" decoding="async" src="web/stills/so-0940-front-clay.webp" alt="Sonoma · T6，Carousel 入弯，白模 · 前摄，F0940" width="1280" height="720">
-              <span class="stage-tag"><b>白模</b>前摄</span>
+            <a class="still" href="web/stills/so-0940-front-clay.webp" aria-label="Enlarge Sonoma · T6, Carousel entry, Clay · Onboard, F0940">
+              <img loading="lazy" decoding="async" src="web/stills/so-0940-front-clay.webp" alt="Sonoma · T6, Carousel entry, Clay · Onboard, F0940" width="1280" height="720">
+              <span class="stage-tag"><b>Clay</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-0940-front-render.webp" aria-label="放大Sonoma · T6，Carousel 入弯，渲染 · 前摄，F0940">
-              <img loading="lazy" decoding="async" src="web/stills/so-0940-front-render.webp" alt="Sonoma · T6，Carousel 入弯，渲染 · 前摄，F0940" width="1280" height="720">
-              <span class="stage-tag"><b>渲染</b>前摄</span>
+            <a class="still" href="web/stills/so-0940-front-render.webp" aria-label="Enlarge Sonoma · T6, Carousel entry, Render · Onboard, F0940">
+              <img loading="lazy" decoding="async" src="web/stills/so-0940-front-render.webp" alt="Sonoma · T6, Carousel entry, Render · Onboard, F0940" width="1280" height="720">
+              <span class="stage-tag"><b>Render</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">20 mm</span><p>左边山坡、右边计时塔和远处看台分处不同距离。对照它们在三张图里的位置，可以分别看近景和远景的偏差。</p><a class="motion-link" href="web/motion/carousel.mp4" data-sync="carousel" data-freeze="940" aria-label="从Sonoma · T6，Carousel 入弯的前摄查看七秒同步对照"><svg aria-hidden="true"><use href="#go"/></svg>同步回放 · 7 秒</a></div>
+          <div class="commentary"><span class="glass">20 mm</span><p>The bank, tower and grandstand are at different depths. Compare their positions to spot near and far alignment differences.</p><a class="motion-link" href="web/motion/carousel.mp4" data-sync="carousel" data-freeze="940" aria-label="Replay seven seconds at Sonoma · T6, Carousel entry, Onboard"><svg aria-hidden="true"><use href="#go"/></svg>Sync replay · 7 s</a></div>
         </div>
-        <div class="shot-set" id="so-0940-rig" data-group="pan" data-label="弯外横移" data-lens="63">
+        <div class="shot-set" id="so-0940-rig" data-group="pan" data-label="Outside tracking" data-lens="63">
           <div class="trio">
-            <a class="still" href="web/stills/so-0940-real.webp" aria-label="放大Sonoma · T6，Carousel 入弯，实拍 · 车载前摄，F0940">
-              <img loading="lazy" decoding="async" src="web/stills/so-0940-real.webp" alt="Sonoma · T6，Carousel 入弯，实拍 · 车载前摄，F0940" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/so-0940-real.webp" aria-label="Enlarge Sonoma · T6, Carousel entry, Real · Onboard, F0940">
+              <img loading="lazy" decoding="async" src="web/stills/so-0940-real.webp" alt="Sonoma · T6, Carousel entry, Real · Onboard, F0940" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-0940-rig-clay.webp" aria-label="放大Sonoma · T6，Carousel 入弯，白模 · 弯外横移，F0940">
-              <img loading="lazy" decoding="async" src="web/stills/so-0940-rig-clay.webp" alt="Sonoma · T6，Carousel 入弯，白模 · 弯外横移，F0940" width="1280" height="640">
-              <span class="stage-tag"><b>白模</b>弯外横移</span>
+            <a class="still" href="web/stills/so-0940-rig-clay.webp" aria-label="Enlarge Sonoma · T6, Carousel entry, Clay · Outside tracking, F0940">
+              <img loading="lazy" decoding="async" src="web/stills/so-0940-rig-clay.webp" alt="Sonoma · T6, Carousel entry, Clay · Outside tracking, F0940" width="1280" height="640">
+              <span class="stage-tag"><b>Clay</b>Outside tracking</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-0940-rig-render.webp" aria-label="放大Sonoma · T6，Carousel 入弯，渲染 · 弯外横移，F0940">
-              <img loading="lazy" decoding="async" src="web/stills/so-0940-rig-render.webp" alt="Sonoma · T6，Carousel 入弯，渲染 · 弯外横移，F0940" width="1280" height="640">
-              <span class="stage-tag"><b>渲染</b>弯外横移</span>
+            <a class="still" href="web/stills/so-0940-rig-render.webp" aria-label="Enlarge Sonoma · T6, Carousel entry, Render · Outside tracking, F0940">
+              <img loading="lazy" decoding="async" src="web/stills/so-0940-rig-render.webp" alt="Sonoma · T6, Carousel entry, Render · Outside tracking, F0940" width="1280" height="640">
+              <span class="stage-tag"><b>Render</b>Outside tracking</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">63 mm</span><p>从弯外看向车侧，白模的轮拱和轮胎之间留有空隙。渲染补上玻璃反光和侧面的涂装。</p><a class="motion-link" href="web/motion/carousel.mp4" data-sync="carousel" data-freeze="940" aria-label="从Sonoma · T6，Carousel 入弯的弯外横移查看七秒同步对照"><svg aria-hidden="true"><use href="#go"/></svg>同步回放 · 7 秒</a></div>
+          <div class="commentary"><span class="glass">63 mm</span><p>Look at the clearance above the tires in the clay pass, then the window reflections and livery in the final pass.</p><a class="motion-link" href="web/motion/carousel.mp4" data-sync="carousel" data-freeze="940" aria-label="Replay seven seconds at Sonoma · T6, Carousel entry, Outside tracking"><svg aria-hidden="true"><use href="#go"/></svg>Sync replay · 7 s</a></div>
         </div>
       </article>
       <article class="moment" id="so-1359" data-track="so" aria-labelledby="so-1359-name">
         <header class="shot-head">
           <div>
-            <h3 id="so-1359-name"><span>Sonoma · T7</span> 绕过中心岛</h3>
+            <h3 id="so-1359-name"><span>Sonoma · T7</span> Island hairpin</h3>
             <div class="timing"><span>F1359</span> <span>56.583 s</span></div>
           </div>
-          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="拉帘对照，Sonoma · T7，绕过中心岛"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="Compare, Sonoma · T7, Island hairpin"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="so-1359-rig" data-group="air" data-label="垂直俯拍" data-lens="25">
+        <div class="shot-set" id="so-1359-rig" data-group="air" data-label="Overhead" data-lens="25">
           <div class="trio">
-            <a class="still" href="web/stills/so-1359-real.webp" aria-label="放大Sonoma · T7，绕过中心岛，实拍 · 车载前摄，F1359">
-              <img loading="lazy" decoding="async" src="web/stills/so-1359-real.webp" alt="Sonoma · T7，绕过中心岛，实拍 · 车载前摄，F1359" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/so-1359-real.webp" aria-label="Enlarge Sonoma · T7, Island hairpin, Real · Onboard, F1359">
+              <img loading="lazy" decoding="async" src="web/stills/so-1359-real.webp" alt="Sonoma · T7, Island hairpin, Real · Onboard, F1359" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-1359-rig-clay.webp" aria-label="放大Sonoma · T7，绕过中心岛，白模 · 垂直俯拍，F1359">
-              <img loading="lazy" decoding="async" src="web/stills/so-1359-rig-clay.webp" alt="Sonoma · T7，绕过中心岛，白模 · 垂直俯拍，F1359" width="1280" height="640">
-              <span class="stage-tag"><b>白模</b>垂直俯拍</span>
+            <a class="still" href="web/stills/so-1359-rig-clay.webp" aria-label="Enlarge Sonoma · T7, Island hairpin, Clay · Overhead, F1359">
+              <img loading="lazy" decoding="async" src="web/stills/so-1359-rig-clay.webp" alt="Sonoma · T7, Island hairpin, Clay · Overhead, F1359" width="1280" height="640">
+              <span class="stage-tag"><b>Clay</b>Overhead</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-1359-rig-render.webp" aria-label="放大Sonoma · T7，绕过中心岛，渲染 · 垂直俯拍，F1359">
-              <img loading="lazy" decoding="async" src="web/stills/so-1359-rig-render.webp" alt="Sonoma · T7，绕过中心岛，渲染 · 垂直俯拍，F1359" width="1280" height="640">
-              <span class="stage-tag"><b>渲染</b>垂直俯拍</span>
+            <a class="still" href="web/stills/so-1359-rig-render.webp" aria-label="Enlarge Sonoma · T7, Island hairpin, Render · Overhead, F1359">
+              <img loading="lazy" decoding="async" src="web/stills/so-1359-rig-render.webp" alt="Sonoma · T7, Island hairpin, Render · Overhead, F1359" width="1280" height="640">
+              <span class="stage-tag"><b>Render</b>Overhead</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">25 mm</span><p>前摄里，右侧中心岛只露出岛头和锥桶。俯拍能看到路肩沿岛头弯过去的形状和车的切入角度。</p></div>
+          <div class="commentary"><span class="glass">25 mm</span><p>Only the tip of the island and a few cones appear in the onboard view. The overhead camera reveals the curve of the kerb and the approach angle.</p></div>
         </div>
       </article>
       <article class="moment" id="so-1873" data-track="so" aria-labelledby="so-1873-name">
         <header class="shot-head">
           <div>
-            <h3 id="so-1873-name"><span>Sonoma · T10</span> 长焦看弯心</h3>
+            <h3 id="so-1873-name"><span>Sonoma · T10</span> Long-lens pan</h3>
             <div class="timing"><span>F1873</span> <span>78.000 s</span></div>
           </div>
-          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="拉帘对照，Sonoma · T10，长焦看弯心"><svg aria-hidden="true"><use href="#divide"/></svg>拉帘对照</button></div>
+          <div class="shot-tools" hidden><button type="button" class="loupe" aria-label="Compare, Sonoma · T10, Long-lens pan"><svg aria-hidden="true"><use href="#divide"/></svg>Compare</button></div>
         </header>
-        <div class="shot-set" id="so-1873-rig" data-group="pan" data-label="远侧长焦" data-lens="97">
+        <div class="shot-set" id="so-1873-rig" data-group="pan" data-label="Long-lens pan" data-lens="97">
           <div class="trio">
-            <a class="still" href="web/stills/so-1873-real.webp" aria-label="放大Sonoma · T10，长焦看弯心，实拍 · 车载前摄，F1873">
-              <img loading="lazy" decoding="async" src="web/stills/so-1873-real.webp" alt="Sonoma · T10，长焦看弯心，实拍 · 车载前摄，F1873" width="1280" height="720">
-              <span class="stage-tag"><b>实拍</b>车载前摄</span>
+            <a class="still" href="web/stills/so-1873-real.webp" aria-label="Enlarge Sonoma · T10, Long-lens pan, Real · Onboard, F1873">
+              <img loading="lazy" decoding="async" src="web/stills/so-1873-real.webp" alt="Sonoma · T10, Long-lens pan, Real · Onboard, F1873" width="1280" height="720">
+              <span class="stage-tag"><b>Real</b>Onboard</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-1873-rig-clay.webp" aria-label="放大Sonoma · T10，长焦看弯心，白模 · 远侧长焦，F1873">
-              <img loading="lazy" decoding="async" src="web/stills/so-1873-rig-clay.webp" alt="Sonoma · T10，长焦看弯心，白模 · 远侧长焦，F1873" width="1280" height="640">
-              <span class="stage-tag"><b>白模</b>远侧长焦</span>
+            <a class="still" href="web/stills/so-1873-rig-clay.webp" aria-label="Enlarge Sonoma · T10, Long-lens pan, Clay · Long-lens pan, F1873">
+              <img loading="lazy" decoding="async" src="web/stills/so-1873-rig-clay.webp" alt="Sonoma · T10, Long-lens pan, Clay · Long-lens pan, F1873" width="1280" height="640">
+              <span class="stage-tag"><b>Clay</b>Long-lens pan</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
-            <a class="still" href="web/stills/so-1873-rig-render.webp" aria-label="放大Sonoma · T10，长焦看弯心，渲染 · 远侧长焦，F1873">
-              <img loading="lazy" decoding="async" src="web/stills/so-1873-rig-render.webp" alt="Sonoma · T10，长焦看弯心，渲染 · 远侧长焦，F1873" width="1280" height="640">
-              <span class="stage-tag"><b>渲染</b>远侧长焦</span>
+            <a class="still" href="web/stills/so-1873-rig-render.webp" aria-label="Enlarge Sonoma · T10, Long-lens pan, Render · Long-lens pan, F1873">
+              <img loading="lazy" decoding="async" src="web/stills/so-1873-rig-render.webp" alt="Sonoma · T10, Long-lens pan, Render · Long-lens pan, F1873" width="1280" height="640">
+              <span class="stage-tag"><b>Render</b>Long-lens pan</span>
               <svg class="enlarge" aria-hidden="true"><use href="#expand"/></svg>
             </a>
           </div>
-          <div class="commentary"><span class="glass">97 mm</span><p>前摄里右边的红白路肩变成了侧拍里的横向参照。长焦把画面收在车身附近，容易看清轮胎与路肩边缘的关系。</p></div>
+          <div class="commentary"><span class="glass">97 mm</span><p>The right kerb becomes a horizontal reference in the side view. The long lens isolates the tire against the edge of the kerb.</p></div>
         </div>
       </article>
       <!-- gallery:end -->
     </div>
     <div class="more" hidden>
       <span class="gallery-count" role="status"></span>
-      <button type="button" id="show-all" aria-expanded="false">展开全部机位 <svg aria-hidden="true"><use href="#down"/></svg></button>
-      <a href="#gallery">回到筛选 ↑</a>
+      <button type="button" id="show-all" aria-expanded="false">Show all cameras <svg aria-hidden="true"><use href="#down"/></svg></button>
+      <a href="#gallery">Back to filters ↑</a>
     </div>
-    <div class="colophon"><p>两条赛道 · 18 个时刻 · 24 组对照。回放为 24 fps，实拍取时间最近的录像帧。焦距为虚拟相机参数。点图放大，按 1、2、3 切换画面。</p>
-      <a href="docs/notice.html">© Tailai Lihe · 案例来源与许可 ↗</a></div>
+    <div class="colophon"><p>2 circuits · 18 moments · 24 comparisons. Each replay runs at 24 fps and uses the closest recorded frame. Focal lengths refer to virtual cameras. Open any image and use 1, 2 or 3 to switch stages.</p>
+      <a href="docs/notice.html">© Tailai Lihe · Credits and terms ↗</a></div>
   </section>
   <section class="workbench" id="passes" aria-labelledby="passes-title">
     <div class="wrap bench-layout">
       <div class="bench-copy">
         <div class="tag"><i></i> Clay <b>/</b> Final</div>
-        <h2 id="passes-title">从白模到成片</h2>
-        <p>先用白模检查车轮是否贴地、路肩高度和镜头位置。固定相机与车辆姿态，再加上车漆、玻璃、光照和运动模糊。</p>
-        <p class="gesture"><svg aria-hidden="true"><use href="#divide"/></svg>拖动分界线，对比同机位的两次输出。</p>
+        <h2 id="passes-title">From clay to final render</h2>
+        <p>Inspect tire contact, kerb height and framing in clay. Lock the vehicle pose and camera, then add paint, glass, lighting and motion blur.</p>
+        <p class="gesture"><svg aria-hidden="true"><use href="#divide"/></svg>Drag the divider to compare both passes from the same camera.</p>
       </div>
     <figure class="showcase">
       <div class="compare" id="compare">
-        <img class="color" src="skills/build-blender-circuit/assets/case/sonoma-color.webp" id="colorImage" width="1280" height="720" loading="lazy" alt="Sonoma 赛道侧前方跟拍的 159 号 GR Supra 彩色渲染">
-        <img class="clay" src="skills/build-blender-circuit/assets/case/sonoma-clay.webp" id="clayImage" width="1280" height="720" loading="lazy" alt="同机位车辆和赛道白模">
-        <span class="badge clay-tag">白模</span><span class="badge color-tag">渲染</span>
+        <img class="color" src="skills/build-blender-circuit/assets/case/sonoma-color.webp" id="colorImage" width="1280" height="720" loading="lazy" alt="Car 159, a GR Supra, in a front three-quarter tracking shot at Sonoma">
+        <img class="clay" src="skills/build-blender-circuit/assets/case/sonoma-clay.webp" id="clayImage" width="1280" height="720" loading="lazy" alt="Clay car and track from the same camera">
+        <span class="badge clay-tag">Clay</span><span class="badge color-tag">Render</span>
         <div class="divider" aria-hidden="true"><span><svg viewBox="0 0 32 20"><path d="m10 4-6 6 6 6m12-12 6 6-6 6"/></svg></span></div>
-        <input aria-label="拖动分界线比较白模与渲染" type="range" min="0" max="100" step="1" value="36" id="split">
+        <input aria-label="Drag to compare clay and render" type="range" min="0" max="100" step="1" value="36" id="split">
       </div>
       <figcaption>
-        <div class="plate"><span id="counter">01 / 04</span> <span id="viewName" aria-live="polite">Sonoma · 159 号 GR Supra</span></div>
-        <div class="switch"><button id="prev" aria-label="上一组对照"><svg aria-hidden="true"><use href="#arr"/></svg></button><button id="next" aria-label="下一组对照"><svg aria-hidden="true"><use href="#arr"/></svg></button></div>
+        <div class="plate"><span id="counter">01 / 04</span> <span id="viewName" aria-live="polite">Sonoma · GR Supra 159</span></div>
+        <div class="switch"><button id="prev" aria-label="Previous comparison"><svg aria-hidden="true"><use href="#arr"/></svg></button><button id="next" aria-label="Next comparison"><svg aria-hidden="true"><use href="#arr"/></svg></button></div>
       </figcaption>
-      <noscript>请启用 JavaScript 拖动分界线。下方的手册链接和短片可直接打开。</noscript>
+      <noscript>Enable JavaScript for the slider. The handbooks and videos below open directly.</noscript>
     </figure>
     </div>
   </section>
   <section class="wrap guides" id="guides" aria-labelledby="guide-title">
     <div class="section-heading">
-      <div><div class="tag"><i></i> Field guides</div><h2 id="guide-title">三套开源 Skill</h2></div>
-      <p>已有模型，可以直接做单圈回放。<br>从头开始，先准备车和赛道。</p>
+      <div><div class="tag"><i></i> Field guides</div><h2 id="guide-title">Three open-source skills</h2></div>
+      <p>Have models? Start with the replay. <br>Otherwise, start with the car and circuit.</p>
     </div>
     <div class="guide-grid">
       <article>
         <a class="card" href="skills/replay-track-lap/index.html">
-          <div class="plate-art replay-art"><img src="web/stills/ls-0345-rig-clay.webp" width="1280" height="640" alt="右后方机位查看白模车压过路肩"><span>01 &nbsp; / &nbsp; REPLAY</span></div>
-          <h3>单圈回放 <svg aria-hidden="true"><use href="#ne"/></svg></h3>
-          <p>对齐前摄和遥测，复原车线、制动和车身姿态。用 Sonoma 的 33 段分镜看如何安排机位和合成声音。</p>
+          <div class="plate-art replay-art"><img src="web/stills/ls-0345-rig-clay.webp" width="1280" height="640" alt="Rear-right clay view of the car crossing a kerb"><span>01 &nbsp; / &nbsp; REPLAY</span></div>
+          <h3>Replay a lap <svg aria-hidden="true"><use href="#ne"/></svg></h3>
+          <p>Align footage and telemetry to reconstruct the line, braking and body motion. Follow a 33-shot Sonoma edit to place cameras and synthesize sound.</p>
         </a>
-        <button class="copy-prompt" data-copy="p-replay" aria-label="复制单圈回放提示词"><span>$replay-track-lap</span><span>复制提示词 <svg aria-hidden="true"><use href="#copy"/></svg></span></button>
+        <button class="copy-prompt" data-copy="p-replay" aria-label="Copy lap replay prompt"><span>$replay-track-lap</span><span>Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></span></button>
       </article>
       <article>
         <a class="card" href="skills/refine-blender-vehicle/index.html">
-          <div class="plate-art"><img src="skills/refine-blender-vehicle/assets/case/jounce-after.webp" width="1280" height="640" alt="压过红白路肩时的前轮和翼子板间隙"><span>02 &nbsp; / &nbsp; VEHICLE</span></div>
-          <h3>车辆建模 <svg aria-hidden="true"><use href="#ne"/></svg></h3>
-          <p>根据实车照片和已知尺寸精修底模，检查车高、轮组与悬挂行程。固定机位对比车漆、碳纤维和反射。</p>
+          <div class="plate-art"><img src="skills/refine-blender-vehicle/assets/case/jounce-after.webp" width="1280" height="640" alt="Front tire and fender clearance over a painted kerb"><span>02 &nbsp; / &nbsp; VEHICLE</span></div>
+          <h3>Build the car <svg aria-hidden="true"><use href="#ne"/></svg></h3>
+          <p>Fit a base mesh to photos and dimensions. Check ride height, wheels and suspension travel. Compare paint, carbon and reflections from a locked camera.</p>
         </a>
-        <button class="copy-prompt" data-copy="p-vehicle" aria-label="复制车辆建模提示词"><span>$refine-blender-vehicle</span><span>复制提示词 <svg aria-hidden="true"><use href="#copy"/></svg></span></button>
+        <button class="copy-prompt" data-copy="p-vehicle" aria-label="Copy vehicle prompt"><span>$refine-blender-vehicle</span><span>Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></span></button>
       </article>
       <article>
         <a class="card" href="skills/build-blender-circuit/index.html">
-          <div class="plate-art"><img src="skills/build-blender-circuit/assets/case/track-new.webp" width="1440" height="810" alt="Sonoma 的红白路肩、看台、山坡和入弯路面"><span>03 &nbsp; / &nbsp; CIRCUIT</span></div>
-          <h3>赛道建模 <svg aria-hidden="true"><use href="#ne"/></svg></h3>
-          <p>结合车载画面、航片与高程确定布局。先在一个弯做出坡度和路肩，再沿圈核对路面、植被和建筑。</p>
+          <div class="plate-art"><img src="skills/build-blender-circuit/assets/case/track-new.webp" width="1440" height="810" alt="Kerbs, stands, hills and corner entry at Sonoma"><span>03 &nbsp; / &nbsp; CIRCUIT</span></div>
+          <h3>Build the circuit <svg aria-hidden="true"><use href="#ne"/></svg></h3>
+          <p>Match the layout to footage, aerial images and elevation. Model slope and kerbs at one turn, then check pavement, vegetation and buildings around the lap.</p>
         </a>
-        <button class="copy-prompt" data-copy="p-circuit" aria-label="复制赛道建模提示词"><span>$build-blender-circuit</span><span>复制提示词 <svg aria-hidden="true"><use href="#copy"/></svg></span></button>
+        <button class="copy-prompt" data-copy="p-circuit" aria-label="Copy circuit prompt"><span>$build-blender-circuit</span><span>Copy prompt <svg aria-hidden="true"><use href="#copy"/></svg></span></button>
       </article>
     </div>
-    <p class="credits">案例图 © Tailai Lihe · 仅随教程展示与分发　<a href="#rights">来源与使用范围 ↘</a></p>
+    <p class="credits">Case images © Tailai Lihe · Display and distribute with these tutorials only <a href="#rights">Credits and terms ↘</a></p>
   </section>
   <section class="lab" id="practice" aria-labelledby="lab-title">
     <div class="wrap">
       <div class="section-heading">
-        <div><div class="tag"><i></i> Replay lab</div><h2 id="lab-title">跟着数据看回放</h2></div>
-        <p>这段 12 秒练习由脚本生成，车辆和数据均为虚构。<br>选一个动作暂停查看，或播放短片听合成声音。</p>
+        <div><div class="tag"><i></i> Replay lab</div><h2 id="lab-title">Follow the telemetry</h2></div>
+        <p>A 12-second exercise with a fictional car and synthetic data.<br>Pause on an event or play the clip to hear the synthesized sound.</p>
       </div>
       <div class="console">
         <div class="film">
-          <video id="movie" poster="web/practice.jpg" aria-label="12 秒虚构练习，七个机位和程序合成的车辆声" src="skills/replay-track-lap/assets/practice.mp4" playsinline controls preload="metadata">浏览器无法播放此短片。<a href="skills/replay-track-lap/assets/practice.mp4">下载 MP4</a></video>
-          <div class="film-meta"><span>12 S &nbsp; / &nbsp; 24 FPS &nbsp; / &nbsp; 720P</span><a href="skills/replay-track-lap/assets/practice.mp4" download="real-to-sim-practice.mp4">下载短片 <svg aria-hidden="true"><use href="#download"/></svg></a></div>
+          <video id="movie" poster="web/practice.jpg" aria-label="12-second fictional exercise with seven cameras and synthesized vehicle sound" src="skills/replay-track-lap/assets/practice.mp4" playsinline controls preload="metadata">Your browser cannot play this clip.<a href="skills/replay-track-lap/assets/practice.mp4">Download MP4</a></video>
+          <div class="film-meta"><span>12 S &nbsp; / &nbsp; 24 FPS &nbsp; / &nbsp; 720P</span><a href="skills/replay-track-lap/assets/practice.mp4" download="real-to-sim-practice.mp4">Download clip <svg aria-hidden="true"><use href="#download"/></svg></a></div>
         </div>
         <div class="instruments">
-          <div class="session"><span><b id="frameNumber">F001</b> <span id="elapsed">0.000 s</span></span><span id="camera">01 / 07 · 跟拍</span></div>
+          <div class="session"><span><b id="frameNumber">F001</b> <span id="elapsed">0.000 s</span></span><span id="camera">01 / 07 · Chase</span></div>
           <dl class="measures">
-            <div><dt>发动机转速</dt><dd><span id="rpm">4416</span><small>rpm</small></dd></div>
-            <div><dt>挡位</dt><dd id="gear">3</dd></div>
-            <div><dt>制动压力</dt><dd><span id="brake">0.0</span><small>bar</small></dd></div>
-            <div><dt>方向盘转角</dt><dd><span id="wheel">0.0</span><small>°</small></dd></div>
-            <div><dt>横摆角速度</dt><dd><span id="yaw">0.0</span><small>°/s</small></dd></div>
-            <div><dt>刹车灯</dt><dd class="lamp" id="lamp">灭</dd></div>
+            <div><dt>Engine speed</dt><dd><span id="rpm">4416</span><small>rpm</small></dd></div>
+            <div><dt>Gear</dt><dd id="gear">3</dd></div>
+            <div><dt>Brake pressure</dt><dd><span id="brake">0.0</span><small>bar</small></dd></div>
+            <div><dt>Steering angle</dt><dd><span id="wheel">0.0</span><small>°</small></dd></div>
+            <div><dt>Yaw rate</dt><dd><span id="yaw">0.0</span><small>°/s</small></dd></div>
+            <div><dt>Brake lights</dt><dd class="lamp" id="lamp">Off</dd></div>
           </dl>
-          <div class="readout"><span>方向盘转角</span><span>制动压力</span><span>50 Hz</span></div>
+          <div class="readout"><span>Steering angle</span><span>Brake pressure</span><span>50 Hz</span></div>
           <div class="graph">
             <svg viewBox="0 0 480 88" preserveAspectRatio="none" aria-hidden="true">
               <path class="grid" d="M0 0H480M0 44H480M0 88H480M80 0V88M160 0V88M240 0V88M320 0V88M400 0V88"/>
               <path id="brakeLine"/><path id="steerLine"/><path id="cursor" d="M1 0V88"/>
             </svg>
-            <input type="range" id="scrub" min="1" max="288" value="1" aria-label="逐帧查看回放" step="1">
+            <input type="range" id="scrub" min="1" max="288" value="1" aria-label="Step through the replay" step="1">
           </div>
-          <div class="timeline"><span>0 s</span><span>按帧拖动时间线</span><span>12 s</span></div>
+          <div class="timeline"><span>0 s</span><span>Scrub by frame</span><span>12 s</span></div>
         </div>
       </div>
-      <div id="events" class="events" aria-label="跳到动作并暂停">
-        <button data-frame="97"><span>04.00 s</span>制动</button>
-        <button data-frame="157"><span>06.50 s</span>反打</button>
-        <button data-frame="176"><span>07.29 s</span>锯齿路肩</button>
-        <button data-frame="203"><span>08.42 s</span>升挡</button>
-        <button data-frame="228"><span>09.46 s</span>凸起路肩</button>
+      <div id="events" class="events" aria-label="Jump to an event and pause">
+        <button data-frame="97"><span>04.00 s</span>Braking</button>
+        <button data-frame="157"><span>06.50 s</span>Countersteer</button>
+        <button data-frame="176"><span>07.29 s</span>Sawtooth kerb</button>
+        <button data-frame="203"><span>08.42 s</span>Upshift</button>
+        <button data-frame="228"><span>09.46 s</span>Raised kerb</button>
       </div>
-      <div class="lab-bottom"><p id="readtip" aria-live="polite">画面每秒 24 帧。仪表取每帧开始时已记录的最近一个控制点。</p><a href="skills/replay-track-lap/index.html#practice">拆听七段音效 <svg aria-hidden="true"><use href="#ne"/></svg></a></div>
+      <div class="lab-bottom"><p id="readtip" aria-live="polite">24 fps. The gauges use the latest recorded control point at or before the start of each frame.</p><a href="skills/replay-track-lap/index.html#practice">Hear seven sound layers <svg aria-hidden="true"><use href="#ne"/></svg></a></div>
       <div class="examples">
-        <span>在真实赛道案例里看</span>
-        <a href="#so-1019-rig"><img src="web/stills/so-1019-rig-render.webp" width="1280" height="640" alt="" loading="lazy">Sonoma · 低位追车 <svg aria-hidden="true"><use href="#ne"/></svg></a>
-        <a href="#ls-0345-rig"><img src="web/stills/ls-0345-rig-render.webp" width="1280" height="640" alt="" loading="lazy">Laguna Seca · 出弯压肩 <svg aria-hidden="true"><use href="#ne"/></svg></a>
+        <span>See the circuit examples</span>
+        <a href="#so-1019-rig"><img src="web/stills/so-1019-rig-render.webp" width="1280" height="640" alt="" loading="lazy">Sonoma · Low chase <svg aria-hidden="true"><use href="#ne"/></svg></a>
+        <a href="#ls-0345-rig"><img src="web/stills/ls-0345-rig-render.webp" width="1280" height="640" alt="" loading="lazy">Laguna Seca · Exit kerb <svg aria-hidden="true"><use href="#ne"/></svg></a>
       </div>
-      <noscript>逐帧仪表需要 JavaScript。你也可以<a href="skills/replay-track-lap/assets/practice-signals.csv">下载练习数据表</a>。</noscript>
+      <noscript>The gauges require JavaScript. You can also <a href="skills/replay-track-lap/assets/practice-signals.csv">download the control table</a>.</noscript>
     </div>
   </section>
   <section id="start" class="wrap start" aria-labelledby="start-title">
     <div class="section-heading">
-      <div><div class="tag"><i></i> Quick start</div><h2 id="start-title">快速开始</h2></div>
-      <a class="primary" id="archive" hidden href="#install">下载项目 ZIP <svg aria-hidden="true"><use href="#download"/></svg></a>
+      <div><div class="tag"><i></i> Quick start</div><h2 id="start-title">Try it on your computer</h2></div>
+      <a class="primary" id="archive" hidden href="#install">Download ZIP <svg aria-hidden="true"><use href="#download"/></svg></a>
     </div>
     <div class="start-grid">
       <div class="start-intro">
-        <h3>怎么用这套工具</h3>
-        <p>解压项目，在包含本页的根目录打开终端。命令行工具使用 Python 3.10 或更新版本，首次安装练习依赖可能需要联网。</p>
-        <p>手册可直接离线阅读。练习不需要真实车辆和赛道工程。接入实际项目时，请自备有使用权的素材和模型。</p>
-        <a class="text-link" href="docs/first-lap.html">接入自己的车载数据 <svg aria-hidden="true"><use href="#ne"/></svg></a>
+        <h3>What you’ll need</h3>
+        <p>Extract the project and open a terminal in the folder containing this page. The tools require Python 3.10 or later. Installing dependencies for the first time may require internet access.</p>
+        <p>Read the guides offline. The exercises include fictional inputs. For a real project, supply your own models and materials with the necessary permissions.</p>
+        <a class="text-link" href="docs/first-lap.html">Use your own lap data <svg aria-hidden="true"><use href="#ne"/></svg></a>
       </div>
       <div class="recipes">
         <details id="install" open>
-          <summary>安装三套 Codex Skill</summary>
-          <p>第一行预览将要复制的目录。确认后执行第二行。脚本只复制审核清单中的文件，遇到同名目录会停止。</p>
+          <summary>Install the three Codex skills</summary>
+          <p>The first line previews the folders to copy. Run the second to install. Only reviewed files are copied. The installer stops if a destination already exists.</p>
           <div class="code-block"><pre id="cmd-install">python3 tools/install.py
-python3 tools/install.py --apply</pre><button data-copy="cmd-install" aria-label="复制安装命令"><svg aria-hidden="true"><use href="#copy"/></svg></button></div>
-          <p>也可以将 <code>skills/</code> 下需要的子目录复制到 <code>~/.agents/skills/</code>，保留各自的 <code>SKILL.md</code> 和配套文件。新会话中粘贴上方手册的提示词。Windows 可将 <code>python3</code> 替换为 <code>py -3</code>。</p>
+python3 tools/install.py --apply</pre><button data-copy="cmd-install" aria-label="Copy install commands"><svg aria-hidden="true"><use href="#copy"/></svg></button></div>
+          <p>Alternatively, copy the folders you need from <code>skills/</code> to <code>~/.agents/skills/</code>, keeping each <code>SKILL.md</code> and its supporting files together. Paste a handbook prompt into a new session. On Windows, replace <code>python3</code> with <code>py -3</code>.</p>
         </details>
         <details id="python">
-          <summary>用 Python 核对数据和轨迹</summary>
-          <p>与 Skill 安装相互独立。以下命令适用于 macOS 或 Linux，Windows 请用 <code>py -3</code> 建环境并将 <code>.venv/bin/python</code> 改为 <code>.venv\Scripts\python.exe</code>。</p>
+          <summary>Check the data and trajectory in Python</summary>
+          <p>This exercise runs independently of skill installation. The commands below assume macOS or Linux. On Windows, use <code>py -3</code> to create the environment and replace <code>.venv/bin/python</code> with <code>.venv\Scripts\python.exe</code>.</p>
           <div class="code-block"><pre id="cmd-py">python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python tools/try_demo.py --out ../track-day-demo</pre><button data-copy="cmd-py" aria-label="复制 Python 练习命令"><svg aria-hidden="true"><use href="#copy"/></svg></button></div>
-          <p>在新目录 <code>track-day-demo/lap/</code> 查看 <code>frame_map.csv</code>、<code>motion.csv</code> 和 <code>report.json</code>。缺少 MJPG 编码器时可追加 <code>--no-video</code>。</p>
+.venv/bin/python tools/try_demo.py --out ../track-day-demo</pre><button data-copy="cmd-py" aria-label="Copy Python commands"><svg aria-hidden="true"><use href="#copy"/></svg></button></div>
+          <p>In the new folder <code>track-day-demo/lap/</code>, inspect <code>frame_map.csv</code>, <code>motion.csv</code> and <code>report.json</code>. If MJPG is unavailable, append <code>--no-video</code>.</p>
         </details>
         <details>
-          <summary>在 Blender 中生成场景和声音</summary>
-          <p>用上一步的虚拟环境，指定 Blender 可执行文件。以下命令假设可以在终端直接运行 <code>blender</code>。测试版本为 5.2.1。</p>
-          <div class="code-block"><pre id="cmd-blend">.venv/bin/python tools/try_demo.py --out ../track-day-3d --blender blender</pre><button data-copy="cmd-blend" aria-label="复制 Blender 练习命令"><svg aria-hidden="true"><use href="#copy"/></svg></button></div>
-          <p>分别打开 <code>corner/study.blend</code> 看路肩，<code>lap/front.blend</code> 看前摄，<code>lap/director.blend</code> 看七段分镜。合成音轨在 <code>lap/audio/mix.wav</code>。三个练习使用各自的测试场景。</p>
+          <summary>Generate Blender scenes and sound</summary>
+          <p>Use the environment above and supply the Blender executable. The command assumes your terminal can run <code>blender</code>. Tested with 5.2.1.</p>
+          <div class="code-block"><pre id="cmd-blend">.venv/bin/python tools/try_demo.py --out ../track-day-3d --blender blender</pre><button data-copy="cmd-blend" aria-label="Copy Blender command"><svg aria-hidden="true"><use href="#copy"/></svg></button></div>
+          <p>Open <code>corner/study.blend</code> to inspect the kerbs, <code>lap/front.blend</code> for the onboard view and <code>lap/director.blend</code> for the seven-shot edit. Find the mix at <code>lap/audio/mix.wav</code>. Each exercise uses a separate test scene.</p>
         </details>
         <details id="rights">
-          <summary>开源范围与案例图署名</summary>
-          <p>© 2026 Tailai Lihe。原创代码、教程与虚构练习使用 <a href="docs/notice.html#mit">MIT 许可</a>。案例图和同步短片仅随教程展示和分发。车辆及赛道源模型、完整遥测和原始车载视频未随包提供。</p>
-          <p>案例图的作者、改动与许可见<a href="docs/notice.html">完整署名页</a>。Laguna Seca 场景引用的 Bernd Schmidt 作品及相应改编部分沿用 CC BY-NC-SA 4.0。</p>
-          <p>车辆底模由 Rtag63 / 3dmodels.cars 提供，采用 CC BY 4.0。项目修改车身、轮组、涂装和绑定。第三方作品与地理资料的许可分别见各手册的来源页。</p>
-          <div class="rights-links"><a href="skills/replay-track-lap/index.html#credits">单圈回放 ↗</a><a href="skills/refine-blender-vehicle/index.html#doc-notice">车辆建模 ↗</a><a href="skills/build-blender-circuit/index.html#notice">赛道建模 ↗</a></div>
+          <summary>Licensing and case credits</summary>
+          <p>© 2026 Tailai Lihe. Original code, guide text and fictional exercises use the <a href="docs/notice.html#mit">MIT license</a>. Case images and synchronized clips may be displayed and redistributed only with these tutorials. The original models, full telemetry and raw footage are excluded.</p>
+          <p>See the <a href="docs/notice.html">full credits</a> for authors, changes and licenses. Bernd Schmidt’s Laguna Seca work and applicable adaptations retain CC BY-NC-SA 4.0.</p>
+          <p>The base car by Rtag63 / 3dmodels.cars uses CC BY 4.0. This project modified the body, wheels, livery and rig. Each handbook lists its third-party and geographic sources.</p>
+          <div class="rights-links"><a href="skills/replay-track-lap/index.html#credits">Lap replay ↗</a><a href="skills/refine-blender-vehicle/index.html#doc-notice">Vehicle ↗</a><a href="skills/build-blender-circuit/index.html#notice">Circuit ↗</a></div>
         </details>
       </div>
     </div>
@@ -898,81 +903,81 @@ python3 tools/install.py --apply</pre><button data-copy="cmd-install" aria-label
 <footer>
   <div class="wrap"><a class="brand" href="#top"><img src="web/marque.svg" alt="" width="34" height="20"><strong>Track Day Real to SIM</strong></a>
     <span>© 2026 Tailai Lihe</span>
-    <div><a href="docs/index.html">README</a><a href="docs/english.html" lang="en">English</a><a href="#rights">许可与署名</a><a href="#top">回到顶部 ↑</a></div>
+    <div><a href="docs/index.html">README</a><a data-language href="index.zh-CN.html" lang="zh-CN" hreflang="zh-CN">简体中文</a><a href="#rights">Licensing</a><a href="#top">Back to top ↑</a></div>
   </div>
 </footer>
 <div hidden>
-  <p id="p-replay">请用 $replay-track-lap 盘点我的车载视频、遥测和已有车模与赛道。先检查有效圈、时钟和坐标方向。选两段弯道做同机位白模，区分测量值与估计值，给出独立验证误差，验收后再生成多机位回放与合成声音。</p>
-  <p id="p-vehicle">请用 $refine-blender-vehicle 对照我提供的照片、尺寸和可用底模，先核对车高、轮心和轮胎间隙，列出缺少的视角。在副本中精修，并交付同机位白模、光泽素面和彩色对照。</p>
-  <p id="p-circuit">请用 $build-blender-circuit 对照我的前摄、航片和高程，核实年份与赛道布局。先选一个代表弯，核对坡度、路缘与路肩剖面，交付同机位白模和材质对照，确认后再扩到全圈。</p>
+  <p id="p-replay">Use $replay-track-lap to inspect my onboard video, telemetry, vehicle and circuit models. Check valid laps, clocks and axes. Make matched onboard clay previews of two corners. Separate measurements from estimates and report independent validation errors. After I approve, create a multicamera replay with synthesized sound.</p>
+  <p id="p-vehicle">Use $refine-blender-vehicle to compare my photos, measurements and authorized base mesh. Check ride height, wheel centers and tire clearance and list missing views. Refine a copy and deliver matched clay, glossy neutral and color passes.</p>
+  <p id="p-circuit">Use $build-blender-circuit to verify the year and layout against my onboard video, aerial images and elevation. Check slope, road edges and kerb sections at one representative turn. Deliver matched clay and shaded views before extending the work to the full lap.</p>
 </div>
 <dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
   <div class="viewer-inner">
     <div class="viewer-head">
       <div><h2 id="viewer-title"></h2><p id="viewer-setup"></p></div>
-      <form method="dialog"><button type="submit" aria-label="关闭大图" autofocus><svg aria-hidden="true"><use href="#x"/></svg></button></form>
+      <form method="dialog"><button type="submit" aria-label="Close viewer" autofocus><svg aria-hidden="true"><use href="#x"/></svg></button></form>
     </div>
-    <div class="viewer-modes" role="group" aria-label="选择画面">
-      <button type="button" data-display="real">实拍</button>
-      <button type="button" data-display="clay">白模</button>
-      <button type="button" data-display="render">渲染</button>
-      <button type="button" data-display="passes">白模 / 渲染</button>
-      <button type="button" data-display="match">实拍 / 渲染</button>
+    <div class="viewer-modes" role="group" aria-label="Select view">
+      <button type="button" data-display="real">Onboard</button>
+      <button type="button" data-display="clay">Clay</button>
+      <button type="button" data-display="render">Render</button>
+      <button type="button" data-display="passes">Clay / Render</button>
+      <button type="button" data-display="match">Onboard / Render</button>
     </div>
     <div class="viewer-image">
       <img id="base-plate" alt="">
       <img id="top-plate" alt="" hidden>
       <div class="divider" hidden aria-hidden="true"><span><svg viewBox="0 0 32 20"><path d="m10 4-6 6 6 6m12-12 6 6-6 6"/></svg></span></div>
-      <input type="range" id="wipe" aria-label="调整对照分界线" min="0" max="100" value="50" hidden>
+      <input type="range" id="wipe" aria-label="Adjust the comparison divider" min="0" max="100" value="50" hidden>
     </div>
     <div class="viewer-foot">
       <div class="switch">
-        <button type="button" data-step="-1" aria-label="上一组机位"><svg aria-hidden="true"><use href="#arr"/></svg></button>
+        <button type="button" data-step="-1" aria-label="Previous camera"><svg aria-hidden="true"><use href="#arr"/></svg></button>
         <span id="viewer-count" aria-live="polite"></span>
-        <button type="button" data-step="1" aria-label="下一组机位"><svg aria-hidden="true"><use href="#arr"/></svg></button>
+        <button type="button" data-step="1" aria-label="Next camera"><svg aria-hidden="true"><use href="#arr"/></svg></button>
       </div>
-      <a id="full-image" target="_blank" rel="noopener">原尺寸 <svg aria-hidden="true"><use href="#ne"/></svg></a>
+      <a id="full-image" target="_blank" rel="noopener">Full size <svg aria-hidden="true"><use href="#ne"/></svg></a>
       <p id="viewer-caption"></p>
     </div>
-    <div class="filmstrip" role="group" aria-label="按缩略图选择机位"></div>
+    <div class="filmstrip" role="group" aria-label="Choose a view by thumbnail"></div>
   </div>
 </dialog>
 <dialog class="viewer sync" id="sync" aria-labelledby="sync-title">
   <div class="viewer-inner">
     <div class="viewer-head">
-      <div><h2 id="sync-title">同步回放</h2><p id="sync-location"></p></div>
-      <form method="dialog"><button aria-label="关闭同步回放" autofocus><svg aria-hidden="true"><use href="#x"/></svg></button></form>
+      <div><h2 id="sync-title">Synchronized replay</h2><p id="sync-location"></p></div>
+      <form method="dialog"><button aria-label="Close replay" autofocus><svg aria-hidden="true"><use href="#x"/></svg></button></form>
     </div>
     <div class="sync-deck">
-      <div class="sync-tracks" role="group" aria-label="选择短片">
+      <div class="sync-tracks" role="group" aria-label="Select clip">
         <a id="sync-vp" data-sync="vp" href="web/motion/vp.mp4">Laguna Seca</a>
         <a id="sync-carousel" data-sync="carousel" href="web/motion/carousel.mp4">Sonoma</a>
       </div>
-      <div class="sync-angle" role="group" aria-label="两幅模拟画面的机位">
-        <button data-cam="front">前摄</button>
-        <button data-cam="rig">车外</button>
+      <div class="sync-angle" role="group" aria-label="Camera for both virtual views">
+        <button data-cam="front">Onboard</button>
+        <button data-cam="rig">Exterior</button>
       </div>
     </div>
     <video id="atlas" muted playsinline preload="none" aria-hidden="true" disablepictureinpicture></video>
     <div class="sync-panels">
-      <figure><canvas width="640" height="320" aria-label="实拍前摄"></canvas><figcaption class="stage-tag"><b>实拍</b>车载前摄</figcaption></figure>
-      <figure><canvas width="640" height="320" aria-label="白模预演"></canvas><figcaption class="stage-tag"><b>白模</b><span data-shot></span></figcaption></figure>
-      <figure><canvas width="640" height="320" aria-label="最终渲染"></canvas><figcaption class="stage-tag"><b>渲染</b><span data-shot></span></figcaption></figure>
+      <figure><canvas width="640" height="320" aria-label="Recorded onboard"></canvas><figcaption class="stage-tag"><b>Real</b>Onboard</figcaption></figure>
+      <figure><canvas width="640" height="320" aria-label="Clay preview"></canvas><figcaption class="stage-tag"><b>Clay</b><span data-shot></span></figcaption></figure>
+      <figure><canvas width="640" height="320" aria-label="Final render"></canvas><figcaption class="stage-tag"><b>Render</b><span data-shot></span></figcaption></figure>
     </div>
     <div class="transport">
-      <button id="play-sync" aria-label="播放"><svg aria-hidden="true"><use href="#go"/></svg></button>
-      <button data-jog="-1" aria-label="上一帧"><svg aria-hidden="true"><use href="#arr"/></svg></button>
-      <button data-jog="1" aria-label="下一帧"><svg aria-hidden="true"><use href="#arr"/></svg></button>
-      <input id="reel" type="range" min="0" max="167" value="0" step="1" aria-label="同步回放逐帧定位">
+      <button id="play-sync" aria-label="Play"><svg aria-hidden="true"><use href="#go"/></svg></button>
+      <button data-jog="-1" aria-label="Previous frame"><svg aria-hidden="true"><use href="#arr"/></svg></button>
+      <button data-jog="1" aria-label="Next frame"><svg aria-hidden="true"><use href="#arr"/></svg></button>
+      <input id="reel" type="range" min="0" max="167" value="0" step="1" aria-label="Scrub synchronized replay by frame">
       <span id="lap-frame"></span>
     </div>
-    <div class="sync-jumps" aria-label="在指定时刻暂停" role="group"></div>
-    <div class="sync-note"><p id="sync-help">点动作暂停，按左右键逐帧看。车外机位为模拟。</p>
-      <a id="open-sync" href="web/motion/vp.mp4" target="_blank" rel="noopener">看完整五画面 <svg aria-hidden="true"><use href="#ne"/></svg></a>
+    <div class="sync-jumps" aria-label="Pause at an event" role="group"></div>
+    <div class="sync-note"><p id="sync-help">Select an event to pause. Use arrow keys to step. Exterior cameras are virtual.</p>
+      <a id="open-sync" href="web/motion/vp.mp4" target="_blank" rel="noopener">View all five panels <svg aria-hidden="true"><use href="#ne"/></svg></a>
     </div>
   </div>
 </dialog>
 <div id="toast" role="status"></div>
-<dialog id="manual-copy"><form method="dialog"><button aria-label="关闭面板">×</button></form><h3>选中并复制</h3><textarea readonly aria-label="待复制文字"></textarea></dialog>
+<dialog id="manual-copy"><form method="dialog"><button aria-label="Close panel">×</button></form><h3>Select and copy</h3><textarea readonly aria-label="Text to copy"></textarea></dialog>
 </body>
 </html>

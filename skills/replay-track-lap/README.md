@@ -1,12 +1,14 @@
-# 单圈回放 · Real to Sim
+# Lap replay · Real to Sim
 
-把车载视频与车辆遥测对齐到同一圈，在已有车模和赛道上生成动画。先对比前摄，再换外部机位。驾驶轨迹、车轮、悬挂、刹车灯、合成音效和镜头共用时间轴。
+[简体中文](README.zh-CN.md)
 
-[打开图解手册](index.html) · [观看虚构练习](assets/practice.mp4) · [查阅 33 段分镜](assets/shot-list.csv) · [Skill 入口](SKILL.md)
+Align onboard footage and telemetry for one lap, then animate an existing car and circuit. Match the front camera before moving to external views. Driving line, wheels, suspension, brake lights, synthesized effects and cameras share a timeline.
 
-## 先试 12 秒
+[Open the handbook](index.html) · [Watch the fictional exercise](assets/practice.mp4) · [Browse 33 shots](assets/shot-list.csv) · [Skill instructions](SKILL.md)
 
-用浏览器打开 `index.html`。在「动手练习」中看转向、制动和轮胎接触如何对应镜头。要复算，把本目录作为工作目录，在新虚拟环境使用 Python 3.10+。以下命令只生成虚构输入与计算结果，`trial` 必须尚不存在。
+## Start with 12 seconds
+
+Open `index.html` in a browser. Under “Practice” watch steering, braking and tire contact follow the shots. To reproduce the analysis use this directory and a fresh Python 3.10+ environment. These commands generate fictional input and computed results only. Choose a location without an existing `trial` directory.
 
 ```sh
 python -m pip install numpy scipy opencv-python-headless
@@ -16,20 +18,20 @@ python scripts/replay.py trial
 python scripts/check.py
 ```
 
-检查 `trial/frame_map.csv` 的 288 行帧映射、`trial/motion.csv` 的采样轨迹与 `trial/report.json` 的独立验证误差。点阵 AVI 仅供相机和时间测试。若系统缺少 MJPG，去掉两处 `--video` 和后面的 AVI 路径。
+Inspect 288 mappings in `trial/frame_map.csv`, sample trajectories in `trial/motion.csv` and independent validation errors in `trial/report.json`. The dot AVI is a timing and camera fixture only. If MJPG is unavailable, remove both `--video` options and the AVI path.
 
-接下来按[第 01 章](references/01-run.md)生成 Blender 工程、轮胎接触表、前摄、导演版和合成声轨。第 09 章说明如何输出视频。不安装 Blender 也能看随包短片。
+Use [chapter 01](references/01-run.md) to generate the Blender project, wheel contact table, front and directed views and synthesized soundtrack. Chapter 09 covers movie output. The included short plays without Blender.
 
-## 换用自己的车载数据
+## Use your own onboard data
 
-将整个 `replay-track-lap` 放入支持 Skill 的个人目录，并把真实素材留在独立工作区。可以这样开始。
+Put the full `replay-track-lap` directory in a supported personal skills directory. Keep real assets in a separate workspace. Try this prompt.
 
-> 请用 $replay-track-lap 盘点我的前摄、圈速记录、车辆和赛道工程。先确认最快有效圈、传感器单位和时钟偏移，列出能测量与只能估计的量。用一段普通弯和一段重刹做前摄白模，给出独立验证结果后再做外景。
+> Use $replay-track-lap to inspect my front camera, lap log, vehicle and track projects. Identify the fastest valid lap, sensor units and clock offset. Separate measurements from estimates. Make a front-camera clay preview of one ordinary turn and a heavy braking zone. Report independent validation before directing exterior views.
 
-| 环节 | 阅读顺序 |
+| Stage | Reading order |
 | --- | --- |
-| 输入与空间 | [01 运行](references/01-run.md) → [02 时钟](references/02-time.md) → [03 轨迹](references/03-path.md) |
-| 车辆与声音 | [04 姿态](references/04-dynamics.md) → [05 绑定](references/05-rig.md) → [06 合成](references/06-audio.md) |
-| 验收与出片 | [07 检查](references/07-review.md) → [08 Sonoma](references/08-case.md) → [09 导演](references/09-director.md) → [10 迁移](references/10-reuse.md) |
+| Input and space | [01 Setup](references/01-run.md) → [02 Clocks](references/02-time.md) → [03 Path](references/03-path.md) |
+| Vehicle and sound | [04 Dynamics](references/04-dynamics.md) → [05 Rig](references/05-rig.md) → [06 Sound](references/06-audio.md) |
+| Review and output | [07 Checks](references/07-review.md) → [08 Sonoma](references/08-case.md) → [09 Direction](references/09-director.md) → [10 Porting](references/10-reuse.md) |
 
-Sonoma 案例给出 39 张白模静帧与镜头选择依据。无真实车模、赛道工程、完整遥测或实车视频。© 2026 Tailai Lihe。原创代码与教程采用 [MIT](LICENSE)，[案例图署名和使用范围](NOTICE.md)单列。
+The Sonoma chapter includes 39 clay stills and the reasoning behind the shots. Real car models, circuit projects, complete telemetry and original footage are excluded. © 2026 Tailai Lihe. Original code and tutorial use [MIT](LICENSE). See separate [case credits and terms](NOTICE.md).

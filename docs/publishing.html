@@ -1,10 +1,12 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>发布与部署 · Track Day Real to SIM</title>
+<title>Publishing · Track Day Real to SIM</title>
+<link rel="alternate" hreflang="zh-CN" href="publishing.zh-CN.html">
+<script src="../web/language.js" defer></script>
 <link rel="icon" type="image/svg+xml" href="../web/marque.svg">
 <link rel="stylesheet" href="../web/style.css">
 <link rel="stylesheet" href="../web/docs.css">
@@ -12,40 +14,44 @@
 <body id="top">
 <header class="header"><div class="wrap nav">
 <a class="brand" href="../index.html"><img alt="" src="../web/marque.svg" width="38" height="22"><strong>Real to SIM</strong></a>
-<a class="nav-action" href="../index.html">← 项目首页</a>
+<div class="doc-actions">
+<a class="language" data-language href="publishing.zh-CN.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+<a class="nav-action" href="../index.html">← Project home</a>
+</div>
 </div></header>
 <main class="wrap reading">
 <aside>
-<div class="tag"><i></i>使用文档</div>
-<nav aria-label="使用文档"><a href="index.html">项目说明</a><a href="gallery.html">完整镜头图集</a><a href="gallery.en.html">Camera gallery</a><a href="first-lap.html">接入第一圈</a><a aria-current="page" href="publishing.html">发布与部署</a><a href="contributing.html">参与维护</a><a href="notice.html">许可与署名</a><a href="english.html">English</a></nav>
-<div class="onpage"><strong>本页目录</strong><a href="#s1">发布前</a><a href="#s2">建立仓库</a><a href="#s3">发布 GitHub Pages</a><a href="#s4">发布可校验的 ZIP</a></div>
+<div class="tag"><i></i>Documentation</div>
+<nav aria-label="Documentation"><a href="index.html">Overview</a><a href="gallery.html">Camera gallery</a><a href="first-lap.html">Your first lap</a><a aria-current="page" href="publishing.html">Publishing</a><a href="contributing.html">Contributing</a><a href="notice.html">Credits and terms</a></nav>
+<div class="onpage"><strong>On this page</strong><a href="#s1">Before publishing</a><a href="#s2">Create a repository</a><a href="#s3">Publish with GitHub Pages</a><a href="#s4">Publish a verifiable ZIP</a></div>
 </aside>
-<article><h1>发布仓库与静态网站</h1>
-<p>此仓库的根目录就是静态站点。<code>index.html</code>、<code>web/</code> 和 <code>skills/</code> 必须保持相对位置。网页依赖的图片、数据和示例都在仓库里。<code>docs/</code> 只放说明文件。</p>
-<h2 id="s1">发布前</h2>
-<p>建议仓库名为 <code>track-day-real-to-sim</code>，默认分支为 <code>main</code>。只把本目录中的审核文件提交到新仓库。解压 ZIP 后进入最外层的 <code>track-day-real-to-sim</code> 文件夹，在这里创建仓库。不要从它的上级工作区直接提交。</p>
+<article><h1>Publishing the repository and static site</h1>
+<p><a href="publishing.zh-CN.html">简体中文</a></p>
+<p>The repository root is the static site. Preserve the relative locations of <code>index.html</code>, its Chinese sibling, <code>web/</code>, <code>docs/</code> and <code>skills/</code>. The site reads bundled images, data and examples. The <code>docs/</code> folder holds documentation only.</p>
+<h2 id="s1">Before publishing</h2>
+<p>The suggested repository name is <code>track-day-real-to-sim</code> and default branch is <code>main</code>. Commit only reviewed files in this folder. After extracting the release ZIP, enter the outer <code>track-day-real-to-sim</code> directory and initialize the repository there. Keep the parent workspace separate.</p>
 <pre><code class="language-sh">python3 tools/release.py
 python3 -B -m unittest discover -s tests -v
 python3 tools/install.py --dest ../preview-skills
 </code></pre>
-<p>第三条仅预览复制计划。确认 <a href="notice.html">NOTICE</a> 与三份子手册署名均保留。若分发者增加图、视频或第三方示例，逐个核对授权和隐私。GitHub 上的源文件和 Pages 页面都可能公开可见。</p>
-<h2 id="s2">建立仓库</h2>
-<p>本地目录不含 Git 历史。确认当前路径为项目根目录，且预备发布的 GitHub 新仓库为空。以下命令将清单中的文件加入一个新仓库，保留隐藏文件。先核对 <code>git status</code>，再自行提交与推送。已有仓库请使用自己的分支与合并流程。</p>
+<p>The third command only previews the installation. Preserve the <a href="notice.html">NOTICE</a> and all three handbooks’ credits. Check rights and privacy for any additional images, videos or third-party examples. Both GitHub source files and Pages output may be publicly visible.</p>
+<h2 id="s2">Create a repository</h2>
+<p>The release ZIP contains no Git history. Confirm you are at the project root and the target GitHub repository is empty. These commands stage the manifest and its files, including dotfiles, in a new repository. Review <code>git status</code> before committing and pushing. For existing repositories, follow your normal branch and merge process.</p>
 <pre><code class="language-sh">git init -b main
 python3 -c "import pathlib,subprocess; p=pathlib.Path('MANIFEST.sha256'); subprocess.run(['git','add','--',p.name]+[s.split('  ',1)[1] for s in p.read_text().splitlines()],check=True)"
 git status --short
 git diff --cached --stat
 </code></pre>
-<p>站点默认识别标准项目地址 <code>https://用户名.github.io/仓库名/</code>，头部显示仓库链接，快速开始区提供源码下载。若发布分支不叫 <code>main</code>，同步修改根目录 <code>index.html</code> 的 <code>meta[name=source-branch]</code>，再按<a href="contributing.html">维护说明</a>更新清单。自定义域名和本地文件使用安装入口，不猜测远端地址。</p>
-<h2 id="s3">发布 GitHub Pages</h2>
-<p>在仓库的 <strong>Settings → Pages</strong>，将 <strong>Build and deployment</strong> 下的 <strong>Source</strong> 设为 <strong>Deploy from a branch</strong>，选择默认分支和 <strong>/(root)</strong>，保存。根目录已有 <code>.nojekyll</code>。操作细节见 <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">GitHub 官方 Pages 设置</a>。</p>
-<p>发布后从 Pages 给出的地址打开首页，确认镜头图集、同帧机位切换、照片滑杆、两段 7 秒同步回放的播放和逐帧定位、三套手册、短片和练习下载都能访问。若出现资源 404，先查发布源是否选为根目录，以及有没有多套一层外部文件夹。</p>
-<h2 id="s4">发布可校验的 ZIP</h2>
-<p>在干净副本里构建。下面命令拒绝覆盖已有 ZIP 和同名校验文件。</p>
+<p>The site recognizes standard project addresses such as <code>https://username.github.io/repository/</code>. It then adds a repository link to the header and a source download to Quick start. For a branch other than <code>main</code>, update <code>meta[name=source-branch]</code> in both home pages, starting with <code>index.html</code>, and refresh the manifest following the <a href="contributing.html">contributor guide</a>. Custom domains and local files show the installation link without guessing a remote URL.</p>
+<h2 id="s3">Publish with GitHub Pages</h2>
+<p>In <strong>Settings → Pages</strong>, under <strong>Build and deployment</strong>, set <strong>Source</strong> to <strong>Deploy from a branch</strong>. Choose the default branch and <strong>/(root)</strong> and save. The root already contains <code>.nojekyll</code>. See the <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">GitHub Pages configuration guide</a>.</p>
+<p>Open the published address and check the gallery, same-frame angle changes, comparison sliders, playback and frame stepping for both seven-second clips, all three handbooks, language switches and practice downloads. For missing assets, check that the source points to the root and that no extra enclosing directory was added.</p>
+<h2 id="s4">Publish a verifiable ZIP</h2>
+<p>Build in a clean copy. The command refuses to overwrite an existing ZIP or checksum.</p>
 <pre><code class="language-sh">python3 tools/release.py --zip ../track-day-real-to-sim.zip
 </code></pre>
-<p>将生成的 ZIP 与 <code>track-day-real-to-sim.zip.sha256</code> 放在同一目录。macOS 可在该目录运行 <code>shasum -a 256 -c track-day-real-to-sim.zip.sha256</code>，Linux 可运行 <code>sha256sum -c track-day-real-to-sim.zip.sha256</code>。Windows 可用 <code>Get-FileHash .\track-day-real-to-sim.zip -Algorithm SHA256</code> 对比文本摘要。</p>
-<p>如需按字节校验，请把这两个文件作为同一版本的 Release 附件分发。GitHub 自动生成的分支或标签快照可能采用不同压缩方式与根文件夹名，适合解压后运行 <code>python3 tools/release.py</code> 验证清单。参见 <a href="https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives">GitHub 源码归档说明</a>。摘要用于检查文件一致性。下载者还需要确认发布者和来源。</p></article>
+<p>Keep the generated ZIP and <code>track-day-real-to-sim.zip.sha256</code> together. In that directory, use <code>shasum -a 256 -c track-day-real-to-sim.zip.sha256</code> on macOS or <code>sha256sum -c track-day-real-to-sim.zip.sha256</code> on Linux. On Windows, compare <code>Get-FileHash .\track-day-real-to-sim.zip -Algorithm SHA256</code> with the text digest.</p>
+<p>For a byte-for-byte check, distribute both as attachments to the same release. GitHub branch and tag archives may use different compression and root directory names. Extract those archives and run <code>python3 tools/release.py</code> to verify the manifest. See <a href="https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives">GitHub source archives</a>. A digest checks consistency. Downloaders should also confirm the publisher and source.</p></article>
 </main>
-<footer><div class="wrap"><span>© 2026 Tailai Lihe</span><div><a href="../index.html">项目首页</a><a href="#top">回到顶部 ↑</a></div></div></footer>
+<footer><div class="wrap"><span>© 2026 Tailai Lihe</span><div><a href="../index.html">Project home</a><a href="#top">Back to top ↑</a></div></div></footer>
 </body></html>

@@ -15,104 +15,106 @@ from PIL import Image
 import markdown
 
 from release_files import (ATTACHMENTS, FILES, LAB, PLATES as MEDIA, ROOT, local,
-                           reviewed_images, safe_text, text)
+                           reviewed_images, safe_text, text, edition)
+import labels_zh
+
 CHAPTERS = [
-    ("route", "路线与底模", "年份、分支和可用的公开模型", "fork-wide"),
-    ("capture", "照片与车载", "选原片，按显示时间取证，估算像素", "cones-ref"),
-    ("registration", "米制配准", "从正射影像到高程与横断面", "fork"),
-    ("pose", "单帧定位", "用已知三维地标反求相机", "roadside"),
-    ("workshop", "弯道实验", "生成可编辑的 80 米练习弯", "corner-color"),
-    ("curbs", "路肩与白线", "分辨齿距、凸脊、收束和底座越线", "teeth-sonoma"),
-    ("asphalt", "柏油与胶痕", "复算亮粒，拆开骨料与积胶", "asphalt-new"),
-    ("landscape", "地形与植被", "校正坡形、冠层和草叶背光", "ridge-after"),
-    ("buildings", "建筑与围网", "从屋檐、桥底到牌面和墙脚", "pit-new"),
-    ("air", "天空与空气", "匹配云层、投影和空气透视", "ridge-sun"),
-    ("vehicle", "车辆与地面", "用轮胎接触和银漆倒影验收", "sonoma-color"),
-    ("cycles", "相机与渲染", "把采样噪声和成像问题分开", "hood-color"),
-    ("review", "沿圈审片", "生成自己的实拍与渲染对照板", "yellow-ref"),
-    ("audit", "工程审计", "对比两次保存后的道路、机位和外链", "laguna-clay"),
-    ("release", "交付与开源", "带走可复用的流程，保护原始资产", "contact-color"),
+    ("route", "Layout and base mesh", "Model year, forks and public starting points", "fork-wide"),
+    ("capture", "Photos and onboard", "Select originals, sample by time and check pixels", "cones-ref"),
+    ("registration", "Metric registration", "From orthophotos to elevations and sections", "fork"),
+    ("pose", "Camera pose", "Solve one view with known 3D landmarks", "roadside"),
+    ("workshop", "Bend lab", "Generate an editable 80 m bend", "corner-color"),
+    ("curbs", "Kerbs and lines", "Pitch, ridges, tapers and cone bases", "teeth-sonoma"),
+    ("asphalt", "Asphalt and rubber", "Measure flecks and separate aggregate from rubber", "asphalt-new"),
+    ("landscape", "Terrain and plants", "Match slopes, canopies and backlit grass", "ridge-after"),
+    ("buildings", "Buildings and fences", "Eaves, bridges, signs and wall bases", "pit-new"),
+    ("air", "Sky and atmosphere", "Match clouds, shadows and aerial perspective", "ridge-sun"),
+    ("vehicle", "Tires and paint", "Check ground contact and silver reflections", "sonoma-color"),
+    ("cycles", "Camera and rendering", "Separate sampling noise from image formation", "hood-color"),
+    ("review", "Lap review", "Build an onboard and render comparison board", "yellow-ref"),
+    ("audit", "Scene audit", "Compare roads, cameras and links in two saves", "laguna-clay"),
+    ("release", "Release and handoff", "Share the method and protect source assets", "contact-color"),
 ]
-GROUPS = [(0, "现场与资料"), (4, "几何与路面"), (7, "地景与光照"), (10, "摄影与成像"), (12, "检查与交付")]
+GROUPS = [(0, "Fieldwork"), (4, "Road geometry"), (7, "Landscape and light"), (10, "Camera and car"), (12, "Review and handoff")]
 
 # The order inside a plate controls reading order. 'wipe' means two aligned views.
 PLATES = [
-    ("chase", "vehicle", "Sonoma", "159 号车的侧向跟拍", "A · F0040", "wipe",
-     "同一机位，看车门号码、轮圈与看台的拖影。光泽面映出了路旁的地面。",
-     "sonoma-clay|白模", "sonoma-color|Cycles 渲染"),
-    ("yellow", "curbs", "Sonoma", "黄肩在哪一侧", "T5 · F7907", "row",
-     "先沿白线往远处看。黄肩在草侧起坡，右路缘是量取约 100 mm 峰高的基准。",
-     "yellow-ref|前摄实拍", "yellow-old|修前模型", "yellow-new|修后模型"),
-    ("straight", "vehicle", "Laguna Seca", "车头的银漆和轮下窄影", "H1 · F1853", "wipe",
-     "对齐前铲、轮胎和长影。白模分辨率较低，适合对轮廓和机位。",
-     "laguna-clay|白模", "laguna-color|Cycles 渲染"),
-    ("valley", "air", "Thunderhill", "同一坡顶，两种天气", "T9 · E037", "wipe",
-     "同一套几何与相机。切换整套天空和照明，看红杆、树下暗部与远山。",
-     "ridge-grey|阴天渲染", "ridge-sun|晴天渲染"),
-    ("cones", "curbs", "Sonoma", "车没碰到，底座也可能越线", "T11 · F9478", "row",
-     "对照左墙旁的导线与锥桶底座。轨迹离开锥桶并不能证明它们都在主路以外。",
-     "cones-ref|前摄实拍", "cones-old|修前模型", "cones-new|修后模型"),
-    ("texture", "asphalt", "Laguna Seca", "去掉柏油上的碎白点", "CAM 16", "wipe",
-     "两张均为渲染。看胶痕的走向和亮颗粒的密度，旧材质和输出处理都发生过变化。",
-     "asphalt-old|旧版渲染", "asphalt-new|重铺外观"),
-    ("paint", "vehicle", "Sonoma", "转太阳，还是改车漆", "V25 · F0028", "row",
-     "先动光照和相关遮挡，再单独关磨耗。对照车标下方与门板的亮度变化。",
-     "sun-front|A · 正面光", "sun-side|B · 改侧光", "sun-clean|C · 关磨耗"),
-    ("cut", "workshop", "虚构弯道", "上色前能不能数出齿", "11 M · R", "wipe",
-     "这一段可以直接生成。换成每格五齿，观察白模阴影与漆块数的关系。",
-     "corner-clay|练习白模", "corner-color|着色版"),
-    ("overview", "route", "Thunderhill", "认清 T5 的两条支路", "EAST BYPASS", "row",
-     "从斜俯视转回驾驶位。黄色锥桶分出了右支，越过左侧坡顶后谷底逐渐出现。",
-     "fork-wide|A02 · 分流口", "fork|E018 · 入弯", "crest|E020 · 越顶"),
-    ("tier", "route", "Sonoma", "看台下的草带和刹车痕", "T4 · SO17", "row",
-     "白模保留边线。后两版的路肩、坡形、材质与光线均有调整。",
-     "track-clay|结构白模", "track-old|早期渲染", "track-new|修订渲染"),
-    ("yellow-low", "curbs", "Sonoma", "换个高度量路缘", "T5 · LOW", "single",
-     "看起坡位置和高点。通过实际路缘 Z 复核齿高，不能只看正面颜色。",
-     "yellow-low|低机位检查"),
-    ("teeth", "curbs", "跨场对照", "锯齿和漆块的关系", "T8A · T10", "row",
-     "两地的断面不同。Laguna 这段每格一齿，Sonoma 这段每格约五齿。",
-     "teeth-laguna|Laguna · 弯心右侧", "teeth-sonoma|Sonoma · 入弯左侧"),
-    ("narrow", "curbs", "Laguna Seca", "白线有多长，在哪里变窄", "T11 · F8903", "single",
-     "追踪最后一格红漆后的两条边，检查宽度是否真的在缩小。", "line-taper|白漆收束"),
-    ("repair", "asphalt", "Thunderhill", "只换道路表面", "T4 · E017", "wipe",
-     "天气和镜头相同，观察补铺边缘、封缝与高光是否跟着表面变化。",
-     "surface-weather|旧地面，同光照", "surface-final|新版地面"),
-    ("hill", "landscape", "Sonoma", "山脊和树群", "T1 · SO06", "wipe",
-     "先认鞍部和近坡遮挡，再看树群密度。两版的照明也有变化。",
-     "hill-old|早期", "hill-new|修订"),
-    ("extra", "landscape", "Thunderhill", "补航片带来多少变化", "T9 · E037", "wipe",
-     "对比红杆后的小沟和消失点两侧。这里改善的是地表细节，山脊高度基本不动。",
+    ("chase", "vehicle", "Sonoma", "Tracking car 159", "A · F0040", "wipe",
+     "Compare motion blur on the door number, rims and grandstand from the same camera. The glossy panels reflect the roadside.",
+     "sonoma-clay|Clay", "sonoma-color|Cycles render"),
+    ("yellow", "curbs", "Sonoma", "Which side is the yellow kerb on?", "T5 · F7907", "row",
+     "Follow the white line into the distance. The kerb rises on the grass side, peaking about 100 mm above the right road edge.",
+     "yellow-ref|Onboard", "yellow-old|Earlier model", "yellow-new|Revised model"),
+    ("straight", "vehicle", "Laguna Seca", "Silver paint and a thin contact shadow", "H1 · F1853", "wipe",
+     "Line up the splitter, tires and long shadow. Use the lower-resolution clay pass to compare silhouettes and framing.",
+     "laguna-clay|Clay", "laguna-color|Cycles render"),
+    ("valley", "air", "Thunderhill", "One crest in two kinds of weather", "T9 · E037", "wipe",
+     "Same geometry and camera. Switch the sky and lighting together. Look at red poles, shadows below trees and distant hills.",
+     "ridge-grey|Overcast", "ridge-sun|Sunny"),
+    ("cones", "curbs", "Sonoma", "A cone base can still overlap the line", "T11 · F9478", "row",
+     "Check the cone bases against the guide line by the left wall. A car can miss the cones even when the bases intrude.",
+     "cones-ref|Onboard", "cones-old|Earlier model", "cones-new|Revised model"),
+    ("texture", "asphalt", "Laguna Seca", "White flecks on asphalt", "CAM 16", "wipe",
+     "Both images are renders. Look at the direction of rubber streaks and the density of bright grains. Both material and output processing changed.",
+     "asphalt-old|Earlier render", "asphalt-new|Resurfaced look"),
+    ("paint", "vehicle", "Sonoma", "Move the sun or change the paint?", "V25 · F0028", "row",
+     "Change lighting and occlusion first, then disable wear separately. Compare brightness below the badge and on the door.",
+     "sun-front|A · Front light", "sun-side|B · Side light", "sun-clean|C · Wear off"),
+    ("cut", "workshop", "Practice bend", "Can you count teeth before painting?", "11 M · R", "wipe",
+     "Generate this section yourself. Try five teeth per block and compare shadows in the clay pass with the number of paint blocks.",
+     "corner-clay|Practice clay", "corner-color|Color pass"),
+    ("overview", "route", "Thunderhill", "The two routes at T5", "EAST BYPASS", "row",
+     "Move from an oblique overview to the driver’s seat. Yellow cones mark the right branch. The valley opens beyond the left crest.",
+     "fork-wide|A02 · Fork", "fork|E018 · Entry", "crest|E020 · Crest"),
+    ("tier", "route", "Sonoma", "Grass and braking marks below the stands", "T4 · SO17", "row",
+     "The clay pass keeps the edge lines. Kerbs, slope shape, materials and lighting all changed between renders.",
+     "track-clay|Clay", "track-old|Early render", "track-new|Revised render"),
+    ("yellow-low", "curbs", "Sonoma", "Measure the edge from below", "T5 · LOW", "single",
+     "Find the ramp start and peak. Verify tooth height against the actual edge Z coordinate. The paint alone cannot tell you the height.",
+     "yellow-low|Low camera"),
+    ("teeth", "curbs", "Across circuits", "Teeth per paint block", "T8A · T10", "row",
+     "The profiles differ. This Laguna section has one tooth per block and the Sonoma section has about five.",
+     "teeth-laguna|Laguna · Right apex", "teeth-sonoma|Sonoma · Left entry"),
+    ("narrow", "curbs", "Laguna Seca", "Where does the white line taper?", "T11 · F8903", "single",
+     "Follow both edges beyond the final red block and check whether the width decreases.", "line-taper|Paint taper"),
+    ("repair", "asphalt", "Thunderhill", "Changing only the road surface", "T4 · E017", "wipe",
+     "Weather and camera match. Inspect patch edges, sealant and highlights as the surface changes.",
+     "surface-weather|Old surface", "surface-final|New surface"),
+    ("hill", "landscape", "Sonoma", "Ridgelines and tree groups", "T1 · SO06", "wipe",
+     "Locate the saddle and foreground occlusion before comparing canopy density. The lighting also changed.",
+     "hill-old|Early", "hill-new|Revised"),
+    ("extra", "landscape", "Thunderhill", "What did aerial images add?", "T9 · E037", "wipe",
+     "Look at the gully behind the red poles and either side of the vanishing point. Ground detail improved while ridge elevation stayed nearly constant.",
      "ridge-before|V03", "ridge-after|V03b"),
-    ("island", "landscape", "Sonoma", "右岛的草、土和凸肩", "T7 · SO40", "wipe",
-     "草地和磨耗需要联动。核对压实带、土壤和路肩怎样相接。",
-     "island-old|早期", "island-new|修订"),
-    ("turf", "landscape", "Thunderhill", "把草压倒再露出土层", "T2 · E009", "wipe",
-     "看左边两道车辙、草高和边缘裸土，换季保留相同的坡形。",
-     "grass-old|返青前", "grass-new|当季与压痕"),
-    ("roof", "buildings", "Sonoma", "直道左边是一群建筑", "T1 · SO03", "wipe",
-     "沿着大檐口向后认第二栋楼，玻璃、百叶和雨棚需要分开。",
-     "pit-old|旧建筑", "pit-new|复建后"),
-    ("stand", "buildings", "Sonoma", "看台到哪儿结束", "T7 · SO39", "wipe",
-     "从左侧的看台终点找到岛尖，再看围墙、两列锥桶与草坡。",
-     "stand-old|早期", "stand-new|修订"),
-    ("mesh", "buildings", "Thunderhill", "桥下能不能看清背面", "E052", "single",
-     "检查牌面、护墙头、网片和桥下曝光。", "roadside|后直道 · 渲染"),
-    ("air", "air", "Sonoma", "雾怎么会离得越远越淡", "E · F0234", "wipe",
-     "观察车尾、车库和远坡的层次。此组同时修订了建筑，锥桶位置另看 T11。",
+    ("island", "landscape", "Sonoma", "Grass, soil and the raised island kerb", "T7 · SO40", "wipe",
+     "Adjust vegetation and wear together. Check the junction of compacted ground, soil and kerb.",
+     "island-old|Early", "island-new|Revised"),
+    ("turf", "landscape", "Thunderhill", "Flatten grass and expose soil", "T2 · E009", "wipe",
+     "Look for two ruts on the left, the blade height and exposed soil at the edge. The slope stays the same between seasons.",
+     "grass-old|Before green-up", "grass-new|Season and ruts"),
+    ("roof", "buildings", "Sonoma", "Buildings left of the straight", "T1 · SO03", "wipe",
+     "Follow the large eaves toward the second building. Model glazing, louvers and canopies separately.",
+     "pit-old|Old building", "pit-new|Rebuilt"),
+    ("stand", "buildings", "Sonoma", "Where do the stands end?", "T7 · SO39", "wipe",
+     "Trace the island tip from the end of the left stands. Then compare the wall, two lines of cones and grassy bank.",
+     "stand-old|Early", "stand-new|Revised"),
+    ("mesh", "buildings", "Thunderhill", "What can you see under the bridge?", "E052", "single",
+     "Check sign faces, wall ends, fence mesh and exposure under the bridge.", "roadside|Back straight · Render"),
+    ("air", "air", "Sonoma", "Why does haze fade in the distance?", "E · F0234", "wipe",
+     "Compare depth at the tail, garages and distant slope. Buildings also changed here. See T11 for cone positions.",
      "air-old|V32", "air-new|V33"),
-    ("tyre", "vehicle", "Laguna Seca", "车轮刚压过内弯", "H4 · F2048", "wipe",
-     "看车辆落点和红白块。靠远景无法排除轮胎穿入，需要接触距离复测。",
-     "contact-clay|高位白模", "contact-color|高位渲染"),
-    ("hood", "cycles", "Laguna Seca", "机盖反射里的天空", "H3 · F1986", "wipe",
-     "两张均为模型。先看坡顶及机盖位置，再看栏杆边缘与运动方向。",
-     "hood-clay|车载白模", "hood-color|车载渲染"),
-    ("profile", "workshop", "虚构弯道", "低机位、数齿与俯视", "LAB · 80 M", "row",
-     "实验片段的三个视角。右侧短升长降，左侧一格五齿，上方看两段的起止。",
-     "tooth|单齿", "multi|密齿", "wide|俯视与位置"),
-    ("backing", "workshop", "虚构弯道", "黄肩下方的黑缝", "LAB · 37.2 M", "wipe",
-     "放大看左上方的黄肩外缘。同一相机和灯光。底面沿 Z 轴进入支承面后，外缘的悬空黑缝消失。画幅右上方的空白处是练习切片边界。",
-     "verge-open|固定底厚", "verge-closed|沿竖直方向封边"),
+    ("tyre", "vehicle", "Laguna Seca", "The inside wheels cross the kerb", "H4 · F2048", "wipe",
+     "Check the landing against the red and white blocks. Measure contact distance to rule out tire penetration hidden by the wide view.",
+     "contact-clay|High clay view", "contact-color|High render"),
+    ("hood", "cycles", "Laguna Seca", "Sky reflected in the hood", "H3 · F1986", "wipe",
+     "Both views are simulated. Compare the crest and hood first, then the rail edges and direction of motion.",
+     "hood-clay|Onboard clay", "hood-color|Onboard render"),
+    ("profile", "workshop", "Practice bend", "A low view, tooth count and plan view", "LAB · 80 M", "row",
+     "Three views of the exercise. The right side rises quickly then falls slowly. The left has five teeth per block. Check both ends from above.",
+     "tooth|Single tooth", "multi|Dense teeth", "wide|Plan view"),
+    ("backing", "workshop", "Practice bend", "A dark gap under the yellow kerb", "LAB · 37.2 M", "wipe",
+     "Enlarge the upper-left outer edge. Camera and light are unchanged. Extending the base down the Z axis into its support closes the gap. The empty area at upper right marks the edge of the practice section.",
+     "verge-open|Fixed base thickness", "verge-closed|Vertical closure"),
 ]
 
 
@@ -120,10 +122,12 @@ def escape_json(obj):
     return json.dumps(obj, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
 
 
-def render_doc(rel, book, plates, alts, inlined, attachments):
-    raw = text(rel)
+def render_doc(rel, book, plates, alts, inlined, attachments, zh=False):
+    raw = text(edition(rel, zh))
     if rel == 'SKILL.md':
         raw = raw.split('---\n', 2)[-1]
+    # The reader has a persistent language switch. Drop the Markdown-only link.
+    raw = re.sub(r"(?m)^\[(?:简体中文|Chinese edition|English)\]\([\w.-]+\.md\)\n", "", raw, count=1)
     s = BeautifulSoup(markdown.markdown(raw, extensions=['tables','fenced_code','sane_lists']),
                       'html.parser')
     title = s.h1.get_text()
@@ -139,6 +143,8 @@ def render_doc(rel, book, plates, alts, inlined, attachments):
         path = posixpath.normpath(str(PurePosixPath(rel).parent/link))
         if path not in FILES or path in MEDIA:
             raise ValueError(f'{rel} references {link}')
+        if path.endswith(('.md', '.html')):
+            path = path.replace('.zh-CN.', '.')
         if path.startswith('references/') and path.endswith('.md'):
             a['href'] = '#'+Path(path).stem
         elif path in ("LICENSE","NOTICE.md","README.md","SKILL.md","index.html"):
@@ -147,7 +153,7 @@ def render_doc(rel, book, plates, alts, inlined, attachments):
         elif inlined:
             if path.startswith('tools/'):
                 a['href'] = '#readme'
-            elif path in ATTACHMENTS:
+            elif path.replace('.zh-CN.', '.') in ATTACHMENTS:
                 a['href'] = '#tools'
                 a['data-file'] = path
                 attachments[path] = text(path)
@@ -193,18 +199,21 @@ def render_doc(rel, book, plates, alts, inlined, attachments):
     return title, str(s)
 
 
-def render(inlined):
+def render(inlined, zh=False):
+    chapters, groups, figures = ((labels_zh.CHAPTERS, labels_zh.GROUPS, labels_zh.PLATES)
+                                 if zh else (CHAPTERS, GROUPS, PLATES))
     plates = []
-    for pid, chapter, place, name, ref, mode, hint, *pics in PLATES:
+    for pid, chapter, place, name, ref, mode, hint, *pics in figures:
         plates.append(dict(id=pid, page=chapter, place=place, title=name, ref=ref,
                            mode=mode, hint=hint, frames=[v.split('|') for v in pics]))
     docs, alts, attachments = {}, {}, {}
-    for slug in [c[0] for c in CHAPTERS]+['notice','readme','skill']:
+    for slug in [c[0] for c in chapters]+['notice','readme','skill']:
         path = {'notice':'NOTICE.md','readme':'README.md','skill':'SKILL.md'}.get(
             slug, 'references/'+slug+'.md')
-        docs[slug] = render_doc(path, slug, plates, alts, inlined, attachments)
-    if inlined and set(attachments) != ATTACHMENTS:
-        raise ValueError('Attachment mismatch: '+str(set(attachments) ^ ATTACHMENTS))
+        docs[slug] = render_doc(path, slug, plates, alts, inlined, attachments, zh)
+    expected = {edition(n, zh) for n in ATTACHMENTS}
+    if inlined and set(attachments) != expected:
+        raise ValueError('Attachment mismatch: '+str(set(attachments) ^ expected))
     approved = reviewed_images()
     pics = {}
     for pid in sorted({p[0] for group in plates for p in group['frames']}):
@@ -222,41 +231,49 @@ def render(inlined):
         pics[pid] = [src, w, h, alts[pid], folder]
     if set(pics) != set(alts) or len(pics) != len(approved) or len(pics) != 55:
         raise ValueError(f'Image census failure {set(pics)^set(alts)}')
-    shots = list(csv.DictReader(StringIO(text('assets/templates/shots.csv'))))
+    shots = list(csv.DictReader(StringIO(text(edition('assets/templates/shots.csv', zh)))))
     if len(shots) != 12 or len({q['id'] for q in shots}) != 12:
         raise ValueError('Check field list')
-    content = dict(chapters=CHAPTERS, groups=GROUPS, docs=docs, plates=plates, shots=shots,
+    content = dict(chapters=chapters, groups=groups, docs=docs, plates=plates, shots=shots,
                    files=attachments, images=pics, inline=inlined, license=text('LICENSE'))
-    template = text("tools/reader.html.in")
+    template = text(edition("tools/reader.html.in", zh))
+    switch = ''
+    if not inlined:
+        target = edition('index.html', not zh)
+        lang, label = ('en', 'English') if zh else ('zh-CN', '简体中文')
+        switch = f'<a class="lang" href="{target}" lang="{lang}" hreflang="{lang}">{label}</a>'
+    template = template.replace('<!-- LANGUAGE -->', switch)
     return template.replace("/* GUIDE_CSS */", text("tools/reader.css")).replace(
-        "/* GUIDE_JS */", text("tools/reader.js")).replace("{{BOOK}}", escape_json(content))
+        "/* GUIDE_JS */", text(edition("tools/reader.js", zh))).replace("{{BOOK}}", escape_json(content))
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--standalone", type=Path)
     p.add_argument("--check", action="store_true")
+    p.add_argument("--zh", action="store_true", help="Use Simplified Chinese for --standalone")
     args = p.parse_args()
-    data = render(False)
-    out = ROOT/"index.html"
-    if out.is_symlink() or out.exists() and local('index.html') != out:
-        raise SystemExit('Check index.html file type')
-    safe_text('index.html', data.encode('utf-8'))
+    pages = {edition("index.html", zh): render(False, zh) for zh in (False, True)}
+    for name, data in pages.items():
+        out = ROOT / name
+        if out.is_symlink() or out.exists() and local(name) != out:
+            raise SystemExit("Check file type for " + name)
+        safe_text(name, data.encode("utf-8"))
+        if args.check and text(name) != data:
+            raise SystemExit(name + " is stale")
     if args.check:
-        if text('index.html') != data:
-            raise SystemExit("index.html is stale")
-        print("Reader matches sources.")
+        print("Both readers match sources.")
         return
     if args.standalone:
         dest = args.standalone.expanduser().absolute()
         if ROOT in dest.resolve().parents or dest.suffix.lower() != '.html':
             raise SystemExit("Use a new HTML file outside the skill.")
-        single = render(True)
+        single = render(True, args.zh)
         with dest.open("x", encoding="utf-8", newline="\n") as f:
             f.write(single)
-    with out.open('w', encoding="utf-8", newline="\n") as f:
-        f.write(data)
-    print("Generated 15 chapters, 26 plates and 55 images.")
+    for name, data in pages.items():
+        (ROOT / name).write_text(data, encoding="utf-8", newline="\n")
+    print("Generated both editions. 15 chapters, 26 plates and 55 images each.")
 
 
 if __name__ == '__main__':

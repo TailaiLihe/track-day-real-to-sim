@@ -467,3 +467,57 @@ body:has(.viewer[open]) {overflow:hidden}
  .sync-angle button {padding:6px 8px}
  .sync .viewer-head button {width:31px;height:31px}
 }
+
+/* Keep the language switch visible even when the mobile menu is collapsed. */
+.home .language {white-space:nowrap;font-size:14px;font-weight:550;padding:10px 0}
+.home .nav {gap:clamp(12px,1.6vw,24px)}
+.home .nav nav {margin-inline:auto}
+.home .cover-mark {text-wrap:nowrap}
+.home:lang(en) .hero-copy p {line-height:1.48}
+.home:lang(en) .gallery .how {line-height:1.6}
+.home:lang(en) .card p,.home:lang(en) .start p,.home:lang(en) .workbench p {line-height:1.55}
+@media (min-width:721px) and (max-width:1050px){
+ .home .nav nav {gap:clamp(10px,1.85vw,20px);font-size:13px}
+ .home .nav {gap:12px}
+ .home .language {font-size:13px}
+ .home .nav-action {gap:7px;padding:8px 10px}
+}
+@media (min-width:721px) and (max-width:820px){
+ .home .nav .brand img,.home .nav-action svg {display:none}
+ .home .nav nav {gap:11px;font-size:12px}
+}
+@media(max-width:720px){
+ .home .nav {gap:12px}
+ .home .language {order:1;margin-left:auto;font-size:13px}
+ .home .nav .nav-action {margin-left:0}
+ .home #menu {margin-left:0}
+}
+@media(max-width:490px){
+ .home .nav .brand img,.home .nav .nav-action svg {display:none}
+ .home .nav {gap:9px}
+ .home #menu {width:26px}
+ .home .nav .nav-action {padding:7px 9px;font-size:12px}
+ .home .nav .brand strong {font-size:17px}
+}
+@media(max-width:350px){
+ .home .nav {gap:6px}
+ .home .language,.home .nav .nav-action {font-size:11px}
+ .home .nav .brand strong {font-size:15px}
+}
+/* English captions and camera names take more space on small screens. */
+.home:lang(en) .gallery-count {text-transform:none; white-space:normal}
+@media(max-width:420px) {
+ .home:lang(en) .angle-switch button {padding:9px 8px;font-size:12px}
+ .home:lang(en) .shot-tools {gap:5px;flex-wrap:wrap}
+ .home:lang(en) .loupe {padding:9px 8px;font-size:12px}
+}
+@media(max-width:375px) {
+ .home:lang(en) .angle-switch button {padding-inline:6px}
+ .home:lang(en) .loupe {padding-inline:5px;gap:4px}
+}
+@media(max-width:520px) and (min-height:711px) and (orientation:portrait) {
+ .home:lang(en) .sync-panels {max-width:min(100%,max(180px,calc((100dvh - 346px)*2/3)))}
+}
+@media(max-width:480px) and (max-height:710px) and (orientation:portrait) {
+ .home:lang(en) .sync-panels {max-width:min(100%,max(165px,calc((100dvh - 310px)*2/3)))}
+}

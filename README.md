@@ -1,96 +1,100 @@
 # Track Day Real to SIM
 
-用车载视频和遥测数据，在 Blender 里重建一圈驾驶。三套开源 Skill 分别处理单圈回放、车辆建模和赛道建模。完成重建后，可以从车外看压路肩，也可以把相机抬到赛道正上方，看完整的过弯路线。
+Reconstruct a track day in Blender using onboard video and telemetry. Three open-source Skills cover lap replay, vehicle modeling and circuit modeling. Once the lap is in 3D, move the camera down to a wheel or straight above a corner to see the entire line.
 
-**[English](README.en.md)**　·　[24 组镜头图集](docs/gallery.md)　·　[安装到 Codex](#安装到-codex)　·　[接入自己的数据](docs/first-lap.md)　·　[图像署名](NOTICE.md)
+**English** · [简体中文](README.zh-CN.md) · [Download ZIP](https://github.com/TailaiLihe/track-day-real-to-sim/archive/refs/heads/main.zip) · [All 24 camera comparisons](docs/gallery.md) · [Install](#install-the-skills) · [Your own data](docs/first-lap.md) · [Credits](NOTICE.md)
 
-## 从车载到车外
+To try it offline, extract the ZIP and open [`index.html`](index.html) in your browser. English opens by default. Choose **简体中文** to switch to the Chinese edition. The sample replay runs without private footage or models.
 
-**看 7 秒同步回放**　[打开 Laguna Seca 过桥与压路肩](web/motion/vp.mp4)　·　[打开 Sonoma 的 Carousel](web/motion/carousel.mp4)
+## From the windshield to trackside
 
-上排从左到右是车载实拍、前摄白模、前摄渲染。下排的两个车外机位画面跟着同一圈内时间切换。两段都是静音短片。用[网页播放器](index.html#sync-vp)可以暂停在过桥、弯心或压路肩的一帧，再换机位。
+**Watch two 7-second comparisons** · [Laguna Seca, VP Bridge to Turn 6](web/motion/vp.mp4) · [Sonoma, the Carousel](web/motion/carousel.mp4)
 
-**Laguna Seca · VP 桥**　`44.708 s`　先用前摄核对桥洞、右侧路肩和机盖的位置。
+The top row shows the onboard recording, clay preview and final render. The lower row follows the same lap clock from outside the car, in clay and in color. Both clips are silent. Use the [interactive player](index.html#sync-vp) to pause on the kerb or at the apex, then switch cameras without advancing the frame.
 
-| 车载实拍 | 白模预演 · 前摄 | 最终渲染 · 前摄 |
+**Laguna Seca · VP Bridge** `44.708 s` Check the bridge opening and the right-hand kerb from the forward camera.
+
+| Onboard | Clay · Onboard | Render · Onboard |
 | :--- | :--- | :--- |
-| [![Laguna Seca B4 · VP 桥 · 车载实拍](web/stills/ls-1074-real.webp)](web/stills/ls-1074-real.webp) | [![Laguna Seca B4 · VP 桥 · 白模预演 · 前摄](web/stills/ls-1074-front-clay.webp)](web/stills/ls-1074-front-clay.webp) | [![Laguna Seca B4 · VP 桥 · 最终渲染 · 前摄](web/stills/ls-1074-front-render.webp)](web/stills/ls-1074-front-render.webp) |
+| [![Laguna Seca B4 · VP Bridge · Onboard](web/stills/ls-1074-real.webp)](web/stills/ls-1074-real.webp) | [![Laguna Seca B4 · VP Bridge · Clay · Onboard](web/stills/ls-1074-front-clay.webp)](web/stills/ls-1074-front-clay.webp) | [![Laguna Seca B4 · VP Bridge · Render · Onboard](web/stills/ls-1074-front-render.webp)](web/stills/ls-1074-front-render.webp) |
 
-**仍是刚才那一帧**　`44.708 s`　实拍保持不动，把虚拟相机移到车尾，观察右轮和白线的距离。
+**Same lap, same instant** `44.708 s` Keep the recorded frame and move the virtual camera behind the car. Look at the gap between the right tires and the edge line.
 
-| 车载实拍 | 白模预演 · 车尾追拍 | 最终渲染 · 车尾追拍 |
+| Onboard | Clay · Rear chase | Render · Rear chase |
 | :--- | :--- | :--- |
-| [![Laguna Seca B4 · VP 桥 · 车载实拍](web/stills/ls-1074-real.webp)](web/stills/ls-1074-real.webp) | [![Laguna Seca B4 · VP 桥 · 白模预演 · 车尾追拍](web/stills/ls-1074-rig-clay.webp)](web/stills/ls-1074-rig-clay.webp) | [![Laguna Seca B4 · VP 桥 · 最终渲染 · 车尾追拍](web/stills/ls-1074-rig-render.webp)](web/stills/ls-1074-rig-render.webp) |
+| [![Laguna Seca B4 · VP Bridge · Onboard](web/stills/ls-1074-real.webp)](web/stills/ls-1074-real.webp) | [![Laguna Seca B4 · VP Bridge · Clay · Rear chase](web/stills/ls-1074-rig-clay.webp)](web/stills/ls-1074-rig-clay.webp) | [![Laguna Seca B4 · VP Bridge · Render · Rear chase](web/stills/ls-1074-rig-render.webp)](web/stills/ls-1074-rig-render.webp) |
 
-**Laguna Seca · T6**　`48.375 s`　路肩已被机盖挡住，左前方的低机位能看见车轮压过红白带。
+**Laguna Seca · T6** `48.375 s` The kerb has disappeared under the hood. A low front camera shows the wheels crossing the painted strip.
 
-| 车载实拍 | 白模预演 · 左前低机位 | 最终渲染 · 左前低机位 |
+| Onboard | Clay · Low front left | Render · Low front left |
 | :--- | :--- | :--- |
-| [![Laguna Seca T6 · 左轮压肩 · 车载实拍](web/stills/ls-1162-real.webp)](web/stills/ls-1162-real.webp) | [![Laguna Seca T6 · 左轮压肩 · 白模预演 · 左前低机位](web/stills/ls-1162-rig-clay.webp)](web/stills/ls-1162-rig-clay.webp) | [![Laguna Seca T6 · 左轮压肩 · 最终渲染 · 左前低机位](web/stills/ls-1162-rig-render.webp)](web/stills/ls-1162-rig-render.webp) |
+| [![Laguna Seca T6 · Inside kerb · Onboard](web/stills/ls-1162-real.webp)](web/stills/ls-1162-real.webp) | [![Laguna Seca T6 · Inside kerb · Clay · Low front left](web/stills/ls-1162-rig-clay.webp)](web/stills/ls-1162-rig-clay.webp) | [![Laguna Seca T6 · Inside kerb · Render · Low front left](web/stills/ls-1162-rig-render.webp)](web/stills/ls-1162-rig-render.webp) |
 
-**Sonoma · Carousel**　`41.000 s`　从上方看车身和弯心的距离。
+**Sonoma · Carousel** `41.000 s` Look down on the car to see how much room it leaves to the inside kerb.
 
-| 车载实拍 | 白模预演 · 高位俯跟 | 最终渲染 · 高位俯跟 |
+| Onboard | Clay · High chase | Render · High chase |
 | :--- | :--- | :--- |
-| [![Sonoma T6 · Carousel 弯心 · 车载实拍](web/stills/so-0985-real.webp)](web/stills/so-0985-real.webp) | [![Sonoma T6 · Carousel 弯心 · 白模预演 · 高位俯跟](web/stills/so-0985-rig-clay.webp)](web/stills/so-0985-rig-clay.webp) | [![Sonoma T6 · Carousel 弯心 · 最终渲染 · 高位俯跟](web/stills/so-0985-rig-render.webp)](web/stills/so-0985-rig-render.webp) |
+| [![Sonoma T6 · Carousel apex · Onboard](web/stills/so-0985-real.webp)](web/stills/so-0985-real.webp) | [![Sonoma T6 · Carousel apex · Clay · High chase](web/stills/so-0985-rig-clay.webp)](web/stills/so-0985-rig-clay.webp) | [![Sonoma T6 · Carousel apex · Render · High chase](web/stills/so-0985-rig-render.webp)](web/stills/so-0985-rig-render.webp) |
 
-**Sonoma · Carousel**　`42.417 s`　换到车尾看出弯，路缘和后翼可以一起作参照。
+**Sonoma · Carousel** `42.417 s` Watch the corner exit from behind. Use the rear wing and the track edge as references.
 
-| 车载实拍 | 白模预演 · 低位追车 | 最终渲染 · 低位追车 |
+| Onboard | Clay · Low chase | Render · Low chase |
 | :--- | :--- | :--- |
-| [![Sonoma T6 · Carousel 出弯 · 车载实拍](web/stills/so-1019-real.webp)](web/stills/so-1019-real.webp) | [![Sonoma T6 · Carousel 出弯 · 白模预演 · 低位追车](web/stills/so-1019-rig-clay.webp)](web/stills/so-1019-rig-clay.webp) | [![Sonoma T6 · Carousel 出弯 · 最终渲染 · 低位追车](web/stills/so-1019-rig-render.webp)](web/stills/so-1019-rig-render.webp) |
+| [![Sonoma T6 · Carousel exit · Onboard](web/stills/so-1019-real.webp)](web/stills/so-1019-real.webp) | [![Sonoma T6 · Carousel exit · Clay · Low chase](web/stills/so-1019-rig-clay.webp)](web/stills/so-1019-rig-clay.webp) | [![Sonoma T6 · Carousel exit · Render · Low chase](web/stills/so-1019-rig-render.webp)](web/stills/so-1019-rig-render.webp) |
 
-**[浏览全部 24 组对照 →](docs/gallery.md)**　包括 Corkscrew 垂直俯拍、T2 轮边跟拍和 T10 长焦摇摄。车外镜头均为虚拟机位。图中实拍取自对应圈内时间最近的前摄帧，车身姿态与轮胎接触含估计值。案例图 © 2026 Tailai Lihe，详见[署名与使用范围](NOTICE.md)。
+**[See all 24 comparisons →](docs/gallery.md)** including an overhead view of the Corkscrew, a wheel-level shot at T2 and a long-lens pan at T10. All exterior views are virtual. The recorded still is the nearest onboard frame to the replay time. Body attitude and tire contact include estimates. Case images © 2026 Tailai Lihe. [Credits and usage](NOTICE.md).
 
-## 打开交互网站
+## Explore offline
 
-完整解压后，双击根目录的 [`index.html`](index.html)。在 GitHub 文件页可直接浏览[静态图集](docs/gallery.md)。交互功能可在本地或发布到 GitHub Pages 后使用。
+Extract the repository and open [`index.html`](index.html). GitHub displays HTML source in the file browser. Read the [static gallery](docs/gallery.md) there or use a local copy or GitHub Pages for the interactive features.
 
-- [镜头图集](index.html#gallery)包含两条赛道的 18 个时刻。其中 6 个可以在同一时刻切换前摄和车外镜头。点图放大，按 `1`、`2`、`3` 切换实拍、白模和渲染。用左右方向键换机位，`Esc` 退出。
-- [拉帘对照](index.html#ls-1074-front)可检查前摄匹配或比较白模与渲染。选中滑杆时，方向键移动分界线。另有[四组材质对照](index.html#passes)。
-- 在[回放练习](index.html#practice)中选择反打或升挡，逐帧对照方向盘、横摆、挡位和声音。可[下载 12 秒练习](skills/replay-track-lap/assets/practice.mp4)或[查看 50 Hz 控制表](skills/replay-track-lap/assets/practice-signals.csv)。
-- 在[单圈手册](skills/replay-track-lap/index.html)查看 Sonoma 的 33 段分镜与 39 张白模图。实际赛道案例用于讲解，随包练习使用虚构数据和几何。
+- Browse [18 moments](index.html#gallery) across two tracks. Six let you change the virtual angle without changing time. Click any image to enlarge it. Press `1`, `2`, or `3` for the recorded frame, clay or render. Use the arrow keys for other shots and `Esc` to close.
+- Drag the divider to [compare the forward cameras](index.html#ls-1074-front) or inspect [four more clay and material studies](index.html#passes). Arrow keys adjust a focused slider.
+- Scrub the [12-second fictional replay](index.html#practice) to inspect steering, yaw, gear changes and synthesized sound. [Download the movie](skills/replay-track-lap/assets/practice.mp4) or [inspect the 50 Hz controls](skills/replay-track-lap/assets/practice-signals.csv).
+- Open the [replay handbook](skills/replay-track-lap/index.html) for a Sonoma example with 33 shots and 39 clay stills. The hands-on lab uses separate fictional geometry and signals.
 
-## 选用哪套 Skill
+## Choose a workflow
 
-已有车辆和赛道模型，可以直接从单圈回放开始。也可以分别制作车辆与赛道，统一单位、轴向、轮心和道路接触面后再合并。三套工具都能脱离 Codex 单独运行。
+If you already have a car and circuit, start with replay. Otherwise, build the two models separately and agree on units, axes, wheel centers and contact surfaces before combining them. Each folder is a self-contained Codex skill with scripts, references and an interactive handbook in both languages. The scripts also run without Codex.
 
-| Skill | 需要准备 | 能得到什么 |
+| Skill | Inputs | Purpose |
 | --- | --- | --- |
-| [单圈回放](skills/replay-track-lap/README.md) · [指令](skills/replay-track-lap/SKILL.md) | 车载原片、遥测、带绑定的车模、道路表面 | 时钟映射、轨迹与误差报告、四轮接触、车身动画、前摄和多机位回放、合成音轨 |
-| [车辆建模](skills/refine-blender-vehicle/README.md) · [指令](skills/refine-blender-vehicle/SKILL.md) | 多角度照片、尺寸、可用底模或自建网格 | 相机匹配、车身和装配精修、轮胎间隙检查、同机位材质对照 |
-| [赛道建模](skills/build-blender-circuit/README.md) · [指令](skills/build-blender-circuit/SKILL.md) | 赛道布局和年份、前摄、照片，有条件可补航片和高程 | 道路断面、路肩与标线、环境和材质、沿圈审片工具 |
+| [Replay a lap](skills/replay-track-lap/README.md) · [Skill](skills/replay-track-lap/SKILL.md) | Onboard footage, telemetry, rigged vehicle and drivable surfaces | Synchronize clocks, estimate a trajectory, check independent landmarks, animate wheels and body, mix sound and direct cameras. |
+| [Build a car](skills/refine-blender-vehicle/README.md) · [Skill](skills/refine-blender-vehicle/SKILL.md) | Photos, dimensions and your own or a licensed base mesh | Fit cameras, refine geometry and materials, check suspension clearance and compare passes. |
+| [Build a circuit](skills/build-blender-circuit/README.md) · [Skill](skills/build-blender-circuit/SKILL.md) | Dated track references, footage, elevation and aerial imagery where available | Match the layout, build road sections and kerbs, refine the surroundings and review paired views. |
 
-**实际项目要自备模型和有权使用的资料。** 单个前摄看不到的区域需要补充参考或人工估计。照片尺度、镜头标定、时钟和路面接触都要检查。反打信号可以定位待复核片段，单靠它无法确定真实侧滑角。
+Use your own licensed assets for a real lap. Calibrate the camera, survey known dimensions and verify signal conventions before rendering. Regions outside the camera view require additional references or estimates. Countersteering is a useful review cue, but it cannot establish a measured slip angle on its own.
 
-## 安装到 Codex
+## Install the Skills
 
-在解压后的仓库根目录运行。安装器使用 Python 3.10+ 标准库，默认输出计划，指定 `--apply` 才复制。遇到已有同名目录会停止。
+Run from the project root with Python 3.10+. The first command previews file copies. The second installs all three in `~/.agents/skills/`. Existing skill directories are never replaced.
 
 ```sh
 python3 tools/install.py
 python3 tools/install.py --apply
 ```
 
-只安装一套或使用其他目录时，选用下面的命令。与上面的全量安装二选一。
+Select just one by adding `--only replay-track-lap`. Specify a different destination with `--dest PATH`. To install manually, copy the desired subdirectories of `skills/` intact to your personal Skills directory or to `.agents/skills/` in a separate project. Keep each `SKILL.md` at the top of its skill folder with the scripts, references and assets beside it. Each installed skill uses English by default. The `SKILL.zh-CN.md` files are the translated instructions. You can request Chinese in a prompt.
+
+To install just the replay skill in the standard location, use this command instead of the all-skills install.
 
 ```sh
 python3 tools/install.py --only replay-track-lap --dest ~/.agents/skills --apply
 ```
 
-手动安装可将 `skills/` 下面所需的完整子目录放到 `~/.agents/skills/` 或目标项目的 `.agents/skills/` 中。确认 `replay-track-lap/SKILL.md` 直接存在，保留同级的 `scripts/`、`assets/`、`references/`、`agents/` 和其他文件。打开新会话调用。已有个人目录时只装一处。
+Open a new Codex session and start with the task you need.
 
-> 请用 $replay-track-lap 检查我的前摄、圈速记录、车模和赛道。先核实有效圈、时钟和坐标。选两个弯做同机位白模，列出可测量的量、估计值和验证误差。等我确认后再做全圈和多机位。
+> Use $replay-track-lap to inspect my onboard video, telemetry, vehicle and circuit. Identify valid laps and verify the timing, units and axes. Show two short aligned clay previews with independent validation errors before creating the full replay.
 
-> 请用 $refine-blender-vehicle 根据照片和尺寸核对现有车模。先检查轴距、车高、轮胎间隙和悬挂行程，保留原文件，在副本上精修。
+> Use $refine-blender-vehicle to check my base car against my photos and measurements. Verify wheelbase, ride height, tire clearance and suspension travel. Preserve the source and refine a copy.
 
-> 请用 $build-blender-circuit 确认布局和铺装年份。选一个有代表性的弯，先对齐驾驶位机位、坡度和路肩断面，交付白模与着色对照。
+> Use $build-blender-circuit to verify the layout and paving year. Start with one turn. Match the driver’s camera, road grade and kerb profile. Deliver matched clay and color views before extending to the full circuit.
 
-## 在本机复做练习
+## Run the offline exercises
 
-### 只用 Python
+### Python only
 
-在仓库根目录执行。首次安装依赖可能需要联网。练习运行时不下载素材。
+These fixtures use fictional geometry, signals and sounds. Initial dependency installation may need a network connection. No account, private model, cloud renderer or additional footage is needed to run the fixtures.
 
 ```sh
 python3 -m venv .venv
@@ -98,7 +102,7 @@ python3 -m venv .venv
 .venv/bin/python tools/try_demo.py --out ../track-day-demo
 ```
 
-Windows PowerShell 可用下面三行。
+On Windows, run these commands in PowerShell.
 
 ```powershell
 py -3 -m venv .venv
@@ -106,24 +110,24 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe tools\try_demo.py --out ..\track-day-demo
 ```
 
-脚本检查车辆照片选取、相机拟合和光位，生成虚构弯道断面，再用合成前摄标点与模拟遥测复算 12 秒轨迹。打开 `lap/report.json` 查看未参与拟合的点位误差。`lap/frame_map.csv` 应有 288 行帧映射。`points.avi` 是标定点阵。系统缺 MJPG 编码器时可追加 `--no-video`。
+The demo checks vehicle photo selection, camera fit and lighting, builds road sections for a fictional bend and solves a 12-second trajectory from synthetic image points and telemetry. Inspect `lap/frame_map.csv` (288 frame mappings) and `lap/report.json` (independent holdout errors). The AVI is a calibration pattern. If MJPG is unavailable, add `--no-video` to use synthetic point pairs directly.
 
-### 加上 Blender
+### Add Blender
 
-沿用上一步的 Python 环境。需要在命令行找得到 Blender，或将最后一个 `blender` 换成带引号的可执行文件绝对路径。
+To include Blender, run the following in the same environment. Replace the last `blender` with the executable path if necessary. Choose a fresh directory outside the repository for every run.
 
 ```sh
 .venv/bin/python tools/try_demo.py --out ../track-day-3d --blender blender
 ```
 
-- `corner/study.blend` 是独立的虚构弯道，另有同机位 `clay.png`、`color.png` 和断面检查报告。
-- `lap/replay.blend` 是简化车辆、道路和接触测试段。`lap/front.blend` 与 `lap/director.blend` 共用这段动作，分别检查前摄和七段导演机位。
-- `lap/audio/mix.wav` 是根据镜头听点合成的立体声音轨，`lap/lesson/` 有练习表与七段独立试听。动画和音频分开保存，按[导演与导出](skills/replay-track-lap/references/09-director.md)合成影片。
+- `corner/study.blend` is a standalone bend study. Compare `clay.png`, `color.png` and the cross-section check from the same viewpoint.
+- `lap/replay.blend` contains the simplified car, road and contact test. `lap/front.blend` and `lap/director.blend` share that motion for the onboard and seven-shot edits.
+- `lap/audio/mix.wav` contains the synthesized stereo mix from the cameras’ listening positions. `lap/lesson/` contains the controls and seven audio examples.
 
-输出必须是仓库外的新路径。练习里的车辆检查、独立弯道和回放各有测试数据。三者不共享真实赛道坐标。真实工程如何交接，见[第一圈接入说明](docs/first-lap.md)。
+The exercises use separate scenes and coordinates. To combine animation and sound into a movie, see [camera and export instructions](skills/replay-track-lap/references/09-director.md). For a real project, follow the [first lap guide](docs/first-lap.md).
 
-## 文件与许可
+## Distribution
 
-- [维护和本地测试](CONTRIBUTING.md) · [发布 ZIP 与 GitHub Pages](docs/publishing.md) · [逐文件校验清单](MANIFEST.sha256)
-- 原创代码、教程和通用练习采用 [MIT](LICENSE)。署名 **Tailai Lihe**。
-- **案例图和两段同步短片单独授权**，仅随教程展示和分发。保留[作者、来源和第三方许可](NOTICE.md)。本项目不提供实际车辆或赛道的三维资产，也不分发原始车载视频、录音、整圈轨迹与真实遥测日志。
+Run `python3 tools/release.py` to verify the reviewed file list in [MANIFEST.sha256](MANIFEST.sha256) and the embedded lab downloads. See the [contributor notes](CONTRIBUTING.md) and [Pages instructions](docs/publishing.md).
+
+Original code, tutorial text and fictional exercises are [MIT licensed](LICENSE) © 2026 Tailai Lihe. **Case images and the two synchronized clips are separately licensed for display and redistribution with these tutorials only.** Preserve [credits and third-party notices](NOTICE.md). The real vehicle and circuit models, full recorded trajectories, original session data and raw footage are not included.

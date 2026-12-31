@@ -1,0 +1,4 @@
+station,time,title,real,clay,old,new,note,route
+S001,03:52.070,直道末端的建筑间距,frames/straight-real.jpg,frames/straight-clay.png,frames/straight-old.webp,frames/straight-new.webp,先看左墙消失点与屋顶相对位置，确认机位后再比明暗,长圈
+S002,03:54.572,右侧路肩与白线,frames/edge-real.jpg,,frames/edge-old.webp,frames/edge-new.webp,待复核，检查路肩起点与白线是否侵入行车区,长圈
+S003,03:57.542,坡顶视距,,frames/crest-clay.png,,frames/crest-new.webp,缺同期实拍，只比较模型两阶段的遮挡轮廓,长圈

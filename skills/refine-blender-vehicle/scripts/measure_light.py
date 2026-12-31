@@ -12,7 +12,7 @@ try:
     import cv2
     import numpy as np
 except ImportError as exc:
-    raise SystemExit("此工具需要当前 Python 环境中的 numpy 和 opencv-python-headless。") from exc
+    raise SystemExit("Install numpy and opencv-python-headless in this Python environment.") from exc
 
 
 CASE = Path(__file__).resolve().parents[1] / "assets" / "case"
@@ -31,13 +31,13 @@ def read_png(path, expected):
     data = path.read_bytes()
     # Check IHDR as well as the decoded pixels. OpenCV can expand other formats.
     if not data.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR") or data[24:26] != b"\x10\x02":
-        raise ValueError(f"{path.name} 需要每通道 16 位的 RGB PNG")
+        raise ValueError(f"{path.name} must be a 16-bit-per-channel RGB PNG")
     bgr = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_UNCHANGED)
     if bgr is None or bgr.dtype != np.uint16 or bgr.ndim != 3 or bgr.shape[2] != 3:
-        raise ValueError(f"{path.name} 无法解码为无透明通道的 16 位 RGB 图")
+        raise ValueError(f"Cannot decode {path.name} as 16-bit RGB without alpha")
     h, w = bgr.shape[:2]
     if expected and (w, h) != expected:
-        raise ValueError(f"{path.name} 为 {w}×{h}，应为 {expected[0]}×{expected[1]}")
+        raise ValueError(f"{path.name} is {w}×{h}. Expected {expected[0]}×{expected[1]}")
     return bgr
 
 
@@ -46,7 +46,7 @@ def median_gray(bgr, region):
     x0, y0, x1, y1 = map(int, coords)
     h, w = bgr.shape[:2]
     if not (0 <= x0 < x1 <= w and 0 <= y0 < y1 <= h):
-        raise ValueError(f"{name} 必须是 {w}×{h} 画面内的非空矩形")
+        raise ValueError(f"{name} must be a nonempty rectangle within {w}×{h}")
     crop = bgr[y0:y1, x0:x1]
     gray = np.zeros(crop.shape[:2], dtype=np.float32)
     # Round once per RGB multiply-add, independent of CPU/BLAS contraction.
@@ -57,15 +57,15 @@ def median_gray(bgr, region):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="对同机位 RGB16 PNG 的相同区域取显示灰度中位数，输出 CSV。")
-    parser.add_argument("images", type=Path, nargs="*", metavar="PNG", help="省略时读取三张随包试片")
+    parser = argparse.ArgumentParser(description="Print median display gray as CSV for matched regions of RGB16 PNGs.")
+    parser.add_argument("images", type=Path, nargs="*", metavar="PNG", help="Defaults to the three bundled test frames")
     parser.add_argument("--roi", nargs=5, action="append", metavar=("NAME", "X0", "Y0", "X1", "Y1"),
-                        help="替代默认测区，可重复指定。左上包含，右下不含")
+                        help="Replace default regions. Repeat as needed. Include top left and exclude bottom right")
     args = parser.parse_args()
     images = args.images or EXAMPLES
     regions = args.roi or REGIONS
     if len({r[0] for r in regions}) != len(regions) or any(not r[0].strip() for r in regions):
-        parser.error("测区名称须非空且互不重复")
+        parser.error("Region names must be unique and nonempty")
     size = None if args.roi else (1280, 720)
     columns = []
     try:

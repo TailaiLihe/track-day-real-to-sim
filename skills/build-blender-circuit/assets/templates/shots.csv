@@ -1,13 +1,13 @@
 id,subject,views,decision,priority,status
-01,同布局车载,一圈连续原片，含分岔前后。保留原帧率和时间信息。,方向、分支及当期布置,先查,待查
-02,相机与车身,固定机位安装照、镜头离地高度与左右偏移，注明视角和防抖。,画幅、光心和俯仰,先查,待查
-03,弯道首尾,进弯、贴边、出弯，保留白线两侧。补一圈不同走线。,起点、收束与行车面,先查,待查
-04,路肩断面,俯视与沿路低角度侧照，包含完整两格漆和已知长度。,齿数、横向高点和坡向,按需,待查
-05,铺装与积胶,垂直漫射光近照、低角度侧光和带尺度中景各一张。,骨料、粗糙度和磨损,按需,待查
-06,桥楼与牌面,正面拍全四角，加两侧斜照、檐下和墙脚。小字单独近摄。,校正透视与结构遮挡,按需,待查
-07,锥桶与护墙,连续近帧看基座、标线和墙端。记录当日活动布局。,越界和固定物位置,按需,待查
-08,坡形与树群,相近焦距从两站拍同一山脊，保留近处固定地标。,山脊、前坡与冠高,按需,待查
-09,草根与车辙,同期拍坡脚到坡顶，再补叶片、被压倒的草与裸土。,季相、透光和轮迹,按需,待查
-10,天空与投影,同一时段拍向阳和背光环境，保留直杆阴影和中性参照。,光向、云影及能见度,按需,待查
-11,车和反射,同日全车侧照与车漆反射近景，保留胎面接地和画外环境。,车高、反光方向与接地,按需,待查
-12,独立复核,另留相邻机位或不同光线的一圈，保留桥脚等固定点。,检验没参与建模的位置,先查,待查
+01,Onboard lap of the same layout,One continuous original lap covering both sides of each fork. Keep native frame rate and timing.,Direction and layout used on the day,First,Pending
+02,Camera and body,Photograph the mount. Record lens height and lateral offset with field of view and stabilization.,"Framing, optical center and pitch",First,Pending
+03,Corner boundaries,Capture entry through apex and exit. Keep both sides of the line and record a second line.,"Where the kerb starts and tapers, and which surfaces are drivable",First,Pending
+04,Kerb section,Take overhead and low side views along the road. Include two full paint blocks and a known length.,"Tooth count, lateral position of the crest and slope",As needed,Pending
+05,Paving and rubber,Shoot straight down in diffuse light. Add raking light and a medium shot with scale.,"Aggregate, roughness and wear",As needed,Pending
+06,Bridges and signage,Show all four corners head-on. Add both oblique angles plus eaves and wall bases. Shoot small print separately.,Perspective and structural occlusion,As needed,Pending
+07,Cones and barriers,Use consecutive close frames of bases by markings and wall ends. Log the event layout.,Track encroachment and placement of fixed objects,As needed,Pending
+08,Slopes and tree groups,Shoot one ridge from two stations at similar focal lengths. Include fixed landmarks nearby.,"Ridge profile, foreground slope and canopy height",As needed,Pending
+09,Grass roots and ruts,"Photograph the slope from base to crest in one session. Include individual blades, crushed grass and bare soil.","Seasonal cover, light transmission and wheel tracks",As needed,Pending
+10,Sky and shadows,Shoot into and away from the sun at the same time of day. Include a straight pole shadow and neutral reference.,"Light direction, cloud shadows and visibility",As needed,Pending
+11,Car and reflections,Take a full side view and close paint reflections on the same day. Include tire contact and surrounding scenery.,"Ride height, reflection direction and tire contact",As needed,Pending
+12,Independent validation,Reserve a neighboring viewpoint or a lap in different light. Include fixed points such as bridge footings.,Accuracy at locations reserved for validation,First,Pending

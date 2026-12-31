@@ -1,9 +1,9 @@
 photo,part,view,role,stage,clarity,visibility,width_px,height_px,span_px,target_px,scale,ruler_px,ruler_mm
-A1,翼端前后缘,正侧,fit,same,sharp,full,6048,4032,212,640,none,,
-A2,翼端前后缘,正侧,fit,same,sharp,full,2400,1600,1440,640,local,480,80
-A3,翼端前后缘,右后斜视,check,same,sharp,full,3000,2000,732,,other,620,80
-B1,翼座两孔,俯视,fit,same,soft,full,4000,3000,956,300,none,,
-B2,翼座两孔,俯视,context,other,sharp,full,4000,3000,1044,300,none,,
-B3,翼座两孔,俯视,fit,same,sharp,partial,4000,3000,,300,none,,
-C1,前铲前缘,侧下方,fit,same,sharp,full,3000,2000,126,380,none,,
-,空滤盒让位槽,拆件斜视,need,,,,,,,420,,,
+A1,wing-chord,profile,fit,same,sharp,full,6048,4032,212,640,none,,
+A2,wing-chord,profile,fit,same,sharp,full,2400,1600,1440,640,local,480,80
+A3,wing-chord,rear right,check,same,sharp,full,3000,2000,732,,other,620,80
+B1,mount-holes,overhead,fit,same,soft,full,4000,3000,956,300,none,,
+B2,mount-holes,overhead,context,other,sharp,full,4000,3000,1044,300,none,,
+B3,mount-holes,overhead,fit,same,sharp,partial,4000,3000,,300,none,,
+C1,splitter-edge,low side,fit,same,sharp,full,3000,2000,126,380,none,,
+,airbox-relief,detached oblique,need,,,,,,,420,,,

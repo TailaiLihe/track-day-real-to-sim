@@ -403,3 +403,18 @@ html:has(dialog[open]){overflow:hidden}
 .bendrun pre .copy{top:6px;right:8px}
 .bendrun a{text-decoration:underline}
 @media print{.bendexport,.bendrun{display:none}}
+
+.lang{font-size:14px;font-weight:650;white-space:nowrap;color:var(--hot)}
+.lang:hover{text-decoration:underline}
+html:lang(en) .intro h1{font-size:clamp(38px,3.9vw,70px);line-height:1.07}
+html:lang(en) .intro h1 em{font-size:1.22em}
+html:lang(en) .intro>p{line-height:1.55}
+html:lang(en) .by{white-space:normal;line-height:1.5}
+html:lang(en) .actions{flex-wrap:wrap}
+html:lang(en) .prose,html:lang(en) .instrument{overflow-wrap:anywhere}
+html:lang(en) .prose p,html:lang(en) .prose li{line-height:1.65}
+@media(max-width:1020px){.head{gap:18px}.brand i,.brand span,header button span,kbd{display:none}}
+@media(max-width:850px){html:lang(en) .intro h1{font-size:clamp(32px,6vw,50px)}}
+@media(max-width:710px){.head{gap:10px}nav{gap:13px}.head nav [data-nav=home]{display:none}.lang{font-size:13px}}
+@media(max-width:550px){.head nav{gap:10px;font-size:12px}.head nav [data-nav=notice]{display:none}.head{gap:8px}.brand{gap:2px}.brand svg{display:none}}
+@media(max-width:380px){.head{gap:5px}.head nav{gap:8px}.lang{font-size:12px}.head button{padding-inline:3px}.head nav{font-size:11px}}

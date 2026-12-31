@@ -12,16 +12,30 @@ from bs4 import BeautifulSoup
 import markdown
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = {
-    "README.md": ("index.html", "项目说明"),
-    "docs/gallery.md": ("gallery.html", "完整镜头图集"),
-    "docs/gallery.en.md": ("gallery.en.html", "Camera gallery"),
-    "docs/first-lap.md": ("first-lap.html", "接入第一圈"),
-    "docs/publishing.md": ("publishing.html", "发布与部署"),
-    "CONTRIBUTING.md": ("contributing.html", "参与维护"),
-    "NOTICE.md": ("notice.html", "许可与署名"),
-    "README.en.md": ("english.html", "English"),
-}
+# Markdown and HTML without a language suffix are always English.
+SECTIONS = [
+    ("README.md", "index.html", "Overview", "项目说明"),
+    ("docs/gallery.md", "gallery.html", "Camera gallery", "完整镜头图集"),
+    ("docs/first-lap.md", "first-lap.html", "Your first lap", "接入第一圈"),
+    ("docs/publishing.md", "publishing.html", "Publishing", "发布与部署"),
+    ("CONTRIBUTING.md", "contributing.html", "Contributing", "参与维护"),
+    ("NOTICE.md", "notice.html", "Credits and terms", "许可与署名"),
+]
+ALIASES = {"README.en.md": ("README.md", "english.html"),
+           "docs/gallery.en.md": ("docs/gallery.md", "gallery.en.html")}
+
+
+def localized(path, zh):
+    if not zh:
+        return path
+    stem, suffix = path.rsplit(".", 1)
+    return f"{stem}.zh-CN.{suffix}"
+
+
+PAGES = {localized(source, zh): (localized(dest, zh), cn if zh else en)
+         for source, dest, en, cn in SECTIONS for zh in (False, True)}
+for alias, (canonical, dest) in ALIASES.items():
+    PAGES[alias] = dest, PAGES[canonical][1]
 
 
 def href(source, target):
@@ -34,11 +48,11 @@ def href(source, target):
     if local in PAGES:
         return PAGES[local][0]
     if local == "LICENSE":
-        return "notice.html#mit"
+        return localized("notice.html", source.endswith(".zh-CN.md")) + "#mit"
     if local.startswith("skills/") and local.endswith(".md"):
         _, skill, part = local.split("/", 2)
-        book = "../skills/" + skill + "/index.html"
-        stem = Path(part).stem.lower()
+        book = "../skills/" + skill + "/" + localized("index.html", part.endswith(".zh-CN.md"))
+        stem = Path(part.replace(".zh-CN.", ".")).stem.lower()
         if skill == "replay-track-lap":
             if stem == "skill":
                 return book + "#skill"
@@ -57,7 +71,12 @@ def href(source, target):
 
 def render(source):
     name, label = PAGES[source]
-    english = source.endswith(".en.md")
+    canonical = ALIASES.get(source, (source,))[0]
+    zh = canonical.endswith(".zh-CN.md")
+    english = not zh
+    alt = localized(PAGES[canonical][0].replace(".zh-CN.", "."), english)
+    home = "../" + localized("index.html", zh)
+    other, language = ("zh-CN", "简体中文") if english else ("en", "English")
     heading = "Project home" if english else "项目首页"
     page = BeautifulSoup(markdown.markdown((ROOT / source).read_text(encoding="utf-8"),
                          extensions=["tables", "fenced_code"]), "html.parser")
@@ -77,12 +96,14 @@ def render(source):
                     for td, th in zip(tr.select("td"), tab.select("thead th")):
                         td["data-stage"] = th.get_text(strip=True)
         tab.wrap(wrap)
-    if source == "NOTICE.md":
+    if canonical == localized("NOTICE.md", zh):
         page.append(BeautifulSoup('<h2 id="mit">MIT License</h2><pre>' +
                     escape((ROOT / "LICENSE").read_text(encoding="utf-8")) + "</pre>", "html.parser"))
     nav = []
-    for file, (path, title) in PAGES.items():
-        flag = ' aria-current="page"' if source == file else ""
+    for md, *_ in SECTIONS:
+        file = localized(md, zh)
+        path, title = PAGES[file]
+        flag = ' aria-current="page"' if canonical == file else ""
         nav.append(f'<a{flag} href="{path}">{title}</a>')
     jump = []
     for i, tag in enumerate(page.select("h2"), 1):
@@ -102,14 +123,19 @@ def render(source):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>{label} · Track Day Real to SIM</title>
+<link rel="alternate" hreflang="{other}" href="{alt}">
+<script src="../web/language.js" defer></script>
 <link rel="icon" type="image/svg+xml" href="../web/marque.svg">
 <link rel="stylesheet" href="../web/style.css">
 <link rel="stylesheet" href="../web/docs.css">
 </head>
 <body id="top">
 <header class="header"><div class="wrap nav">
-<a class="brand" href="../index.html"><img alt="" src="../web/marque.svg" width="38" height="22"><strong>Real to SIM</strong></a>
-<a class="nav-action" href="../index.html">← {heading}</a>
+<a class="brand" href="{home}"><img alt="" src="../web/marque.svg" width="38" height="22"><strong>Real to SIM</strong></a>
+<div class="doc-actions">
+<a class="language" data-language href="{alt}" lang="{other}" hreflang="{other}">{language}</a>
+<a class="nav-action" href="{home}">← {heading}</a>
+</div>
 </div></header>
 <main class="wrap reading">
 <aside>
@@ -119,7 +145,7 @@ def render(source):
 </aside>
 <article>{page}</article>
 </main>
-<footer><div class="wrap"><span>© 2026 Tailai Lihe</span><div><a href="../index.html">{heading}</a><a href="#top">{back} ↑</a></div></div></footer>
+<footer><div class="wrap"><span>© 2026 Tailai Lihe</span><div><a href="{home}">{heading}</a><a href="#top">{back} ↑</a></div></div></footer>
 </body></html>
 '''
 
@@ -128,6 +154,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    for alias, (canonical, _) in ALIASES.items():
+        content = (ROOT / canonical).read_bytes()
+        if args.check and (ROOT / alias).read_bytes() != content:
+            raise SystemExit(f"Stale compatibility copy: {alias}")
+        if not args.check:
+            (ROOT / alias).write_bytes(content)
     for source, (dest, _) in PAGES.items():
         target = ROOT / "docs" / dest
         output = render(source).encode("utf-8")

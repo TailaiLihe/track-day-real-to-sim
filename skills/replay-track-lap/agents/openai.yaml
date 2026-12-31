@@ -1,4 +1,4 @@
 interface:
-  display_name: "Real to Sim · 赛道单圈重建"
-  short_description: "从车载视频与车辆遥测重建赛道轨迹、车身动态、轮胎接触和同步合成声音"
-  default_prompt: "请用 $replay-track-lap 将我的车载录像和遥测匹配到已有赛道及车模，输出可核验的动画、同步声音和误差报告。"
+  display_name: "Real to Sim · Lap Replay"
+  short_description: "Rebuild a lap from onboard video and vehicle telemetry"
+  default_prompt: "Use $replay-track-lap to align my onboard footage and telemetry with my track and car models and produce a verifiable animation, synchronized sound and an error report."

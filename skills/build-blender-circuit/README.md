@@ -1,24 +1,26 @@
-# Blender 赛道精细建模
+# Build a Race Circuit in Blender
 
-**从一圈车载到能复查的三维赛道**　·　Tailai Lihe　·　简体中文　·　1.0
+[简体中文](README.zh-CN.md)
 
-[离线图文手册](index.html)　[Skill 入口](SKILL.md)　[第一个弯](references/workshop.md)　[署名与图版](NOTICE.md)　[MIT](LICENSE)
+**From one onboard lap to a verifiable 3D circuit** · Tailai Lihe · English · 1.0
 
-![Sonoma 的 159 号 Supra 在赛道上，Blender 跟拍渲染](assets/case/sonoma-color.webp)
+[Offline illustrated guide](index.html) · [Skill instructions](SKILL.md) · [Your first corner](references/workshop.md) · [Credits and plates](NOTICE.md) · [MIT](LICENSE)
 
-用 Laguna Seca、Sonoma Long 和 Thunderhill East Bypass 讲清楚怎么选布局、量道路、复原翻修后的地物，再用 159 号 GR Supra 检验轮胎接地、速度感和倒影。图为 Tailai Lihe 的 Blender 渲染，车辆原作署名与展示范围见[图版说明](NOTICE.md)。
+![Blender tracking render of the No. 159 Supra at Sonoma](assets/case/sonoma-color.webp)
 
-## 选一条开始
+Use Laguna Seca, Sonoma Long and Thunderhill East Bypass to learn how to choose a layout, measure the road and restore features after resurfacing. Then use the No. 159 GR Supra to check tire contact, perceived speed and reflections. Render by Tailai Lihe. See [image credits](NOTICE.md) for the base vehicle artist and display terms.
 
-- **先看效果。** 下载解压，双击 `index.html`。拖动白模和彩色图的分界线，在 Sonoma 黄肩和锥桶处调出前摄实拍。工具页有 12 项可勾选的补拍清单、照片像素计算器、锯齿和越线断面实验。调好两张断面图后可下载练习用的 JSON，用 Blender 把它们建出来。无需联网。托管网站若只显示 HTML 源码，请在本机打开。第 7、8、10、11 章有可切换分支的节点接线图，分别演示柏油、草叶、世界环境与银漆。也可直接读以下 Markdown 章节。
-- **直接交给 Codex。** 按 [Skill 目录说明](https://developers.openai.com/codex/skills/)把完整的 `build-blender-circuit` 放进 `~/.agents/skills/` 或本项目的 `.agents/skills/`，只放一处。复制解压后的技能文件夹即可，不用另装单页 HTML。已使用 `$CODEX_HOME/skills/` 的环境可沿用现有位置。确保第一层有 `build-blender-circuit/SKILL.md`。新会话中用下面的请求。
-- **独立练习。** 进技能根目录，用下方命令在新的 `work` 下试做虚构弯道。复制到自选工作目录时让命令中的脚本路径指向本包。没有专用 Blender 插件、车模或私有录像也能做。
+## Choose your starting point
+
+- **Explore the result.** Download, extract and open `index.html`. Drag between clay and color, then bring up onboard views of Sonoma's yellow kerb and cones. The tools include a 12-item reshoot checklist, photo pixel calculator and interactive sections for serrations and boundary crossings. Download both section studies as practice JSON and build them in Blender. Everything works offline. If a hosting service shows raw HTML, open the file locally. Chapters 7, 8, 10 and 11 include switchable node diagrams for asphalt, grass, world lighting and silver paint. You can also read the Markdown chapters below.
+- **Work in Codex.** Follow the [skill directory guide](https://developers.openai.com/codex/skills/) to copy the complete `build-blender-circuit` folder into either `~/.agents/skills/` or this project's `.agents/skills/`. Install once. The extracted folder is enough. Existing `$CODEX_HOME/skills/` installations can keep that location. Check that `build-blender-circuit/SKILL.md` is directly inside the skill folder. Start a fresh session with this request.
+- **Run a standalone exercise.** From the skill root, build a fictional bend under a fresh `work` directory with the commands below. If working elsewhere, point the script paths back to this package. No special Blender add-on, car asset or private footage is needed.
 
 ```text
-用 $build-blender-circuit 复建我这段翻修后的赛道。
-先核对年份、布局、行驶方向和可用的底模，按车载标出还缺哪几张照片。
-先做一个有坡度和路肩的代表弯，交实拍、白模、同光照修前修后和横断面。
-保留原工程与摄像头，解释每个尺寸是测得的还是估计的。等我看完再扩到全圈。
+Use $build-blender-circuit to reconstruct this resurfaced section of my circuit.
+Confirm the year, layout, direction and available base model. Use my onboard to list missing photographs.
+Start with one representative corner with grade and kerbs. Deliver the reference, clay, matched-light before and after, and a cross section.
+Preserve the original project and cameras. Identify measured and estimated dimensions. Wait for my review before expanding to the full lap.
 ```
 
 ```sh
@@ -27,45 +29,45 @@ python3 scripts/circuit.py check work/bend
 blender -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 --python scripts/corner_lab.py -- --source work/bend --out-dir work/bend-v1 --save
 ```
 
-预期输出有 `clay.png`、`color.png`、`report.json` 和本地生成的 `study.blend`。如果没有 `blender` 命令，请换成可执行文件路径。只有可信的场景可用于工程检查。练习输出与真实工程分开保存。用[工程审计](references/audit.md)的第一条命令检查刚保存的场景。
+Expect `clay.png`, `color.png`, `report.json` and a locally generated `study.blend`. Replace `blender` with the executable path if needed. Audit trusted scenes only. Keep exercise output separate from real work. Run the first [scene audit](references/audit.md) command on the saved file.
 
-| 白模，先数齿 | 彩色，复查漆块和白线 |
+| Count teeth in clay | Check paint blocks and white lines in color |
 |---|---|
-| ![虚构右弯的白模](assets/lab/corner-clay.webp) | ![同一虚构右弯的着色版](assets/lab/corner-color.webp) |
+| ![Fictional right turn in clay](assets/lab/corner-clay.webp) | ![The same right turn with materials](assets/lab/corner-color.webp) |
 
-**只想先试审片**　从技能根目录运行 `python3 scripts/review_board.py assets/review-demo.csv --out work/first-review.html`，用浏览器打开生成的页面。六个站位涵盖三条赛道。换成自己的图片请照[沿圈审片](references/review.md)操作。
+**Try the review board first.** Run `python3 scripts/review_board.py assets/review-demo.csv --out work/first-review.html` from the skill root and open the generated page in a browser. Six stations cover three circuits. To use your images follow the [lap review guide](references/review.md).
 
-## 按制作顺序查阅
+## Follow the production sequence
 
-| 阶段 | 做完应该能回答的问题 | 对应章节 |
+| Stage | Question to answer | Chapters |
 |---|---|---|
-| 01　查证据 | 走哪条分支，哪年重铺，远侧的牌有几像素 | [路线与公开底模](references/route.md) · [照片与车载](references/capture.md) |
-| 02　定坐标 | 路缘能否回投航片，没有 GPS 时能否对齐画面 | [米制配准](references/registration.md) · [相机定位](references/pose.md) |
-| 03　做白模 | 肩在白线哪侧，齿有多高，锥桶是否越线 | [练习工程](references/workshop.md) · [路肩与缓冲区](references/curbs.md) |
-| 04　做环境 | 颗粒、胶痕、根部、山脊、看台和空气各缺什么 | [柏油](references/asphalt.md) · [山与草](references/landscape.md) · [建筑](references/buildings.md) · [天空与空气](references/air.md) |
-| 05　拍一段 | 车漆反射到哪里，车胎贴地吗，多采样有用吗 | [车辆](references/vehicle.md) · [相机与成像](references/cycles.md) |
-| 06　逐站复查 | 同一机位发生了什么，换台机器能否复现 | [审片板](references/review.md) · [工程审计](references/audit.md) · [交付与开源](references/release.md) |
+| 01 · Gather evidence | Which branch, which resurfacing year and how many pixels on a distant sign? | [Route and base models](references/route.md) · [Photos and onboard video](references/capture.md) |
+| 02 · Register | Can you project road edges back onto aerial imagery or align a frame without GPS? | [Metric registration](references/registration.md) · [Camera pose](references/pose.md) |
+| 03 · Build clay | Which side of the line carries the kerb, how high are the teeth and do cone bases cross? | [Corner lab](references/workshop.md) · [Kerbs and runoff](references/curbs.md) |
+| 04 · Build surroundings | What is missing in aggregate, rubber, roots, ridges, stands and air? | [Asphalt](references/asphalt.md) · [Hills and grass](references/landscape.md) · [Buildings](references/buildings.md) · [Sky and air](references/air.md) |
+| 05 · Shoot a section | What does the paint reflect, do the tires touch and will more samples help? | [Vehicle](references/vehicle.md) · [Cameras and imaging](references/cycles.md) |
+| 06 · Review by station | What changed from the same viewpoint and can another machine reproduce it? | [Review board](references/review.md) · [Scene audit](references/audit.md) · [Delivery and publication](references/release.md) |
 
-## 工具依赖
+## Tool dependencies
 
-Python 脚本以 3.10+ 为目标，主测 Python 3.11、Blender 5.2.1 LTS。本包选入两张车载截帧。原始照片、整段录像和 GPS 数据均留在私用工程。路径中含空格时请加引号，输出文件和文件夹换用未使用过的名字。
+The scripts target Python 3.10+ and were primarily tested with Python 3.11 and Blender 5.2.1 LTS. Two selected onboard frames are included. Original photos, complete recordings and GPS data stay private. Quote paths containing spaces and use fresh output names.
 
-| 入口 | 用途 | 附加依赖 |
+| Tool | Purpose | Extra dependencies |
 |---|---|---|
-| [evidence.py](scripts/evidence.py) | 按显示时间取样、统计照片可用像素 | 数字预算无依赖，读照片用 Pillow，本地视频用 FFmpeg |
-| [fit_grid.py](scripts/fit_grid.py) | 水平配准、误差、正反变换 | 标准库。真实地理投影另用 GIS |
-| [solve_camera.py](scripts/solve_camera.py) | 已标定单帧相机的三维定位 | NumPy、OpenCV 4 |
-| [circuit.py](scripts/circuit.py) | 按点号接断面、建路肩和检查底座 | 标准库 |
-| [corner_lab.py](scripts/corner_lab.py) | 生成可编辑的短弯和 Cycles 对照 | Blender 内置 Python |
-| [road_check.py](scripts/road_check.py) | 复算公开图版的亮粒比例 | NumPy、OpenCV |
-| [review_board.py](scripts/review_board.py) | 自己做一圈实拍、白模、旧版、新版的对照页 | 标准库，浏览器查看 |
-| [audit_scene.py](scripts/audit_scene.py) | 对比保存过的道路、相机和资源 | Blender 内置 Python |
+| [evidence.py](scripts/evidence.py) | Sample by presentation time and count usable photo pixels | None for pixel budgets, Pillow for photos, FFmpeg for local video |
+| [fit_grid.py](scripts/fit_grid.py) | Horizontal registration, residuals and forward/inverse transforms | Standard library. Use GIS for geographic projection |
+| [solve_camera.py](scripts/solve_camera.py) | Recover 3D camera pose from a calibrated frame | NumPy and OpenCV 4 |
+| [circuit.py](scripts/circuit.py) | Connect sections by point ID, build kerbs and check bases | Standard library |
+| [corner_lab.py](scripts/corner_lab.py) | Generate an editable corner and Cycles comparisons | Blender Python |
+| [road_check.py](scripts/road_check.py) | Recompute the bright-grain fraction on published plates | NumPy and OpenCV |
+| [review_board.py](scripts/review_board.py) | Compare reference, clay, previous and revised images around a lap | Standard library and browser |
+| [audit_scene.py](scripts/audit_scene.py) | Compare saved roads, cameras and resources | Blender Python |
 
-可选图像依赖可在虚拟环境安装 `python3 -m pip install Pillow numpy opencv-python-headless`。已有可用 `cv2` 时无需重复安装。FFmpeg 由本机单独提供，可在 `--ffmpeg` 指定位置。脚本不上传资料。将 [shots](assets/templates/shots.csv)、[sources](assets/templates/sources.csv)、[stations](assets/templates/stations.csv)、[sections_by_id](assets/templates/sections_by_id.csv)、[renders](assets/templates/renders.csv)、[issues](assets/templates/issues.csv) 和 [review](assets/templates/review.csv) 模板复制到私用项目后再填。
+Install optional imaging dependencies in a virtual environment with `python3 -m pip install Pillow numpy opencv-python-headless`. Skip OpenCV if you already have a working `cv2`. Install FFmpeg locally and set its path with `--ffmpeg` if needed. Scripts keep data local. Copy [shots](assets/templates/shots.csv), [sources](assets/templates/sources.csv), [stations](assets/templates/stations.csv), [sections_by_id](assets/templates/sections_by_id.csv), [renders](assets/templates/renders.csv), [issues](assets/templates/issues.csv) and [review](assets/templates/review.csv) into a private project before filling them in.
 
-## 维护与测试
+## Maintenance and tests
 
-维护者可另装 `python3 -m pip install Markdown==3.7 beautifulsoup4==4.12.3 Pillow`。按[发布清单](references/release.md)检查后，在干净的目录运行。第一条命令按已审查的教程与资源重建本包的 `index.html`。可选的独立单页和 ZIP 使用全新输出文件名。不要直接打包你个人常用的技能目录。
+Maintainers can install `python3 -m pip install Markdown==3.7 beautifulsoup4==4.12.3 Pillow`. Follow the [release checklist](references/release.md) and run in a clean directory. The first command rebuilds `index.html` and its Chinese counterpart from reviewed content. The standalone page defaults to English. Add `--zh` to the first command for Chinese. Choose new output names for the optional single page and archive. Keep your personal skill directory out of release builds.
 
 ```sh
 python3 -B tools/build_guide.py --standalone ../build-blender-circuit.html
@@ -74,6 +76,6 @@ python3 -B tools/pack.py check --standalone ../build-blender-circuit.html
 python3 -B tools/pack.py zip ../build-blender-circuit.zip --standalone ../build-blender-circuit.html
 ```
 
-## 许可范围
+## License scope
 
-原创教程、脚本、界面、模板和虚构练习图采用 [MIT](LICENSE)。**48 张项目图及内嵌副本仅随本教程展示与分发**，使用时保留[署名与第三方资料说明](NOTICE.md)。本包含 2 张实拍截帧、46 张项目渲染和 7 张通用练习渲染。没有车辆或赛道模型。本文的参数、精度与车辆接触测试用于画面制作和动画检查，不替代测绘、道路设计或实地驾驶判断。
+Original tutorials, scripts, UI, templates and fictional exercise images are under [MIT](LICENSE). **Display and distribute the 48 project plates and embedded copies only with this tutorial.** Retain the [credits and third-party notices](NOTICE.md). The package contains 2 onboard stills, 46 project renders and 7 generic practice renders. It excludes car and circuit models. Measurements and vehicle contact tests serve production and animation review. They cannot substitute for a survey, road design or on-site driving judgment.

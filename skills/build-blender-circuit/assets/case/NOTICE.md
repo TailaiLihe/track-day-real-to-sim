@@ -1,3 +1,5 @@
-# 赛道与车辆案例图
+# Circuit and vehicle case plates
 
-© 2026 **Tailai Lihe**。本目录的 48 张图及其内嵌副本不适用代码的 MIT 许可，仅许可在《Blender 赛道精细建模》教程内展示并随教程一并分发。请保留[完整来源、作者、修改记录与第三方许可](../../NOTICE.md)。不另行授权拆图使用或独立分发。第三方原有权利及许可保持不变。
+[Chinese edition](NOTICE.zh-CN.md)
+
+© 2026 **Tailai Lihe**. The 48 images in this directory and embedded copies fall outside the code's MIT license. Permission covers display within *Build a Race Circuit in Blender* and distribution with that tutorial only. Retain [full sources, credits, changes and third-party licenses](../../NOTICE.md). Extraction and separate distribution require independent permission. Existing third-party rights and licenses remain intact.

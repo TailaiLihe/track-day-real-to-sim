@@ -10,7 +10,7 @@
   function menu(show) {
     navigation.classList.toggle("open", show);
     toggle.setAttribute("aria-expanded", String(show));
-    toggle.setAttribute("aria-label", show ? "收起菜单" : "展开菜单");
+    toggle.setAttribute("aria-label", show ? "Close menu" : "Open menu");
   }
   toggle.hidden = false;
   toggle.setAttribute("aria-controls", navigation.id);
@@ -90,8 +90,9 @@
     });
     expand.hidden = filtered || count <= collapseLimit;
     expand.setAttribute("aria-expanded", String(expanded));
-    expand.firstChild.textContent = expanded ? "收起图集 " : "展开全部 " + count + " 个时刻 ";
-    $(".gallery-count").textContent = "已显示 " + shown + " / " + count + " 个时刻 · " + included.length + " 组对照";
+    expand.firstChild.textContent = expanded ? "Show fewer " : "Show all " + count + " moments ";
+    $(".gallery-count").textContent = "Showing " + shown + " / " + count + (count === 1 ? " moment · " : " moments · ") +
+      included.length + (included.length === 1 ? " comparison" : " comparisons");
     $(".more").hidden = false;
     $(".filters").hidden = false;
   }
@@ -133,13 +134,14 @@
     const moment = b.closest(".moment");
     moment.dataset.chosen = b.getAttribute("aria-controls");
     activate(moment, document.getElementById(moment.dataset.chosen));
+    document.querySelectorAll("[data-language]").forEach(a => { a.hash = moment.dataset.chosen; });
   }));
 
   function split() {
     const percent = Number(wipe.value);
     lens.style.setProperty("--split", percent + "%");
-    wipe.setAttribute("aria-valuetext", (display === "passes" ? "白模 " : "实拍 ") +
-      percent + "%，渲染 " + (100 - percent) + "%");
+    wipe.setAttribute("aria-valuetext", (display === "passes" ? "Clay " : "Onboard ") +
+      percent + "%, render " + (100 - percent) + "%");
   }
   function makeStrip() {
     const tiles = included.map((set, index) => {
@@ -196,7 +198,7 @@
     top.alt = isWipe ? cover.alt : "";
     top.hidden = $(".divider", lens).hidden = wipe.hidden = !isWipe;
     $("#full-image").href = main.src;
-    $("#full-image").firstChild.textContent = isWipe ? "渲染原图 " : "原尺寸 ";
+    $("#full-image").firstChild.textContent = isWipe ? "Full render " : "Full size ";
     $("#viewer-title").textContent = $("h3", moment).textContent.trim();
     $("#viewer-setup").textContent = $(".timing", moment).textContent.trim() + "  /  " +
       set.dataset.label + " · " + set.dataset.lens + " mm";

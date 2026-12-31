@@ -42,18 +42,18 @@ def ordinary(work):
 
     photos = DATA/"observations.csv"
     report = work/"photo.txt"
-    args = [photos, "--part", "翼端前后缘", "--part", "翼座两孔", "--out", report]
+    args = [photos, "--part", "wing-chord", "--part", "mount-holes", "--out", report]
     py("photo_evidence", *args)
     result = read(report)
-    require(all(s in result for s in ("A2", "2.25 倍", "6 px/mm", "翼座两孔 · 俯视，补")),
+    require(all(s in result for s in ("A2", "2.25×", "6 px/mm", "mount-holes · overhead · Add")),
             "Photo choice, scale or next request changed")
-    require("前铲前缘" not in result and "空滤盒" not in result, "Unrequested parts")
+    require("splitter-edge" not in result and "airbox" not in result, "Unrequested parts")
     py("photo_evidence", photos, "--out", report, reject=True)
     require(read(report) == result, "Report overwritten")
     duplicate = work/"duplicate.csv"
     duplicate.write_text(read(photos).replace("A3,", "A2,").replace(
         "3000,2000,732", "2400,1600,732"), encoding="utf-8")
-    require("留出" in py("photo_evidence", duplicate, reject=True),
+    require("holdout" in py("photo_evidence", duplicate, reject=True),
             "One source cannot be both reference and holdout")
     print("OK  photo selection, holdout separation and write protection")
 

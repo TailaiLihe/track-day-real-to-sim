@@ -1,0 +1,3 @@
+station,route,turn,phase,ref_id,pts,timebase,video_frame,view_id,s_xy_m,side,feature,observed,inferred,unknown,split
+S001,虚构东段,T4,入弯,EX01,90000,1/90000,30,Driver_A,10.0,R,锯齿起点,白线外见齿顶,每格一齿,实测高度,fit
+S002,虚构东段,T4,弯心,EX01,135000,1/90000,45,Driver_B,32.0,R,黄肩,端头露出,高于白线,坡背形状,check

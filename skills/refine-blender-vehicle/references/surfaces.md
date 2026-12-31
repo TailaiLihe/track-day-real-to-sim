@@ -1,54 +1,56 @@
-# 两个通风孔，怎样保住原来的高光
+# Keep a highlight intact across two vents
 
-机盖在开槽前已经有一条很好看的隆起。改动要求很小，开两个孔，保留原来的线。最先做错的是连槽口周围的板件也跟着往下拉。看下图两条槽的下端，长灯带的反光突然被揉皱了。
+[Chinese edition](surfaces.zh-CN.md)
 
-![V3 素面，双槽底端有被牵扯的高光](../assets/case/hood-crease.jpg)
-![V4 先恢复完整母面，再切出两个槽](../assets/case/hood-survey.jpg)
+The original hood had a convincing ridge. All we needed were two vents that preserved that line. The first attempt pulled the surrounding sheet down with the slots. Look at the lower ends of the two openings below. The long strip light suddenly wrinkles.
 
-*159 检查位 22 · V3 与 V4 · Tailai Lihe。两张都有两个通风孔，观察孔周围的银灰面。*
+![V3 plain surface with pinched highlights at both vent ends](../assets/case/hood-crease.jpg)
+![V4 restores the parent surface before cutting both vents](../assets/case/hood-survey.jpg)
 
-## 先建立三个检查视图
+*No. 159, inspection view 22 · V3 and V4 · Tailai Lihe. Both have two vents. Watch the silver-gray surface around them.*
 
-复制工作场景，锁住相机、视图层、帧、曝光、灯位和随机种子。先放一张长条发光卡或一条窗框倒影，移动到明暗边缘横过疑点。不要让疑点完全落在一片纯白高光里。
+## Set up three inspection views
 
-| 模式 | 参考值，RGB 线性 | 判断 | 下一步 |
+Copy the working scene. Lock camera, view layer, frame, exposure, light position and random seed. Place a long emitter or reflected window frame so that its light-dark boundary crosses the suspect area. Keep the defect out of featureless white highlights.
+
+| Mode | Starting values, linear RGB | Inspect | Next check |
 |---|---|---|---|
-| 局部白模 | 0.305 等灰，Roughness 0.43，Metallic 0 | 轮廓与截面、孔有多深、装配遮挡 | 查看线框、剖切和反面 |
-| 光泽素面 | 0.21 等灰，Roughness 0.205，Metallic 0.42 | 映出的长线能否平顺通过 | 暂停 UV 和漆面修改，查形、面角法线与重复面 |
-| 原材质 | 恢复原有连接，仍关运动模糊与景深 | 纹路突变、亮点、膜边跳起 | 查贴图、清漆、图案投射与偏移 |
+| Local clay | Neutral 0.305, Roughness 0.43, Metallic 0 | Silhouette, sections, opening depth and occlusion | Wireframe, cutaway and reverse side |
+| Plain gloss | Neutral 0.21, Roughness 0.205, Metallic 0.42 | Does the long reflected line flow smoothly? | Pause UV and paint edits. Inspect form, corner normals and duplicate faces |
+| Original materials | Restore connections, keep motion blur and depth of field off | Texture jumps, bright spots, lifted film edges | Maps, clearcoat, projection and decal offset |
 
-用[局部三图脚本](passes-tool.md)限定目标对象或同名材质槽。保留格网、车灯、玻璃和近邻遮挡。需要检查母面时在工作副本中暂时隐藏独立的金色贴纸，并在三图里保持相同。整车排演白模可以简化环境，以上三图则需要严格固定周边。视口 Solid 模式可能只显示材质块色，先按 `Z` 切到 Material Preview 查贴图，再用 Rendered 和正式相机核真实灯光。渲染正确才说明特定画面成立，仍需检查网格。
+Use the [three-pass script](passes-tool.md) to restrict changes to target objects or named material slots. Keep grilles, lights, glass and nearby occluders. To inspect the parent surface, hide separate gold vinyl in the working copy for all three passes. A whole-car clay rehearsal may simplify the environment. Here the surroundings must match. Solid mode may show only swatches. Press `Z` for Material Preview to inspect textures, then use Rendered and the production camera for actual lighting. A good render establishes one view. Inspect the mesh too.
 
-## 分清真凹坑和错误法线
+## Distinguish a dent from a normal error
 
-1. 横跨问题区画三条截线，一条穿过孔端，另两条落在完整板上。将每条与开孔前的备份叠加，比较高度、切向、轮廓和硬折线。若点位已下陷，先做几何。位置连续但切线突变同样会折光。
-2. 在副本中分别观察平面着色、自动平滑和原自定义法线。查看 Face Orientation、面角法线、镜像后的绕序、相邻三角形和修改器顺序。消失或闪烁的薄层先隔离检查是否共面。
-3. 外形已正确，只有孔缘异常时，尝试仅将外板的法线恢复到未开孔的曲面。开孔减少了一侧参与平均的邻面，自动平滑也可能生成假的凹陷。[法线试片](normal-lab.md)在**完全相同的几何上**做了这一项对照。
-4. 材质在平面接缝处变化、素面却连续时，停止改形。查材质槽边界、UV 数量、实际接入的 UV、负缩放、法线贴图空间与贴花穿插。
+1. Draw three sections across the area, one through the slot end and two on intact sheet. Overlay each on the pre-cut backup. Compare height, tangent, silhouette and hard creases. Fix sunken vertices first. Even a position-continuous surface can kink a reflection if its tangent jumps.
+2. In a copy compare flat shading, automatic smoothing and the original custom normals. Inspect Face Orientation, corner normals, winding after mirroring, adjacent triangles and modifier order. Isolate disappearing or flickering layers and check for coplanarity.
+3. If the shape holds and only the rim looks wrong, restore exterior normals from the intact surface. A hole removes neighbors on one side of the average. Automatic smoothing can create a false dent. The [normals lab](normal-lab.md) isolates this change on **identical geometry**.
+4. If only the material changes across a flat seam and the glossy pass stays smooth, stop editing shape. Check material boundaries, UV count and active mapping, negative scale, normal map space and decal intersections.
 
-## 在 Blender 实际重做一条槽
+## Rebuild a vent in Blender
 
-**A · 做完整母面。** 保留未开槽原件作为单独的法线来源，关闭它的成片可见性，防止与新件重合。如果只有坏网格，在副本删去被牵坏的局部，保留一圈健康区域。用连续的横截线桥接成一张四边面补片，先让长反光跨过整块补片。检查两个正交截面和斜视。保持原脊线与门缝端点，避免把两个孔各自修成一颗鼓包。
+**A · Create an intact parent surface.** Keep the uncut original as a separate normal source and disable its render visibility to avoid overlap. If only a damaged mesh survives, remove the distorted patch in a copy, leaving one ring of healthy surface. Bridge continuous sections into a quad patch. Get the long reflection across the entire patch first. Inspect two orthogonal sections and an oblique. Preserve ridge and panel gap endpoints. Avoid a separate bulge around each opening.
 
-**B · 在副本上开口。** 将两个槽的平面轮廓沿局部外法线投回同一母面。可用闭合刀体做 Boolean Difference 后清理，或在曲面上手工切环、桥接孔壁。检查刀体只穿目标层。孔口做适量真实圆角，向内形成翻边，内侧放独立格网。检查极短边、歪斜长三角形、尖细扇面和翻转，切断孔壁向外皮传递的平滑。网格分辨率由最近镜头下的弧线误差决定。
+**B · Cut a copy.** Project both planar outlines onto the same parent along the local outer normal. Use closed cutters with Boolean Difference and cleanup, or cut loops by hand and bridge the walls. Ensure cutters cross only the target layer. Add a real edge radius, an inward return and a separate grille. Look for tiny edges, skewed long triangles, narrow fans and flips. Break smoothing between the wall and outer skin. Choose resolution by projected arc error in the closest shot.
 
-**C · 把正常的反光带回来。** 对工作件添加 [Data Transfer](https://docs.blender.org/manual/en/5.0/modeling/modifiers/modify/data_transfer.html)，来源指向已对齐的完整外皮，选择面角数据中的 Custom Normals。拓扑未变可按拓扑映射。切孔后改用相近面的插值映射，例如 Nearest Face Interpolated。限制最大距离与外板顶点组，边缘向健康面渐退。窄缝两侧容易采到错误的背板，必要时单独拷出来源外皮。
+**C · Restore the reflection.** Add [Data Transfer](https://docs.blender.org/manual/en/5.0/modeling/modifiers/modify/data_transfer.html) to the working mesh. Use the aligned intact skin as source and select Custom Normals under face corner data. Topology mapping works on unchanged topology. After cutting, interpolate on nearby faces with a method such as Nearest Face Interpolated. Limit maximum distance and the exterior vertex group. Fade into healthy areas. Across narrow gaps, isolate a copy of the outer skin if sampling catches the backing panel.
 
-**D · 只改应该改的面角。** 同一个顶点可在外板和内壁各有一条不同的法线，顶点组只按顶点给权重。孔口共享顶点时单靠顶点组选不净。保留锐边并按面角写入，或在副本中隔离孔壁后分别处理。对平板和小倒角可试 [Weighted Normal](https://docs.blender.org/manual/en/5.0/modeling/modifiers/normals/weighted_normal.html) 的 Keep Sharp。连续大曲面优先保留可靠的母面法线，不要全车套用。
+**D · Change only the affected corners.** One vertex can have separate skin and wall normals. A vertex group assigns one weight per vertex and cannot fully separate shared corners. Keep sharp edges and write per corner, or isolate walls in a copy and treat them separately. For flat panels and small bevels try Keep Sharp in [Weighted Normal](https://docs.blender.org/manual/en/5.0/modeling/modifiers/normals/weighted_normal.html). Preserve reliable parent normals on sweeping surfaces. Apply treatments locally.
 
-**E · 复检。** 微移长灯带，让其先后跨过槽头、槽身和槽尾。复原编织纹、格网和金线，再拍两侧低斜角和原机位。检查膜边与面内交叉、槽壁厚度、UV 方向和缝隙。把光移开只能隐藏皱褶，不算通过。
+**E · Recheck.** Slide the strip light across the start, body and end of each vent. Restore weave, grille and gold stripe. Capture low obliques from both sides and the original view. Inspect film boundaries, face interiors, wall thickness, UV orientation and gaps. The wrinkle must stay gone as the light passes across it.
 
-![旧版双槽恢复编织材质后，孔端反光断裂](../assets/case/hood-before.jpg)
-![新版双槽恢复编织材质后，周围隆起连续](../assets/case/hood-after.jpg)
+![Earlier twin vents with a break in the reflection at the end of the weave](../assets/case/hood-before.jpg)
+![Revised vents with continuous crown around the weave](../assets/case/hood-after.jpg)
 
-*两张为同部位的材质复核。先看编织纹旁的亮带，再看金线两端是否贴服。*
+*Material checks of the same region. Follow the bright band beside the weave, then check that both ends of the gold strip sit flush.*
 
-## 程序化修面的方法
+## Procedural surface repair
 
-- **参数化。** 本例在同侧两个槽外的健康截面上拟合一张三次 B 样条曲面，斜置局部坐标以避开陡折边在俯视坐标下重叠。对任意光滑参数面 `P(u,v)`，用 `normalize(∂P/∂u × ∂P/∂v)` 给出法线，并与原来朝外方向核对。不要将车门、孔底、内皮一起送进拟合。
-- **权重。** 位置和法线采用独立的局部渐变权重，修补中心跟随母面，远端保持原网格与原面角数据。真实几何的过渡带要看梯度。即使端点重合，权重突变也会产生新的折痕。
-- **变形后。** 已有可靠拆分法线且变形在局部光滑可逆时，以局部变形雅可比的逆转置 `J⁻ᵀ` 变换，再归一化。奇异、折返或硬折线上分区处理。按最终三角形检查面积、方向和自交。硬边两侧应分别保留面角法线。把它们平均到同一个顶点上，会抹掉原有折线。
-- **贴纸。** 本轮双槽金膜的外偏约 0.19 mm 是特定镜头下的避交设置。按实际目标深度精度重定。先投影到最终求值后的外皮，沿表面切向铺平宽度。金线是薄膜，使用贴图遮罩或扁平带。取端点、中点、边缘和三角形内部核对，细长三角形会发生“顶点都在外面，面中间穿进去”。做三角面相交和近距离复查，区分共边邻接与不应相交的三角面。
-- **通过条件。** 159 修订时两侧各自检查非相邻面交叉，一轮结果为零。它只支持该局部、该求值状态和该检测口径。仍需复查另一角度、锐边和可见高光。随附[网格审计](audit-tool.md)不含三角自交检测。
+- **Parameterization.** In this case we fit a cubic B-spline surface to intact sections surrounding both slots on one side. Tilt the local frame to avoid overlapping steep folds in plan view. For a smooth parametric surface `P(u,v)` the normal is `normalize(∂P/∂u × ∂P/∂v)`. Check it against the original outward direction. Exclude doors, vent bottoms and inner skin from the fit.
+- **Weights.** Blend position and normal independently. Follow the parent at the repair center and retain original geometry and corner data at the far edge. Inspect the gradient through the geometric transition. A weight jump can introduce a crease even at coincident endpoints.
+- **After deformation.** For reliable split normals and a locally smooth invertible deformation, transform with the inverse transpose of its local Jacobian `J⁻ᵀ` and renormalize. Split singularities, foldovers and creases into regions. Inspect final triangles for area, orientation and self-intersection. Keep separate corner normals across hard edges. Averaging at the vertex erases a crease.
+- **Decals.** The gold film around these vents used about 0.19 mm outward offset for a particular shot. Recalculate for your depth precision. Project onto the final evaluated skin, then lay out width along surface tangents. Use a mask or flat strip for thin vinyl. Test endpoints, centers, edges and triangle interiors. Long triangles can cross the skin at mid-face even if all vertices are outside. Check intersections and near distances, distinguishing shared edges from unwanted crossings.
+- **Acceptance.** One No. 159 revision found zero crossings between nonadjacent faces when each side was checked separately. That result covers the sampled region, evaluated state and test definition only. Recheck another angle, sharp edges and visible highlights. The [mesh audit](audit-tool.md) does not test triangle self-intersection.
 
-工作流与 159 插图 © Tailai Lihe · [署名与使用范围](../NOTICE.md)
+Workflow and No. 159 images © Tailai Lihe · [Credits and usage](../NOTICE.md)

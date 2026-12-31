@@ -1,0 +1,4 @@
+id,kind,layout,capture_date,access_date,source_page_or_local_id,author,rights_reference,observe,edit,redistribute,pixel_roi,quality,decision
+EX01,车载,虚构东段,2025-04-01,2025-04-08,LOCAL_A,示例车主,私用同意记录,是,选帧校对,否,1280x720,有机盖遮挡,确定分岔方向
+EX02,牌面正视,虚构东段,2025-04-01,2025-04-08,LOCAL_B,拍摄者待确认,待确认,是,待确认,否,1317x256,近侧清楚远侧透视压缩,先用尺度占位
+EX03,参考网格,虚构东段,2018-06,2025-04-08,ORIGINAL_PAGE,作者待确认,附带许可未核完,是,待确认,否,,早于翻修,仅观察旧布局

@@ -1,15 +1,17 @@
-# 单圈回放教程的许可与署名
+# Lap replay licenses and credits
 
-Real to Sim · replay-track-lap，© 2026 **Tailai Lihe**。
+[Chinese edition](NOTICE.zh-CN.md)
 
-本目录原创代码、教程正文、网页界面、通用配置和虚构练习按 [MIT](LICENSE) 分发，请在副本中保留版权与完整许可。虚构练习包括 12 秒影片及其合成信号、七段合成试听和由练习生成的镜头、渲染及开关对照图。
+Real to Sim · replay-track-lap · © 2026 **Tailai Lihe**.
 
-## Sonoma 案例
+Original code, tutorial text, interface, generic configurations and the fictional exercise in this directory use [MIT](LICENSE). Retain the copyright and full license in copies. The fictional exercise includes a 12-second film with synthetic signals, seven synthesized audio previews, practice camera views, renders and switch comparisons.
 
-`assets/stills/` 的 39 张白模图和它们在手册中的副本仅许可随本教程展示和一并分发。展示时须在图旁或清晰可达的署名页标明 Tailai Lihe 并保留本页来源、改动与链接。图片不适用代码的 MIT 授权，单独转载或用作其他项目素材需另获许可。第三方已有的授权仍然有效。
+## Sonoma case study
 
-- 车辆底模 [Toyota GR Supra](https://sketchfab.com/3d-models/toyota-gr-supra-86f609515557438e93bd3c6145ef99ca) 由 [Rtag63](https://sketchfab.com/Rtag63) / [3dmodels.cars](https://sketchfab.com/3dcarsmodels) 提供，采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。项目调整车身、轮组、套件、涂装和绑定，并制作动画、白模材质及分镜。
-- Sonoma 的路线与场地比对参考 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)）、[USGS 3DEP](https://www.usgs.gov/3d-elevation-program) 地形及 [USDA NAIP](https://www.usgs.gov/media/images/tnmcorps-naip-imagery-layer) 航片，经过投影转换、采样与人工调整。Contains modified Copernicus Sentinel data (2026).
-- 本包提供单圈分镜表和选定画面。真实场景文件、整圈坐标、实车音视频与原始记录均未随包发布。短片和试听使用虚构练习，不能用作实车精度或原声还原度的证明。
+The 39 clay images in `assets/stills/` and copies in the handbook may only be shown and distributed with this tutorial. Credit Tailai Lihe beside the images or on an easily accessible credits page. Keep these sources, modifications and links. Images are outside the code's MIT license. Separate republication or use in other projects requires additional permission. Existing third-party grants remain in force.
 
-商标、赛道名称及其第三方权利归各自所有方。
+- Base [Toyota GR Supra](https://sketchfab.com/3d-models/toyota-gr-supra-86f609515557438e93bd3c6145ef99ca) by [Rtag63](https://sketchfab.com/Rtag63) / [3dmodels.cars](https://sketchfab.com/3dcarsmodels) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This project adapted body, wheels, kit, livery and rig and created the animation, clay materials and shot plan.
+- Route and site registration at Sonoma used © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)), [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) terrain and [USDA NAIP](https://www.usgs.gov/media/images/tnmcorps-naip-imagery-layer) aerial imagery with reprojection, sampling and manual adjustments. Contains modified Copernicus Sentinel data (2026).
+- The package contains a lap shot list and selected images. Scene files, full lap coordinates, actual audio, video and original logs are excluded. The fictional short and sound examples cannot establish accuracy on real cars or fidelity to original recordings.
+
+Trademarks, circuit names and other third-party rights belong to their respective owners.

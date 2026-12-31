@@ -1,36 +1,38 @@
-# 10　换一圈数据，先验证哪几件事
+# 10 · What to check when you change laps
 
-在一条新赛道上复用流程时，最容易漏掉的错误恰好只占最后几毫秒，或只出现在两个相邻画面之间。本章用公开练习重现这些问题。实际圈的坐标、原始读数、地标、相机解和建模文件应留在使用者自己的项目里。
+[Chinese edition](10-reuse.zh-CN.md)
 
-## 先做一份可以回退的基准
+The easiest mistakes to miss on a new circuit can occupy only the last few milliseconds or fall between adjacent frames. Reproduce them with the public exercise here. Keep coordinates, raw readings, landmarks, camera solutions and models for real laps in your own project.
 
-用第 01 章跑通虚构练习，然后将下一圈所需的输入和配置放进独立目录。原始记录只读。保存工具版本、车辆版本、赛道版本、圈号、计时边界、帧率和时钟变换。把拟合与留出路段的划分一并冻结。改变单个假设后，以同一组前摄、同一路段的误差和相同机位的画面做比较。换车或重新调悬架后，原有的轮胎包络检查失效。
+## Save a baseline you can restore
 
-| 看见的现象 | 先量什么 | 需要重做的部分 |
+Run the fictional exercise in Chapter 01. Put inputs and configuration for the next lap in a separate directory and make the original logs read-only. Record tool, car and track versions, lap number, timing boundaries, frame rate and clock transforms. Freeze the split between fit and holdout sections. Change one assumption at a time and compare the same cameras, errors over the same sections and images from matching views. A different vehicle or suspension setup invalidates the previous tire-envelope check.
+
+| Symptom | Measure first | Revisit |
 |---|---|---|
-| 有效圈被拒绝 | 时间差的中位数、最后一项、最大空洞 | 区分短尾段、缺样、乱序或重复 |
-| 尾帧冲出去或轮子突然转得很快 | 最后 0.5 秒的路径速度、车速和角速度 | 检查时间导数、样条最后一段和约束覆盖 |
-| 白模看似走对线，弯里车头却指错方向 | 挡风玻璃前方、左右墙端和转向符号 | 保留原版，另算带视觉航向的一版 |
-| 交错留出看似很准，连续几个弯却走偏 | 连续一段的横向和沿程误差、弯前和弯后可见地标 | 按 [第 03 章](03-path.md) 跑分窗验证。先核对时钟、方向和标注密度，再加道路边界约束 |
-| 灯光慢慢变亮，或带油时多闪了一下 | 原始状态、压力、两道阈值和曝光时刻 | 重做离散开关，仅重出受影响的镜头 |
-| 点击升挡和听见断火隔了半拍 | 显示挡位、转速和驱动轮速比 | 重算有前后稳定证据的切换时刻，重做声音 |
-| 车线合理，前摄过坎太稳 | 刚性机位、惯性数据、图像角运动 | 区分车身、支架与画面防抖，另存相机响应版 |
+| Valid lap rejected | Median time step, last step, largest gap | Separate a short tail from missing, out-of-order or duplicate samples |
+| Car shoots forward or wheels spin up on the last frame | Path speed, vehicle speed and angular velocity over the last 0.5 seconds | Time derivatives, final spline interval and constraint coverage |
+| Clay follows the line but points the wrong way in a turn | View through the windshield, wall ends and steering sign | Keep the original and compute a separate visual-heading version |
+| Interleaved holdout looks accurate but several consecutive turns drift | Cross-track and along-track errors over a continuous section, landmarks before and after | Run windowed checks in [Chapter 03](03-path.md). Verify time, axes and annotation density before adding road constraints |
+| Lamps fade in or flash under throttle | Raw status, pressure, both thresholds and exposures | Rebuild discrete switches and rerender affected shots only |
+| Upshift and audible cut are out of step | Displayed gear, RPM and driven-wheel speed ratio | Retiming with stable evidence on both sides, then audio synthesis |
+| Line looks plausible, onboard too steady over a bump | Rigid camera, inertial data and angular image motion | Separate body, mount and stabilization. Save a camera-response version |
 
-## 结束点落在两个样点之间
+## When the finish falls between samples
 
-例如虚构记录每 20 ms 一行，最后三行是 11.540、11.560、11.566 秒。最后 6 ms 是计时边界。删掉最后一行会丢掉结束时间，补到 11.580 又会延长圈时。旧读取器按整圈等间隔校验，会拒绝这份记录。只放宽校验还会遗留第二个问题，三次样条最后一段很短且没有导数约束时，尾部可能突然加速。
+Suppose a fictional 20 ms log ends at 11.540, 11.560 and 11.566 seconds. The last 6 ms ends at the timing boundary. Dropping the final row loses the finish and padding to 11.580 extends the lap. An older reader enforcing equal spacing would reject the log. Relaxing that check alone leaves another problem. A very short final cubic interval with unconstrained derivatives can cause sudden acceleration.
 
-现在 `replay.clock_grid` 只接受末段额外缩短。所有原始行保留，滤波单独使用覆盖两端的临时等间隔时间，再插回原时间。积分、速度与样条导数使用真实时间差。样条把整圈分成等长区间，速度和曲率惩罚都包括最后一行。中途出现同样短的间隔，先排查时间基和漏样。滤波不会补回采集时已经丢失的动作。
+`replay.clock_grid` accepts an extra-short step only at the end. Retain all original rows. Filter on a temporary uniform grid spanning both endpoints, then interpolate back to the original times. Integration, speed and spline derivatives use real time differences. Equal-length spline intervals span the lap, with speed and curvature penalties including the last row. Check the time base and dropped samples for similar short steps mid-lap. Filtering cannot retrieve actions lost during acquisition.
 
-- 画面以 `t=(F−1)/fps` 取样，左闭右开。11.566 秒在 24 fps 下为 278 帧，最后一帧取样在 11.541667 秒，播放边界在 11.583333 秒。
-- 48 kHz 声音按 `round(11.566 × 48000)` 生成 555168 个采样时刻。保留声音原时长，或单独记录尾部补静音。不要把整段声音拉快或拉慢来凑一个完整视频帧。
-- 检查 `report.json` 的 `final_step_s`、`filter_points`、`path_speed_end_mps` 和 `max_path_to_expected_ratio`。最后一项的分母是车速乘滚动尺度。用整圈正常偏差作参照，在末尾出现异常尖峰时先查时间轴。
+- Sample pictures at `t=(F−1)/fps` on a half-open interval. At 24 fps, 11.566 seconds requires 278 frames. The last sample is at 11.541667 seconds and playback ends at 11.583333 seconds.
+- At 48 kHz, `round(11.566 × 48000)` yields 555168 sample times. Preserve audio duration or explicitly record tail silence. Keep the audio rate unchanged when filling the final video frame.
+- Inspect `final_step_s`, `filter_points`, `path_speed_end_mps` and `max_path_to_expected_ratio` in `report.json`. The denominator of the last ratio is vehicle speed times rolling scale. Compare with typical lap deviations. If the end spikes, check the timeline first.
 
-## 刹车灯只取两个状态
+## Use two brake lamp states
 
-先确认信号的语义。真正的制动开关优先。状态字若含多位标志，先按记录设备定义解码。若 CSV 对开关也做了插值，要对照压力上升、保压和释放区间，检查静止状态、轻刹、回弹和油门重叠。有的记录在松刹后仍有压力毛刺。
+Establish the signal's meaning first. Prefer an actual brake switch. Decode packed flags according to the logger definition. If the CSV interpolates switch states, compare them with pressure rise, hold and release. Check stops, light braking, rebound and throttle overlap. Some records show pressure spikes after release.
 
-下列两个 JSON 片段分别加入既有配置的根层。这里只示范状态低为 0、高为 1、单位行为 `#` 的后驱车。没有这个通道时省略两项灯光设置，保留压力迟滞和音效阈值。
+Add each of the next two JSON fragments at the root of its existing configuration. This example assumes rear-wheel drive, a low state of 0, a high state of 1 and a units row containing `#`. If the channel is absent omit both lamp settings and retain pressure hysteresis and audio thresholds.
 
 ```json
 {
@@ -38,7 +40,7 @@
 }
 ```
 
-上面放进 adapter.json。以下放进 replay.json。`light_on` 和 `light_off` 单位为 bar，仍用于压力对照。
+Put the preceding fragment in adapter.json and the following one in replay.json. `light_on` and `light_off` remain in bar for pressure comparison.
 
 ```json
 {
@@ -51,12 +53,12 @@
 }
 ```
 
-1. 在 `motion.csv` 并排看 `brake_status`、`brake`、`pressure_light` 和 `light`。状态值达到阈值即为 1。只有压力时用开启和释放两道阈值保持开关。若开头处于迟滞带内，回查圈前样本以判断应处于哪一态。仅靠圈内压力的默认初态为暗。
-2. 一帧的开关取这一帧采样时刻之前最近的读数，刚好同一时刻也计入。虚构练习 3.340 s 接通，F0081 在 3.333 s 仍暗，F0082 在 3.375 s 全亮。4.880 s 释放，F0118 仍亮，F0119 已暗。前后帧见[练习灯光对照](../index.html#lampLab)。
-3. 上述两次切换分别写入 Blender 的 81.5 和 118.5 帧，使用 CONSTANT。若居中快门长度为 0.42 帧，F0081 覆盖 80.79–81.21，F0082 覆盖 81.79–82.21。两次曝光都没有跨过关键帧。保留连续制动压力控制声音与动力学，停车灯底亮度可以独立设定。
-4. `report.json` 的 `lamp.events` 显示每次接通和释放的时间、区间内压力峰值及是否与压力门重叠。`frame_edges` 记录真正切换的输出帧。`unresolved` 列出同一帧内消失的短脉冲或结束处没有画面的边沿。不能保证从 24 fps 读回每个高速事件。必要时提高输出帧率，并保留原始事件表。
+1. In `motion.csv` compare `brake_status`, `brake`, `pressure_light` and `light` side by side. Status at or above threshold is 1. For pressure alone, separate on and off thresholds hold the state. If the lap begins inside the hysteresis band, inspect pre-lap samples to determine the initial state. With lap pressure alone it defaults to dark.
+2. Each frame uses the latest reading at or before its sample time. In the exercise, onset at 3.340 s leaves F0081 dark at 3.333 s and F0082 fully lit at 3.375 s. Release at 4.880 s leaves F0118 lit and F0119 dark. See the [lamp comparison](../index.html#lampLab).
+3. Blender uses CONSTANT keys at frames 81.5 and 118.5. With a centered 0.42-frame shutter, F0081 covers 80.79–81.21 and F0082 covers 81.79–82.21. Neither exposure crosses the key. Preserve continuous brake pressure for sound and dynamics. Set running lamp brightness separately.
+4. In `report.json`, `lamp.events` shows on and off times, peak pressure over the interval and overlap with the pressure gate. `frame_edges` lists actual switched output frames. `unresolved` lists pulses that disappear within a frame or edges with no picture at the end. Some fast events cannot be recovered at 24 fps. Increase the output rate if needed and keep the original event list.
 
-不用 Blender 也能快速核对，下面在第 01 章练习完成后执行。换成工作目录时去掉针对练习的断言。
+For a quick check without Blender, run the following after Chapter 01. Remove the exercise-specific assertions for a real working directory.
 
 ```sh
 python - <<'PY'
@@ -75,27 +77,27 @@ assert plan["states"][80:82] == [0, 1] and plan["states"][117:119] == [1, 0]
 PY
 ```
 
-烘焙后运行 `check_blender.py` 检查练习里的左右灯材质。它对 288 帧分别读取 F−0.49、F、F+0.49，共 864 次。自有车模必须将材质和通道名称换成实际绑定，并同时检查透明罩、后处理与成片像素。远处小灯的像素会因运动模糊和遮挡变化，动画曲线和画面都要看。
+After baking, run `check_blender.py` to inspect both lamp materials in the exercise. It reads F−0.49, F and F+0.49 for each of 288 frames, 864 evaluations in total. For your car substitute actual material and channel names and check clear covers, post-processing and delivered pixels. Blur and occlusion change the pixels of distant lamps. Inspect curves and pictures together.
 
-## 让换挡声回到转速变化处
+## Match shift sounds to the change in RPM
 
-显示挡位有时从 3.0 缓慢爬到 4.0，舍入点与真实传动切换可能相差明显。明确驱动轴后才打开辅助判定。只有前驱和后驱可直接用这套规则。四驱、液力变矩器未锁止、长时间空转或连续可变传动需要单独建模。总成参数未知时只用显示挡并标注精度。默认前后轮差值仍按后轴相对前轴计算，未核实驱动形式时不可据此判断滑移。
+The displayed gear can climb slowly from 3.0 to 4.0, so rounding can miss actual engagement. Enable supporting evidence only after identifying the driven axle. These rules apply directly to front- and rear-wheel drive. Model all-wheel drive, unlocked torque converters, prolonged wheelspin and continuously variable transmissions separately. With unknown drivetrain parameters use the display only and state its uncertainty. The default rear/front difference still measures rear relative to front. Confirm the drivetrain before interpreting it as slip.
 
-1. 用 `RPM / 两侧驱动轮平均等效线速` 按挡分组。只在稳定显示且行驶中估计比值中心。检查 `gear_ratio_rpm_per_mps` 随升挡应当降低。
-2. 在显示切换前后默认各 1.05 s 找从旧挡到新挡的比值中点。默认在中点前 0.20–0.10 s 和后 0.10–0.20 s 检查两边是否稳定。中心分离不足、没有稳定支持、跳挡或时序冲突时保留原显示时刻。参数应小于相邻事件的典型间隔。
-3. 看 `shifts` 的 `displayed_s`、`time_s`、`offset_s` 和 `source`。`ratio_supported` 说明轮速和转速支持这次时间修正，`display_only` 表示证据不足。断火包络用修正时刻，振荡器仍跟随实际 RPM。保留原显示用于复核，速度显示继续取车载通道。
+1. Group `RPM / mean equivalent linear speed of the two driven wheels` by gear. Estimate ratio centers only while moving with a stable displayed gear. Check that `gear_ratio_rpm_per_mps` decreases with each upshift.
+2. Search within 1.05 s by default on either side of the displayed shift for the midpoint between old and new ratios. Test stability 0.20–0.10 s before and 0.10–0.20 s after the midpoint. Retain displayed time for poorly separated centers, missing stable evidence, skipped gears or timing conflicts. Keep search parameters shorter than the usual interval between events.
+3. Inspect `displayed_s`, `time_s`, `offset_s` and `source` in `shifts`. A `ratio_supported` result has wheel-speed and RPM support. `display_only` means insufficient evidence. Time the cut envelope from the corrected event while the oscillator follows actual RPM. Preserve the original display for review and keep vehicle speed on the instrument channel.
 
-## 先看刚性前摄，再决定是否加振动
+## Check the rigid front camera before adding vibration
 
-若车身碰撞限制、悬架行程或低通处理削弱了高频旋转，先检查限制是否合理。只有参考镜头和刚性镜头的姿态都可信时才补相机残差。不要把地标误差、前车运动、电子防抖、方向偏差和真实横摆混在一起。此功能不会生成接触力，也不会移动四个轮子。
+If body collision limits, suspension travel or low-pass filtering reduce high-frequency rotation, check those limits first. Add a camera residual only when both reference and rigid camera attitudes are reliable. Separate landmark errors, leading-car motion, stabilization, heading errors and true yaw. This feature generates no contact forces and leaves all four wheels in place.
 
-两个序列均为 Blender 相机局部坐标到世界的旋转，右手系 +X 向右、+Y 向上、−Z 向前。四元数顺序 WXYZ。每行对应 motion.csv 同一个 t，单位秒。`ref` 是对齐后的参考姿态，`rig` 是已有车辆动画带动的刚性前摄。旋转表表头必须是
+Both sequences rotate from Blender camera local space to world space, right-handed with +X right, +Y up and −Z forward. Use WXYZ quaternion order. Each row shares the corresponding motion.csv t in seconds. `ref` is aligned reference attitude and `rig` the rigid camera driven by the existing car animation. Use this exact header for the rotation table.
 
 ```csv
 t,ref_w,ref_x,ref_y,ref_z,rig_w,rig_x,rig_y,rig_z
 ```
 
-先归一化各序列。若原始输入为 OpenCV 世界到相机的 R，转换为 `R.T @ diag(1,-1,-1)` 后再转四元数。旋转矩阵使用列向量。如果把稀疏姿态插到控制时间，使用同一时钟和球面插值，避免跨越数据空洞。没有足够姿态证据时保留刚性版。
+Normalize each sequence. For an OpenCV world-to-camera R, convert to `R.T @ diag(1,-1,-1)` before the quaternion conversion. Rotation matrices use column vectors. Interpolate sparse poses onto control times using the same clock and spherical interpolation. Avoid bridging data gaps. Keep the rigid version where attitude evidence is inadequate.
 
 ```sh
 python scripts/response.py work work/orientation.csv --low 1.55 --high 10.75 --cap-deg 1.25
@@ -103,9 +105,9 @@ blender -b --factory-startup --disable-autoexec work/replay.blend --python-exit-
 blender -b --factory-startup --disable-autoexec work/sensor.blend --python-exit-code 16 --python scripts/check_cameras.py -- work
 ```
 
-`response.py` 计算 `R_rig⁻¹ R_ref` 的旋转向量，在离线等间隔网格进行零相位带通。只取相机局部 X 和 Z 两轴，输出弧度。默认 1.55–10.75 Hz 适用于足够高的采样率，截止频率必须低于两套网格采样率较低者的 49%。按轴做软限幅，首尾 0.35 s 收至零。大于 8° 的残差先报错查对时和坐标。`response.json` 记录运动表、姿态表、输出表的摘要和转角峰值。换运动表之后重跑，保留 `front.blend` 和 `sensor.blend` 分开验收。
+`response.py` computes rotation vectors for `R_rig⁻¹ R_ref` and applies an offline zero-phase band-pass on a uniform grid. It outputs radians on camera-local X and Z only. The default 1.55–10.75 Hz band needs sufficient sampling. Keep cutoffs below 49% of the lower grid rate. Soft-limit by axis and taper to zero over 0.35 s at each end. Residuals over 8° raise an error for timing and axis review. `response.json` records digests of the motion, attitude and output tables and peak angles. Rerun after changing motion and review `front.blend` and `sensor.blend` separately.
 
-没有真实姿态也可在独立练习目录演练通路。下面生成的是虚构振动，只检查计算、符号、绑定和快门时序。该命令需要先完成第 01 章的 trial 练习。
+In a separate practice directory you can exercise the pipeline without measured attitudes. The following fictional vibration checks only computation, signs, binding and shutter timing. Complete the Chapter 01 trial first.
 
 ```sh
 python -c 'import sys;sys.path.insert(0,"scripts");from check import response_fixture;response_fixture("trial")'
@@ -113,10 +115,10 @@ blender -b --factory-startup --disable-autoexec trial/replay.blend --python-exit
 blender -b --factory-startup --disable-autoexec trial/sensor.blend --python-exit-code 16 --python scripts/check_cameras.py -- trial
 ```
 
-## 输出前复核与公开范围
+## Preflight and public release
 
-先执行 `python scripts/check.py`。测试包含短尾段、时间空洞、开关和压力冲突、方向变化跨越 ±180°、驱动轮比值、短促反打和镜头响应。`python scripts/check.py trial` 还会检查第 01 章练习生成的音轨。按第 07、09 章用 `pair.py --verify-pts` 复核前摄、用 `audit_movie.py` 检查成片，再做以下核查。
+Run `python scripts/check.py` first. Tests cover a short tail, time gaps, switch-pressure conflict, heading across ±180°, driven-wheel ratios, short corrections and camera response. `python scripts/check.py trial` also tests audio from the Chapter 01 exercise. Follow Chapters 07 and 09 to verify the front camera with `pair.py --verify-pts` and the movie with `audit_movie.py`. Then complete these checks.
 
-- 用同一镜头、同一时刻的左右墙、弯心和路肩检查，单列异常路段。标注点之间插出的参考点不能当成独立真值。将留出点坐标与朝向刻意改错，拟合出的路径和朝向应保持不变，只有留出评分改变。
-- 在制动、反打和压路肩三个动作上，核对实拍时刻、手轮角、角速度、制动压力、灯、轮胎落点、声轨和相机切点。检查四轮转向和悬架行程极值及快门子帧。轮拱包络抽样通过也不能保证所有网格绝无穿插。
-- 将分镜与颜色管理、脚本版本、修正量、残余偏差和渲染日志保存在私有工程。公开包只装明确列出的脚本、练习配置和已核准图示。独立解压再跑一次。核对嵌入网页的源码、图片元数据、路径、文件名及压缩包目录，不要公开模型、原始视频、实车 CSV、定位数据、云端凭据或工程缓存。
+- Inspect both walls, apex and kerbs in a matched shot at the same moment. List problem sections separately. References interpolated between marks cannot serve as independent ground truth. Deliberately corrupt holdout coordinates and headings. The fitted path and heading should stay unchanged, with only holdout scores changing.
+- At braking, countersteer and kerb contact compare recording time, handwheel angle, angular velocity, brake pressure, lamp state, tire position, audio and cuts. Check all four wheel angles, suspension extrema and shutter subframes. Passing a sampled wheel-arch envelope check cannot rule out every mesh intersection.
+- Keep the shot plan, color management, script versions, corrections, residual errors and render logs private. Ship only listed scripts, exercise settings and approved illustrations. Extract separately and run again. Verify embedded source, image metadata, paths, filenames and archive directories. Exclude models, raw footage, real-car CSVs, location data, cloud credentials and project caches.

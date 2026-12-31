@@ -1,83 +1,85 @@
-# 用一辆车验收赛道
+# Check a circuit with a car
 
-先选一段轮胎会压过路肩、车身又能映到护栏的弯道。把镜头停在前轮刚上肩的时刻，依次看胎底有没有穿进路面、车门里能否找到弯外的景物、车头高光是否随曲面连续转折。这三个观察点能把地形、机位和材质的问题分开。
+[Chinese edition](vehicle.zh-CN.md)
 
-下图均为 Blender 渲染，来自 [Tailai Lihe 的 159 号 Supra 案例](../NOTICE.md)。两条赛道用于演示镜头制作，图中旧版局部场景不宜用作现状测绘依据。
+Choose a corner where the tires cross a kerb and the body can reflect a barrier. Stop as a front wheel reaches the kerb. Look for tire penetration, identify the outside scenery in the door and follow the nose highlight around the panel. These checks help separate terrain, camera and material issues.
 
-## 1　先用白模确定哪一块路值得精建
+All images below are Blender renders from [Tailai Lihe's No. 159 Supra case](../NOTICE.md). Two circuits illustrate camera work. Older scene details are unsuitable as current survey evidence.
 
-在独立的场景副本里，将车和赛道放在同一米制坐标系。量轴距、轮胎外径和一段已知宽度的路面，排除导入比例错误。沿用车辆原有的悬架和车轮层级。检查车手视点、实拍摄像头与模型相机的安装位置，匹配实拍时以摄像头为准。
+## 1 · Decide where to spend detail with clay
 
-**第一次操作**　在 Blender 的「渲染属性」选择 Cycles，进入「视图层属性 → 覆盖 → 材质覆盖」，指定中性灰色的 Principled BSDF 材质。按数字键盘 0 进相机视图，按 F12 渲染。整层覆盖会把车窗和带透明贴图的树叶一起涂实，检查遮挡时要另做保留玻璃与透明轮廓的版本。先关运动模糊查穿插，再恢复快门查动态。
+In a separate scene copy put car and track in one metric system. Measure wheelbase, tire diameter and a known road width to catch import scale errors. Retain the rig's suspension and wheel hierarchy. Check the driver eye point, real camera mount and virtual camera. Match footage to the recorded lens position.
 
-| 白模排演 | 彩色成片 |
+**First operation.** Select Cycles in Render Properties. In View Layer Properties → Overrides → Material Override assign a neutral gray Principled BSDF. Press Numpad 0 for camera view and F12 to render. A global override makes windows and alpha-cut foliage opaque. Save another version preserving glass and alpha silhouettes to check occlusion. Look for intersections with blur off before restoring shutter for motion.
+
+| Clay preview | Color render |
 |---|---|
-| ![拉古纳，迎面回拍白模，观察前铲下沿](../assets/case/laguna-clay.webp) | ![拉古纳，银漆反光和侧向投影](../assets/case/laguna-color.webp) |
-| ![索诺玛，侧前方回拍，白模保留快门](../assets/case/sonoma-clay.webp) | ![索诺玛，159 号车的门板、轮胎与路面](../assets/case/sonoma-color.webp) |
+| ![Laguna front chase in clay, showing the lower splitter edge](../assets/case/laguna-clay.webp) | ![Laguna silver reflections and lateral shadow](../assets/case/laguna-color.webp) |
+| ![Sonoma front three-quarter clay with shutter retained](../assets/case/sonoma-clay.webp) | ![Door, tire and pavement on the No. 159 at Sonoma](../assets/case/sonoma-color.webp) |
 
-**横向读每一行。** 拉古纳白模为 640×360，彩色为 1280×720。按画幅等宽比较车头轮廓、轮下窄影和远侧长影，别比较细纹锐度。索诺玛两张均为 1280×720，注意轮圈和看台已拖动，车门仍能辨出号码。白模到彩色跨越了材质、光照和细节等多个阶段，只适合检查构图和动作衔接。保存同帧的相机变换、传感器宽度、裁切、焦距、焦点、快门和车辆姿态，以便逐项核对。
+**Read across each row.** Laguna clay is 640×360 and color is 1280×720. At equal display width compare nose outline, narrow tire shadows and long far-side shadows. Fine texture sharpness is not comparable. Both Sonoma images are 1280×720. The rim and stands show motion while the door number stays legible. Multiple changes in materials, light and detail separate clay and color. Use the pair to check framing and action continuity. Save camera transform, sensor width, crop, lens, focus, shutter and vehicle pose for the same frame to inspect individually.
 
-**换到车载视角。** 拉古纳过坡顶时用过 20.7 mm、f/4、固定调焦 11 m 的广角镜头。先让机盖上沿和坡顶消失点对齐参考帧，再看红白路肩在近处占多宽。若远处相符、近处总偏一边，先查镜头横向偏置、高度和畸变。用相邻几帧确认偏差总在同一块路面上，再去改路宽。焦距需要结合传感器尺寸和裁切换算。
+**Switch to onboard.** The Laguna crest used a 20.7 mm wide lens at f/4 focused at 11 m. Match the hood edge and vanishing point near the crest to the reference, then check the near width of the striped kerb. If distant detail matches and the foreground misses to one side, inspect lateral mount offset, height and distortion. Confirm in nearby frames that the error follows the same road patch before changing width. Convert focal length with sensor dimensions and crop.
 
-## 2　压上路肩时，把四条胎分开量
+## 2 · Measure each tire separately on the kerb
 
-| 高位白模，先看走线 | 彩色，复看红白块与车轮交界 |
+| High clay view for the line | Color for the tire and paint boundary |
 |---|---|
-| ![拉古纳高位白模，车辆贴内弯](../assets/case/contact-clay.webp) | ![同帧彩色，车辆压过路肩](../assets/case/contact-color.webp) |
+| ![Laguna high clay view with the car close to the inside](../assets/case/contact-clay.webp) | ![Same frame in color as the car rides the kerb](../assets/case/contact-color.webp) |
 
-这组 101 mm 高位镜头的白模为 640×360，彩色为 1280×720。远景里几乎看不出一厘米的穿入。把视图移到轮轴高度，从前后两个方向看胎肩，再按下面的方法量。
+This 101 mm high-angle pair uses 640×360 clay and 1280×720 color. One centimeter of penetration is almost invisible at that distance. Move to axle height, inspect tire shoulders from ahead and behind, then measure as follows.
 
-1. 用实际承载轮胎的柏油和路肩三角面建立射线查询结构（BVH）。排除白漆贴花、阴影片、护栏和车。立交只选车辆所在层。若锯齿只画在法线贴图里，射线会量到一整片平面，先补承载几何。
-2. 每帧取修改器生效后的轮胎网格，转到世界坐标。沿胎宽覆盖内肩、中部、外肩，在接地斑前后也取点。从每点正上方、高于局部路面的位置沿世界负 Z 发射射线。漏射要标出位置并复查网格，不能填零。
-3. 用 `间隙 mm = 1000 × (胎面点 Z − 同一 XY 的路面 Z)`，坐标单位为米。负值表示穿入，正值表示间隙。这是竖向差，横坡上的法向距离要另算。每轮记最小值、外肩间隙及接近路面的胎面宽度，前铲最低点另记。单个顶点碰地仍可能让其余胎面悬空。
-4. 先核对路肩所在侧、边线、走线和轮心高度。再用晶格表现整体压胎，最后用几何节点的 Raycast 和 Set Position 做局部修正。用 Object Info 的 Relative 模式把路面和转向节基准变换到轮胎局部空间。统一坐标后，设转向节的向上单位向量为 U，胎面点为 P。先从 P + hU 沿 −U 发射，h 取大于预计最大穿入的距离，射线长度需覆盖预计的最大间隙。只给命中目标路层的接触区施加沿 U 的位移，修正量用 dot(Hit Position − P, U) 加目标间隙。Hit Distance 是从抬高后的起点量出的无符号长度，直接用它会把轮胎顶飞。案例的变形权重在胎底约 5 cm 范围内平滑过渡，保留滚转与外倾。悬空的轮子和跨过沟槽的胎块应允许留空。
+1. Build a BVH from load-bearing asphalt and kerb triangles. Exclude paint decals, shadow cards, rails and vehicle. At crossings select the correct road level. Serrations in a normal map alone give a flat ray hit. Build the supporting geometry first.
+2. At each frame transform the evaluated tire mesh to world space. Sample the inner shoulder, center and outer shoulder across the tread and both ends of the contact patch. Cast rays from above each sample and the local road along world −Z. Flag misses by position and inspect the mesh. Mark a missed ray as having no contact measurement.
+3. For coordinates in meters use `gap_mm = 1000 × (tread_Z − road_Z_at_same_XY)`. Negative means penetration and positive means air. This is vertical separation. Measure surface-normal distance separately on banks. Record minimum by wheel, outer shoulder gap, tread width near the road and lowest splitter point. One touching vertex can leave the remaining tread floating.
+4. Verify kerb side, line, path and wheel-center height first. Use a lattice for broad tire compression and Geometry Nodes Raycast and Set Position for local corrections. With Object Info in Relative mode transform the road and knuckle reference to tire local space. Let U be knuckle up and P a tread point in that frame. Cast from P + hU along −U. Choose h larger than expected penetration and ray length long enough to span the expected gap. Move only the contact region with hits on the target road layer along U by dot(Hit Position − P, U) plus desired clearance. Hit Distance is unsigned from the raised origin. Using it directly would lift the tire away. This case fades deformation weights over about 5 cm at the tire base while preserving roll and camber. Airborne wheels and blocks spanning grooves can have a gap.
 
-**测量结果**　上图对应时刻，右前胎最小竖向差从 −11.963 mm 变为 +0.092 mm，修正后前铲净空 61.829 mm。数值来自修正前后两轮网格测量，左右图只展示渲染阶段。整镜 69 帧中穿入最深的其实是十帧后的右后胎。压肩前后加查四分之一帧，防止前轮通过了、后轮却切入齿顶。这里验的是动画几何，不能用来推算实车悬架负载。
+**Measured result.** At the pictured instant the right front minimum vertical gap went from −11.963 mm to +0.092 mm. Revised splitter clearance was 61.829 mm. These values come from two mesh measurement passes. The paired pictures show rendering stages. The deepest penetration in the 69-frame shot actually involved the right rear ten frames later. Check quarter-frame increments around the strike for a rear tire cutting into a peak after a successful front pass. This verifies animation geometry and cannot estimate real suspension load.
 
-## 3　让画外的赛道出现在车漆里
+## 3 · Reflect off-camera scenery in the paint
 
-给车身临时换上光滑素漆。让护栏上沿或一条长亮带扫过门板。反光断口若始终钉在同一条网格边上，检查重叠面、硬边、镜像接缝和自定义法线。反光若随镜头消失，先看倒影方向上有没有景物。裁掉画外树林前，检查「物体属性 → 可见性 → 射线可见性」里的光泽反射与阴影。
+Temporarily assign smooth plain paint. Sweep a rail edge or long bright strip across the door. If a break remains attached to a mesh edge, check duplicate faces, sharp edges, mirror seams and custom normals. If the reflection disappears with camera movement, look for scenery in the reflected direction first. Before removing off-camera trees inspect Glossy and Shadow under Object Properties → Visibility → Ray Visibility.
 
-需要定位时，在车体局部坐标标记灯下同一个点 P。逐帧变换到世界空间，先验证相机到 P 的第一处交点确实落在该面板上。取指向相机的单位向量 V 和世界空间单位平滑法线 N。物体存在非均匀缩放时，用变换矩阵线性部分的逆转置变换法线，再归一化。
+For diagnosis mark a fixed point P in body-local coordinates below a lamp. Transform it to world each frame. Verify that the first intersection from camera to P lies on the intended panel. Use unit view vector V toward the camera and world-space unit smooth normal N. With nonuniform scale, transform normals by the inverse transpose of the linear transform and renormalize.
 
 ```text
-V = normalize(相机位置 − P)
+V = normalize(camera_position − P)
 R = 2 × dot(N, V) × N − V
-射线起点 = P + ε × N
+ray_origin = P + ε × N
 ```
 
-沿 R 查第一次命中。用很小的正偏移 ε 避免射线误撞起始面，偏移应小于相邻部件的缝隙。记录命中物、距离和检查上限。
+Find the first hit along R. Choose a small positive ε to avoid the starting face, below the gap to adjacent parts. Record the hit object, distance and search limit.
 
-**跨场景观察**　第一组两张彩图都用 36 mm 传感器宽度、55 mm 焦距和 1/25 秒快门。画面右灯下的同一处银漆，在拉古纳反射仰角约 +40.6°，向前追踪 1,800 m 无遮挡。在索诺玛则为 −3.6°，7.72 m 外就碰到路旁地面。两镜的取景、光位和场景都不同。射线只解释中心方向，无法给出粗糙反射的亮度或反射率。
+**Across scenes.** Both color images in the first pair of rows use a 36 mm sensor width, 55 mm lens and 1/25 s shutter. At the same silver point below the image-right lamp, Laguna reflected at about +40.6° elevation with no hit within 1,800 m. Sonoma reflected at −3.6° and hit roadside ground just 7.72 m away. Framing, light position and scenery all differ. A single ray explains the central direction only. Rough reflection brightness and reflectivity require shading.
 
-## 4　先转太阳，再决定要不要加磨耗
+## 4 · Rotate the sun before adding wear
 
-| A　偏前光 | B　侧光 | C　侧光，关局部磨耗 |
+| A · Front-biased light | B · Side light | C · Side light, local wear off |
 |---|---|---|
-| ![偏前光，车标下亮带较白](../assets/case/sun-front.webp) | ![侧光，车门和轮圈变亮](../assets/case/sun-side.webp) | ![侧光，关掉磨耗后观察前铲端板](../assets/case/sun-clean.webp) |
+| ![Front lighting produces a pale band below the badge](../assets/case/sun-front.webp) | ![Side light brightens the door and rim](../assets/case/sun-side.webp) | ![Check the splitter endplate with local wear off in side light](../assets/case/sun-clean.webp) |
 
-这是索诺玛另一组同机位试片。**A 与 B** 固定天空、机位、车漆与路面，只转太阳并更新相应的投影和日照遮挡。车标下亮带的显示灰度中位数从 221.4 降到 152.6，门板凹面从 83.4 升到 138.2。全局减曝光无法同时得到这两个方向的变化。**B 与 C** 保持侧光，只关局部磨耗，前铲端板由 70.5 降到 36.5，门板仍为 138.2。A 与 C 同时改变两项，不宜直接归因。
+In another matched Sonoma test, **A and B** keep sky, camera, paint and road fixed. Only the sun rotates, with corresponding shading and shadows. Median display gray below the badge fell from 221.4 to 152.6. The door recess rose from 83.4 to 138.2. A global exposure reduction cannot produce both changes. **B and C** retain side light and switch off only local wear. The splitter endplate went from 70.5 to 36.5 while the door stayed at 138.2. A and C change two factors together, so isolate them before attribution.
 
-这些读数取自原始 16 位图的固定像素框，折算到 0–255。网页图经过转码。复做时锁定显示变换与曝光，在自己的原图上画框比较趋势，无需追求相同灰度。
+Values come from fixed boxes in original 16-bit images scaled to 0–255. Web images have been transcoded. Lock display transform and exposure, select regions on your originals and compare trends without chasing these exact levels.
 
-## 5　把颗粒和清漆接到不同法线
+## 5 · Separate flake and clearcoat normals
 
-在「着色 → 着色器编辑器」中先搭干净底色，再逐层接回纹理。以下是这辆银车的节点参考值，场景按 1 单位等于 1 m 建立。
+In Shading → Shader Editor build clean base color first and restore textures in layers. These are reference node settings for the silver car in a scene with 1 unit per meter.
 
-| 层 | 案例设置 | 放大检查 |
+| Layer | Case settings | Inspect close up |
 |---|---|---|
-| 银底 | 线性 RGB (0.417, 0.454, 0.512)。两支 Principled 的金属度为 0.774、0.597，粗糙度基值为 0.157、0.409，Mix Shader 混合系数约 0.515 | 门板中间调有银蓝色过渡，颗粒只进各自的 Normal |
-| 清漆 | 两路 Coat Weight 都是 0.91，Coat IOR 1.497，Coat Roughness 约 0.0173–0.0218，单独接 Coat Normal | 护栏的长线能跨过颗粒连续反射 |
-| 编织碳盖与前挡 | 碳盖清漆粗糙度约 0.036。前挡菲涅耳 IOR 1.516，反射粗糙度约 0.009 | 看清织纹方向，玻璃斜看有天光、正看可见座舱 |
+| Silver base | Linear RGB (0.417, 0.454, 0.512). Two Principled branches with Metallic 0.774 and 0.597, base Roughness 0.157 and 0.409 and Mix Shader factor about 0.515 | Blue-silver transition in door midtones, with grain confined to each base Normal |
+| Clearcoat | Both branches use Coat Weight 0.91, Coat IOR 1.497 and Coat Roughness about 0.0173–0.0218, with separate Coat Normal | Long barrier lines reflect continuously across grain |
+| Woven carbon hood and windshield | Hood coat roughness about 0.036. Glass Fresnel IOR 1.516 and reflection roughness about 0.009 | Check weave direction, sky at grazing angles and cabin through frontal glass |
 
-**先分开看 A 和 B。** Laguna H1 的洁净银漆用两支 Principled，IOR 都为 1.48，Specular IOR Level 取 0.206。A 接第一路，B 接第二路。A 用 3D Voronoi F1 的 Color 驱动 Bump 高度，Scale 951，Distance 89 µm，Strength 0.047。B 用 3D Noise 的 Fac，Scale 191，Detail 2.5，Roughness 0.589，Distance 105 µm，Strength 0.021。两颗 Bump 只接入各自的 Normal。把 Mix Shader 系数依次设为 0、1 和 0.515，固定反射环境和曝光。若底层颗粒一开就把清漆中的窗框打碎，检查是否错接了 Coat Normal。
+**Inspect A and B separately.** Clean Laguna H1 silver uses two Principled branches with IOR 1.48 and Specular IOR Level 0.206. In A drive Bump Height with 3D Voronoi F1 Color at Scale 951, Distance 89 µm and Strength 0.047. In B use 3D Noise Fac at Scale 191, Detail 2.5, Roughness 0.589, Distance 105 µm and Strength 0.021. Feed each Bump into its own Normal. Test Mix Shader at 0, 1 and 0.515 with environment and exposure locked. If grain breaks reflected window frames in the clearcoat, check for a misplaced Coat Normal connection.
 
-切线法线图设为 Non-Color，接 Normal Map。灰度高度图也设为 Non-Color，接 Bump 的 Height。将 Normal Map 输出送到 Bump 的 Normal，再把结果接到底漆 Normal。若凸点变凹，先查 UV、绿色通道约定和高度方向。选随车移动的物体坐标或 UV，避免颗粒在转弯时滑过车身。
+Set tangent textures to Non-Color and feed Normal Map. Set grayscale height to Non-Color and feed Bump Height. Feed Normal Map into Bump Normal and the result into base paint Normal. For inverted relief check UVs, green-channel convention and height direction. Use object coordinates attached to the car or UVs to keep flakes fixed through turns.
 
-清漆先用平滑法线。需要细起伏时，案例由粗到细串联三档 Bump，距离约 179、12.8、3.5 µm，强度分别为 0.257、0.175、0.147。三档归一化 3D Noise 的 Scale 依次为 4.31、104、1034，Detail 为 2.16、2.664、1.716，Roughness 为 0.570、0.540、0.582。各自的 Fac 进对应 Bump 的 Height，前一级 Normal 输出送入下一级 Normal 输入。最终输出同时送给两支 Coat Normal。1 µm 等于 0.000001 m。距离是节点参数，无法据此推算漆膜厚度。先逐档开关观察倒影边缘，再看连续帧。远处编织纹缩到一两个像素并开始闪烁时，优先滤掉最细的起伏。
+Start clearcoat with smooth normals. For subtle unevenness this case chains three Bumps from coarse to fine with distances about 179, 12.8 and 3.5 µm and strengths 0.257, 0.175 and 0.147. The three normalized 3D Noise nodes use Scale 4.31, 104 and 1034, Detail 2.16, 2.664 and 1.716 and Roughness 0.570, 0.540 and 0.582. Each Fac drives its Bump Height. Chain Normal outputs to subsequent Normal inputs. Feed the final result into both Coat Normal sockets. 1 µm equals 0.000001 m. These distances are node parameters without a direct physical paint thickness interpretation. Toggle each scale while inspecting reflection edges, then review consecutive frames. If distant weave shrinks to one or two pixels and flickers, filter the finest relief first.
 
-## 6　回到运动镜头验收
+## 6 · Return to motion for acceptance
 
-在「渲染属性 → 运动模糊」设居中快门。案例采用 24 fps、快门 0.96 帧，曝光时长为 `0.96 ÷ 24 = 0.04 秒`。在曝光起止之间等距取九个时刻，把同一点投到画面，累加相邻像素位置间距。拉古纳回拍的车舱中心移动约 4.65 px，近处路面点移动约 84.04 px。全屏同幅度模糊会抹掉这种远近差异。
+In Render Properties → Motion Blur set a centered shutter. The case uses 24 fps with 0.96 frame of exposure, `0.96 ÷ 24 = 0.04 s`. Sample nine evenly spaced instants across the exposure, project one point at each and add the adjacent pixel distances. In the Laguna tracking view the cabin center moved about 4.65 px and a nearby road point about 84.04 px. Uniform screen blur would erase this depth difference.
 
-先用 24 采样上限试一帧。两张回拍彩图采用 Cycles 自适应采样，最少 24、上限 96、噪声阈值 0.011，使用 AgX Medium High Contrast。对照时固定种子，检查降噪前后轮胎窄影与金线。连看中心帧和前后各四帧，确认轮胎不跳、影子不脱离、倒影顺滑移动，再放行整镜。
+Try one frame capped at 24 samples. Both front tracking color shots used Cycles adaptive sampling with minimum 24, maximum 96, noise threshold 0.011 and AgX Medium High Contrast. Lock the seed and inspect thin tire shadows and gold stripes before and after denoising. Review the central frame and four on each side for tire jumps, detached shadows and reflection continuity before releasing the shot.

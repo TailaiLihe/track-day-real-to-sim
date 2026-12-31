@@ -13,12 +13,12 @@ from pathlib import Path
 
 COLUMNS = ("photo part view role stage clarity visibility width_px height_px "
            "span_px target_px scale ruler_px ruler_mm").split()
-ROLES = {"fit": "拟合", "check": "留出", "context": "旁证", "need": "计划"}
+ROLES = {"fit": "Fit", "check": "Holdout", "context": "Context", "need": "Planned"}
 TAGS = {
-    "stage": {"same": "", "other": "异期或不同配置", "unknown": "版本待核"},
-    "clarity": {"sharp": "", "soft": "边缘偏软", "blur": "失焦或拖影"},
-    "visibility": {"full": "", "partial": "部分遮挡", "hidden": "完全不可见"},
-    "scale": {"local": "", "other": "标尺不可比", "none": "无标尺"},
+    "stage": {"same": "", "other": "other build or configuration", "unknown": "unverified version"},
+    "clarity": {"sharp": "", "soft": "soft edge", "blur": "defocus or motion blur"},
+    "visibility": {"full": "", "partial": "partially occluded", "hidden": "hidden"},
+    "scale": {"local": "", "other": "incompatible ruler", "none": "no ruler"},
 }
 
 
@@ -26,51 +26,51 @@ def number(row, key):
     try:
         v = float(row[key])
     except ValueError:
-        raise ValueError(f"{key} 需填数值") from None
+        raise ValueError(f"{key} must be numeric") from None
     if not math.isfinite(v) or v <= 0:
-        raise ValueError(f"{key} 需为有限正数")
+        raise ValueError(f"{key} must be finite and positive")
     if key in ("width_px", "height_px", "target_px") and not v.is_integer():
-        raise ValueError(f"{key} 需为正整数")
+        raise ValueError(f"{key} must be a positive integer")
     return v
 
 
 def parse(row, sources):
     """Normalize one observation, withholding unreliable numbers from the report."""
     if not row["part"] or not row["view"] or row["role"] not in ROLES:
-        raise ValueError("需填 part、view 以及 role（fit / check / context / need）")
+        raise ValueError("Supply part, view and role (fit / check / context / need)")
     if any(not s.isprintable() for s in row.values()):
-        raise ValueError("请移除单元格中的控制字符")
+        raise ValueError("Remove control characters from cells")
     if row["target_px"]:
         row["target_px"] = number(row, "target_px")
     if row["role"] == "need":
         if any(v for k, v in row.items() if k not in ("role", "part", "view", "target_px")):
-            raise ValueError("need 行只填写 part、view、role 和可选的 target_px")
+            raise ValueError("A need row accepts only part, view, role and optional target_px")
         return
     photo = row["photo"].casefold()
     if not photo:
-        raise ValueError("缺少原片编号 photo")
+        raise ValueError("Missing original photo ID")
     for key, values in TAGS.items():
         if row[key] not in values:
-            raise ValueError(f"{key} 只接受 {' / '.join(values)}")
+            raise ValueError(f"{key} accepts only {' / '.join(values)}")
     dims = tuple(number(row, k) for k in ("width_px", "height_px"))
     held_out = row["role"] == "check"
     if sources.setdefault(photo, (held_out, dims)) != (held_out, dims):
-        raise ValueError("同一原片不可混入留出和开发两组，原始尺寸也须一致")
+        raise ValueError("Keep each original in either holdout or development with consistent dimensions")
     diagonal = math.hypot(*dims)
     row["issues"] = [TAGS[k][row[k]] for k in ("stage", "clarity", "visibility")
                      if TAGS[k][row[k]]]
     if row["visibility"] == "full":
         row["span_px"] = number(row, "span_px")
         if row["span_px"] > diagonal:
-            raise ValueError("零件直线跨度超过原图对角线")
+            raise ValueError("Feature span exceeds the image diagonal")
     elif row["span_px"]:
-        raise ValueError("遮挡时请留空 span_px，勿把可见部分当成完整跨度")
+        raise ValueError("Leave span_px empty for incomplete features")
     if row["scale"] == "none" and (row["ruler_px"] or row["ruler_mm"]):
-        raise ValueError("scale 为 none 时请清空标尺数据")
+        raise ValueError("Clear ruler values when scale is none")
     if row["scale"] == "local" or row["ruler_px"] or row["ruler_mm"]:
         px, mm = number(row, "ruler_px"), number(row, "ruler_mm")
         if px > diagonal or not 0 < px / mm < math.inf:
-            raise ValueError("标尺超过对角线或比例无效")
+            raise ValueError("Ruler exceeds the diagonal or has an invalid scale")
         if row["scale"] == "local" and not row["issues"] and row["role"] != "context":
             row["density"] = px / mm
 
@@ -81,45 +81,45 @@ def read_table(path):
         reader = csv.reader(src, strict=True)
         columns = [k.strip() for k in next(reader, [])]
         if sorted(columns) != sorted(COLUMNS):
-            raise ValueError("请核对模板表头 " + ",".join(COLUMNS))
+            raise ValueError("Check the template header " + ",".join(COLUMNS))
         for cells in reader:
             if not any(s.strip() for s in cells):
                 continue
             try:
                 if len(cells) != len(columns):
-                    raise ValueError("列数与表头不一致")
+                    raise ValueError("Column count differs from header")
                 row = dict(zip(columns, (v.strip() for v in cells)))
                 parse(row, sources)
                 pair = (row["part"], row["view"])
                 key = (*pair, row["photo"].casefold())
                 if key in keys:
-                    raise ValueError("重复的原片、特征与视角")
+                    raise ValueError("Duplicate photo, feature and view")
                 keys.add(key)
                 goal = row["target_px"]
                 if goal and targets.setdefault(pair, goal) != goal:
-                    raise ValueError("同一特征与视角的目标跨度需一致")
+                    raise ValueError("Target span must match for a given feature and view")
                 groups[pair].append(row)
             except ValueError as exc:
-                raise ValueError(f"第 {reader.line_num} 行 · {exc}") from None
+                raise ValueError(f"Line {reader.line_num} · {exc}") from None
     if not groups:
-        raise ValueError("表中没有照片或计划行")
+        raise ValueError("No photo or planned shot rows found")
     for pair, rows in groups.items():
         if pair not in targets:
             continue
         for row in rows:
             if row.get("span_px") and not 0 < row["span_px"] / targets[pair] < math.inf:
-                raise ValueError("跨度比例无效，请复核输入")
+                raise ValueError("Invalid span ratio. Check inputs")
     return groups, targets
 
 
 def report(groups, targets, require_scale):
-    lines = ["参考照片核对  /  Tailai Lihe", "同角度下的跨度比只描述像素覆盖。留出图仅用于独立复核。"]
+    lines = ["Reference photos  /  Tailai Lihe", "Matched-view span ratios indicate pixel coverage only. Keep holdouts for validation."]
     requests, checks, fits = [], defaultdict(set), defaultdict(set)
     parts = set()
     for (part, view), rows in groups.items():
         title = f"{part} · {view}"
         goal = targets.get((part, view))
-        lines.append(f"\n【{title}】 " + (f"目标 {goal:g} px" if goal else "目标跨度未定"))
+        lines.append(f"\n[{title}] " + (f"Target {goal:g} px" if goal else "Target unspecified"))
         good = []
         for r in rows:
             role = r["role"]
@@ -127,17 +127,17 @@ def report(groups, targets, require_scale):
                 continue
             prefix = f"  {r['photo']} · {ROLES[role]}"
             if r["issues"] or role == "context":
-                detail = "、".join(r["issues"] or ["仅供观察"])
-                lines.append(f"{prefix} · {detail}，不计入拟合或留出覆盖")
+                detail = ", ".join(r["issues"] or ["context only"])
+                lines.append(f"{prefix} · {detail}, excluded from fit and holdout coverage")
                 continue
             px = r["span_px"]
-            text = f"{prefix} · 跨度 {px:g} px"
+            text = f"{prefix} · span {px:g} px"
             if goal:
-                text += f" · 目标的 {px / goal:.2f} 倍"
+                text += f" · {px / goal:.2f}× target"
             if "density" in r:
-                text += f" · 局部约 {r['density']:.3g} px/mm"
+                text += f" · about {r['density']:.3g} px/mm locally"
             else:
-                text += " · " + TAGS["scale"][r["scale"]] + "，仅比投影"
+                text += " · " + TAGS["scale"][r["scale"]] + ", projection only"
             lines.append(text)
             if role == "check":
                 checks[part].add(view)
@@ -149,34 +149,34 @@ def report(groups, targets, require_scale):
         parts.add(part)
         missing_scale = require_scale and not any("density" in r for r in good)
         if not good:
-            note = "，附同面同向的局部标尺" if missing_scale else ""
-            requests.append(f"{title}，补同版本无遮挡的清晰近照，保留两端和邻近固定点" + note)
+            note = ", with a local coplanar ruler aligned to the feature" if missing_scale else ""
+            requests.append(f"{title} · Add a sharp unobstructed close-up of this build with both ends and nearby fixed points" + note)
         else:
             best = max(good, key=lambda r: r["span_px"])
-            lines.append(f"  拟合候选中 {best['photo']} 的原片像素跨度最大")
+            lines.append(f"  {best['photo']} has the greatest native span among fit candidates")
             if goal and best["span_px"] < goal:
-                note = "，附同面同向的局部标尺" if missing_scale else ""
-                requests.append(f"{title}，靠近或光学变焦，尽量让两端相隔 {goal:g} px" + note)
+                note = ", with a local coplanar ruler aligned to the feature" if missing_scale else ""
+                requests.append(f"{title} · Move closer or zoom optically for a span near {goal:g} px" + note)
             elif missing_scale:
-                requests.append(f"{title}，补拍同平面、同方向、与特征紧邻的已知长度")
+                requests.append(f"{title} · Include an adjacent known length in the same plane and direction")
     for part in sorted({name for name, _ in groups} - parts):
-        requests.append(f"{part}，目前只有旁证或留出图，另找清晰原片作拟合依据")
+        requests.append(f"{part} · Only context or holdout views available. Add a sharp original for fitting")
     for part, views in fits.items():
         if not checks[part] - views:
-            requests.append(f"{part}，另留一个不同角度的清晰原片做验证，先不参与拟合")
-    lines.append("\n补拍建议")
+            requests.append(f"{part} · Reserve a sharp original from another angle for validation")
+    lines.append("\nSuggested shots")
     lines.extend(f"  {i}. {s}" for i, s in enumerate(requests, 1))
     if not requests:
-        lines.append("  已登记的拟合与计划视角未触发补拍提示。请人工核对视角、边界和版本。")
+        lines.append("  No extra shots flagged for registered fit or planned views. Verify views, boundaries and build manually.")
     return "\n".join(lines) + "\n"
 
 
 def main():
-    cli = argparse.ArgumentParser(description="用人工标注的原片像素跨度整理参考照片与补拍顺序")
-    cli.add_argument("csv", type=Path, help="UTF-8 照片观察表")
-    cli.add_argument("--part", action="append", metavar="NAME", help="仅报告匹配的 part 值，可重复指定")
-    cli.add_argument("--require-scale", action="store_true", help="在拟合视角中提示缺少局部标尺")
-    cli.add_argument("--out", type=Path, help="写入新的 UTF-8 文本文件，默认输出到终端")
+    cli = argparse.ArgumentParser(description="Prioritize reference photos and reshoots by manually annotated native pixel spans")
+    cli.add_argument("csv", type=Path, help="UTF-8 photo inventory")
+    cli.add_argument("--part", action="append", metavar="NAME", help="Report only this exact part. Repeat as needed")
+    cli.add_argument("--require-scale", action="store_true", help="Flag missing local rulers in fit views")
+    cli.add_argument("--out", type=Path, help="New UTF-8 text file. Defaults to the terminal")
     args = cli.parse_args()
     try:
         groups, targets = read_table(args.csv)
@@ -184,7 +184,7 @@ def main():
             wanted = set(args.part)
             missing = wanted - {part for part, _ in groups}
             if missing:
-                cli.error("未找到 part · " + "、".join(sorted(missing)))
+                cli.error("Missing part · " + ", ".join(sorted(missing)))
             groups = {k: v for k, v in groups.items() if k[0] in wanted}
         text = report(groups, targets, args.require_scale)
         if args.out:
@@ -193,7 +193,7 @@ def main():
         else:
             sys.stdout.write(text)
     except FileExistsError:
-        cli.error("输出已存在。请换一个文件名")
+        cli.error("Output exists. Choose a different filename")
     except (OSError, ValueError, csv.Error) as exc:
         cli.error(str(exc))
 

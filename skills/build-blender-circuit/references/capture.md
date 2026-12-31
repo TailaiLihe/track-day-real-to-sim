@@ -1,34 +1,36 @@
-# 拿到一圈车载后，哪些证据还得补
+# What evidence is missing after one onboard lap?
 
-先写一句能被画面验证的话，例如「还原翻修后 Laguna Seca 从 T5 出弯到 B4 桥下，驾驶位能不能一直看到右侧柏油」。这样就能决定找哪一圈、哪侧的照片、哪个角度，以及旧模型的哪些部分可以保留。相同地点的广告、隔离墩、胶痕和草色会随年份、赛事及天气变化。
+[Chinese edition](capture.zh-CN.md)
 
-## 先找，再按缺口要原片
+Start with a question the pictures can answer. Can a driver see continuous asphalt on the right from the exit of Laguna Seca T5 to the B4 bridge after resurfacing? That determines the lap, side, angle and parts of an old model worth keeping. Signs, barriers, rubber and grass color at one location change with year, event and weather.
 
-1. **定路和日期。** 查赛道官方平面图、改建公告、当次活动路线和主办方照片。记录赛道、布局、方向、拍摄日期、目标季节和最终机位。Thunderhill East 要分清 Bypass 和 Cyclone。Sonoma Long 看车是否真的走了 Carousel。比对从分叉前到汇合后的连续画面，别用一个弯的近照猜布局。上传日期与拍摄日期分列。
-2. **找可用的几何起点。** 将英文地名、别名和布局分别搭配 `track map`、`onboard`、`repave`、`3D model`、`Blender` 搜索。查公开的模拟赛道资料、作者仓库或社区页面，例如[作者发布的 Laguna Seca 版本史](https://www.overtake.gg/downloads/laguna-seca.10675/history)。保存作者、版本、来源页、获取日期、许可和用途。免费下载、允许修改、允许随成品分发要分别记录。只做观察的资料留在参考区。来源不清的网格不要混进交付集合。找不到合适模型就从投影航片描两侧边界，用高程和控制点定三维断面，见[米制配准](registration.md)。
-3. **找同年代的连续视角。** 首选用户本车未剪辑前摄，次选公开的同布局整圈，例如地名加 `full lap`、年份、弯号或具体活动名。另找一圈不同走线或光线做留出检查。公开播放器可记链接和时间点。下面的工具只读有权处理的本地文件。把图片用于贴图、教程插图或公开素材包之前，逐项确认来源和用途。
-4. **带着问题索取。** 先交代已有证据，再提出最小补充需求。比如「能看出 T7 右岛红白交界，但锥桶挡住了岛尖。请给同一布局另一圈入弯前到出弯后各多两秒的原片，能看到白线和锥桶底座就够。若有场边侧照，请保留原尺寸。」没有补图时给该段标估计，保留两个可切换的候选断面，继续做已能确认的部位。
+## Search first, then request specific originals
 
-## 哪些角度最值钱
+1. **Identify route and date.** Check official plans, construction announcements, event configuration and organizer photos. Record circuit, layout, direction, capture date, target season and final cameras. Distinguish Bypass from Cyclone at Thunderhill East. For Sonoma Long, confirm the car uses the Carousel. Follow continuous footage from before the fork to after the merge. A close-up of one turn is ambiguous. Keep upload and capture dates separate.
+2. **Find a geometric starting point.** Combine English place names, aliases and layouts with `track map`, `onboard`, `repave`, `3D model` and `Blender`. Look for public simulator circuit references, creator repositories and community pages such as the [creator's Laguna Seca version history](https://www.overtake.gg/downloads/laguna-seca.10675/history). Save author, version, source page, date obtained, license and purpose. Record free download, modification and distribution permissions separately. Keep observation-only sources in references. Exclude untraceable meshes from delivery collections. Without a suitable model trace both sides from projected aerial imagery and derive 3D sections from elevation and controls as in [metric registration](registration.md).
+3. **Find continuous period footage.** Prefer the user's uncut front camera. Next look for a public lap of the same layout, combining the venue with `full lap`, year, turn number or event. Reserve another lap with a different line or light for validation. Record public player links and times. The tools below read authorized local files. Verify provenance and rights for each use before turning images into textures, guide illustrations or a public asset package.
+4. **Ask a focused question.** Describe the evidence and request the minimum addition. “The right island paint is visible at T7, but a cone hides the nose. Could you share another uncut lap of the same layout from two seconds before entry to two seconds after exit? We need the line and cone bases. If you have a trackside profile, keep its original size.” If evidence is unavailable, mark the section estimated, keep two switchable candidate profiles and continue verified work.
 
-| 对象 | 优先收集 | 用来判断 |
+## Which angles help most?
+
+| Subject | Prioritize | Establish |
 | --- | --- | --- |
-| 全圈与相机 | 原分辨率连续前摄、相机安装照、安装高度和左右偏移、视角与防抖设置，能提供再加仪表或遥测 | 消失点、机盖遮挡、俯仰、速度变化、视频和仪表的时差 |
-| 路肩与分道 | 进弯、贴边、驶离各一帧，加沿路低角度侧照和近乎垂直的俯视。保留白线两边 | 齿距、沿程起伏还是横向凸脊、端头、内外缘和铺装交界 |
-| 柏油、白漆与土 | 同一块地面的近垂直漫射光原片、低角度侧光、带尺度的中景。能同时看到干净区与积胶区更好 | 颜色、颗粒尺度、法线方向、压痕连续性。只看一个亮斑很容易误读材料 |
-| 墙、楼梯、桥牌、看台 | 正视全幅四角、两侧斜视、檐口与墙脚、无遮挡细字各一张 | 校透视、判前后层次、找接地点、测楼梯朝向和牌面端头 |
-| 草坡、山脊和树 | 不同站位、相近焦距的轮廓照，加同月份坡脚到坡顶和近处草根 | 远近坡重叠、树冠高度、坡面裸土和季节分区 |
-| 车辆与活动布置 | 同日侧面全车、车头安装位置、分道锥桶、临时标志和前后圈对照 | 车高影响视点，尾翼、号码与围场布置可帮助核对素材年代 |
+| Full lap and camera | Continuous native-resolution onboard, mount photo, height and lateral offset, field of view and stabilization settings, instruments or telemetry if available | Vanishing point, hood occlusion, pitch, speed changes, dashboard timing offset |
+| Kerbs and lane splits | Approach, close pass and departure, low side view along the road and near-vertical overhead with both sides of the white line | Tooth pitch, longitudinal relief versus transverse crest, endpoints, inner and outer edges, pavement transition |
+| Asphalt, white paint and soil | Near-normal diffuse view, low raking light and measured mid-range view of the same patch, ideally both clean and rubbered areas | Color, grain scale, normal direction and continuous impressions. One highlight can misidentify the material |
+| Walls, stairs, bridge signs, stands | Straight-on view with all four corners, obliques from each side, eaves, wall bases and unobstructed fine lettering | Perspective, depth order, ground contact, stair direction and panel ends |
+| Grass slopes, ridges and trees | Silhouettes from different stations at similar focal lengths, same-month views from foot to crest and close grass roots | Slope overlap, canopy height, bare patches and seasonal zones |
+| Vehicle and event layout | Same-day full profile, front-camera mount, split cones, temporary signs and adjoining laps | Ride height affects viewpoint. Wing, number and paddock configuration help date assets |
 
-优先原片，别把社交平台小图再放大作为源图。保留文件原件与拍摄参数，裁切、方向校正和去畸变另存。让同一平面内的已知长度入镜。标尺照片用于定尺度，另留无标尺照片做表面。近摄只用允许到达的静态区域，行驶中依靠固定摄像头。以 159 号 GR Supra 为例，驾驶员眼位、前挡固定相机和场外长焦各有不同的透视。换避震或安装位置后要重新量镜头离地高度。车贴能帮助分组，单靠号码无法判定年份。
+Prefer original files to enlarged social thumbnails. Keep originals and camera settings. Save crops, orientation fixes and undistorted copies separately. Include a known length in the same plane. Use a scale photo for measurement and another without the ruler for the surface. Capture close-ups only in permitted stationary areas. Use fixed cameras in motion. On the No. 159 GR Supra the driver's eyes, windshield camera and trackside telephoto all give different perspectives. Remeasure lens height after suspension or mount changes. Livery helps group references, but a race number alone cannot date a shot.
 
-**随身带一张清单。** 把[补拍清单](../assets/templates/shots.csv)复制一份，按已有证据先划掉能验证的项目。现场版只需写明站号、弯号与方向、建议的取景和未解问题。看手册时可点「工具 → 补拍清单」，选缺少的几项直接复制给拍摄者。拍摄前先确认活动方允许到达的位置，优先从已在手的车载与场边照片找证据。
+**Carry a checklist.** Copy the [reshoot checklist](../assets/templates/shots.csv) and cross off items verified from existing sources. A field sheet needs just station, turn and direction, framing and the open question. In the guide choose Tools → Reshoot checklist and copy the missing items for the photographer. Check access with the organizer before shooting. Look for evidence in existing onboard and trackside material first.
 
-在公开播放器找车载时，试试 `"Thunderhill East" "Bypass" "onboard" 2025` 或 `"Sonoma Raceway" "Carousel" repave full lap`。用赛道名、年份、活动、弯号再加 `pit building`、`track walk`、`T7 apex`、`exit curb` 或 `kerb` 查图。记录原页面与时间码。选图先看前后帧，地面破损、垫块、牌子和季节要能对上。照片只在原作者允许的范围内本地处理，其他资料保留观察记录。
+Try `"Thunderhill East" "Bypass" "onboard" 2025` or `"Sonoma Raceway" "Carousel" repave full lap` in public video players. Search for images by circuit, year, event and turn with `pit building`, `track walk`, `T7 apex`, `exit curb` or `kerb`. Record the original page and timecode. Review adjacent frames for matching pavement damage, pads, signs and season. Process photos locally only within the creator's permitted scope. Keep observation notes for other sources.
 
-## 按原始显示时间选帧
+## Select frames by original presentation time
 
-在本技能根目录运行 [evidence.py](../scripts/evidence.py)。用 Python 3.10 以上版本。视频需要带 `showinfo`、`select`、`scale` 滤镜及 JPEG 编码器的 FFmpeg，推荐 6 或更新版本。找不到命令时在末尾加 `--ffmpeg "/path/to/ffmpeg"` 或设置 `FFMPEG`。无需 ffprobe、联网或上传。下面的数字是示例，换成你原片的时段，输出目录必须尚不存在。
+Run [evidence.py](../scripts/evidence.py) from this skill root using Python 3.10 or newer. For video, use FFmpeg with `showinfo`, `select`, `scale` and a JPEG encoder, preferably version 6 or later. If the command is missing append `--ffmpeg "/path/to/ffmpeg"` or set `FFMPEG`. No ffprobe, network or upload is required. Replace example times with your recording's interval and choose an output directory that does not yet exist.
 
 ```sh
 python3 scripts/evidence.py video lap.mov work/evidence \
@@ -36,40 +38,40 @@ python3 scripts/evidence.py video lap.mov work/evidence \
   --window 23 27 0.25 --window 52 54 0.1 --at 57.8 --width 1280
 ```
 
-- 所有输入时间从第一张显示帧起算，单位秒。省略起止可扫全片。窗口三项依次为起点、终点、间隔，允许重复添加。工具纳入两个端点，每次找时间最近的帧，等距取前帧，重合只导一次。边界选中的帧可能稍早或稍晚。窗口和指定时刻需在取样范围内，末帧时间常小于播放器显示的总时长。
-- `frames.csv` 列出整段原片的每一帧，`frame` 从零开始，按解码后的显示顺序编号。原时间为 `pts × time_base`，相对秒为 `(pts − first_pts) × time_base`。看 `next_gap_s` 可发现丢帧或变帧率，末帧留空。不要用平均帧率乘秒数替代。不同设备的时间零点另做同步。
-- `index.csv` 列选中帧、选中原因、图片相对路径和校验值。用 `frames/F000123.jpg` 回查原片第 123 号显示帧。预览默认最大宽度 1280，不向上放大。需要纹理时回到原始尺寸帧，预览经过缩放和 JPEG 重编码。`summary.json` 留有源文件 SHA-256、时基、两次解码核对后的帧数、取样参数和最大间隔。
-- 工具对本地 MOV、MP4、M4V、MKV、WebM、AVI、TS、MTS、M2TS 的第一条非封面视频流顺序解码两遍。第一遍取整帧时间表，第二遍按编号导出并回查各帧 PTS。只截一小段仍会读全片。PTS 采用 FFmpeg 交给滤镜的显示时间，不能证明硬件曝光时刻。遇到重复、回退、画幅改变或两遍不一致会停下。先检查分段、设备时钟和解码日志，避免悄悄重写时间轴。HDR、变形宽银幕或电子防抖片段另查色彩、像素宽高比和动态裁切。
+- All times are seconds from the first displayed frame. Omit start and stop to scan the entire file. A window gives start, end and step. Repeat it as needed. The tool includes both endpoints, picks the nearest frame, prefers the earlier frame in a tie and exports duplicates once. A boundary selection can be slightly early or late. Keep windows and explicit times within the sampling range. The final frame time often precedes the player's total duration.
+- `frames.csv` indexes every source frame by zero-based `frame` in decoded display order. Original time is `pts × time_base` and relative seconds are `(pts − first_pts) × time_base`. Inspect `next_gap_s` for drops or variable frame rate. It is blank on the last frame. Avoid using average frame rate times seconds. Synchronize device time origins separately.
+- `index.csv` records selected frames, reasons, relative image paths and checksums. Trace `frames/F000123.jpg` to display frame 123. Previews default to 1280 px maximum width without upscaling. Return to native-size frames for textures because previews undergo scaling and JPEG encoding. `summary.json` stores the source SHA-256, time base, frame count verified across two decodes, sampling settings and maximum gap.
+- The tool sequentially decodes the first non-cover video stream of local MOV, MP4, M4V, MKV, WebM, AVI, TS, MTS and M2TS files twice. Pass one gets the full timetable. Pass two exports by index and rechecks each PTS. Even a short selection reads the full file. PTS reflects FFmpeg filter presentation time and cannot prove hardware exposure time. Duplicate or reversed times, frame-size changes or mismatched passes stop the run. Check segmentation, device clocks and decode logs before editing the timeline. For HDR, anamorphic or stabilized footage inspect color, pixel aspect and dynamic crop separately.
 
-**从浏览进入测量。** 2.5 秒只适合全圈巡看。时速 144 km/h 时，2.5 秒已过 100 m，一个短路肩可能完全跳过。先读全圈，按桥脚、坡顶、弯心、分叉口加密，临界处回原片逐帧确认。Laguna 的一次复核合并并去重后保留了 84 个机位，最大间隔仍达 2.5031 秒。用多个分散地标核对仪表时间偏移及漂移，保留原 GPS。不同步时先调整检查相机或时间映射，再判断该不该移动道路。
+**Move from browsing to measurement.** A 2.5-second interval works for a lap overview. At 144 km/h that spans 100 m and can skip a short kerb entirely. Review the lap, increase density at bridge footings, crests, apexes and forks, then inspect critical transitions frame by frame in the original. A Laguna review retained 84 views after merging and deduplication, with a maximum gap of 2.5031 seconds. Compare several distributed landmarks to check instrument offsets and drift. Keep original GPS. Resolve a sync issue in the review camera or time mapping before moving the road.
 
-## 数清楚一个物件究竟有多少可用像素
+## Count usable pixels on the object
 
-先从目标相机最终输出量出该物件最靠近镜头时的屏幕宽高，再量照片里对应的物件。照片四周再宽也不会让物件多出像素。高度或宽度任一方向吃紧都会影响细线。
+In the target camera's final output measure the screen width and height of the object at its closest. Measure the corresponding object in the source photo. Extra background contributes no detail. Fine lines suffer if either dimension is short.
 
 ```sh
 python3 scripts/evidence.py budget --source 1317 256 --target 1920 360 --size-m 18 3.5
 ```
 
-这是一个假定宽 18 m、高 3.5 m 的正面牌面算例。源横向每像素覆盖约 13.67 mm，目标约 9.38 mm。目标宽除以源宽为 1.46，垂直方向为 1.41，最吃紧方向的 `max_stretch` 约 1.46。先找更近的原片。默认把目标宽高各乘 1.25 留给裁边和透视校正，建议至少 2400 × 450 个**物件像素**。可用 `--margin 1` 去掉余量，没有可信尺寸就省略 `--size-m`。斜视、弧面、遮挡时将最窄处和最靠近画面边缘的字拆开算，整体包围框只能给出粗估。
+This example assumes a front-facing sign 18 m wide and 3.5 m high. Each source pixel covers about 13.67 mm horizontally versus about 9.38 mm in the target. Target-to-source width is 1.46 and height 1.41, giving `max_stretch` about 1.46 on the limiting axis. Look for a closer original. The default multiplies both target dimensions by 1.25 for cropping and rectification, recommending at least 2400 × 450 **pixels on the object**. Set `--margin 1` to omit the allowance or omit `--size-m` without a credible size. For oblique, curved or occluded surfaces calculate the narrowest area and edge lettering separately. A bounding box gives only an estimate.
 
-**桥牌实战。** Laguna B4 牌面先从另一处更清楚的同款实拍取字，按面板比例校正，再单独重排近景字形。按相同构图估算，在 4K 里最吃紧的边缘，每个纹理像素覆盖的画面像素从 4.03 降到 1.89，再降到 0.38。这个值来自投影检查，包含封口边，仍须回到成片看可见区域。把同一张糊图插值放大也能让数字好看，却找不回缺失的笔画。
+**Bridge sign example.** For Laguna B4 we took lettering from a clearer recording of the same design elsewhere, rectified it to the panel proportions and reset close-up glyphs separately. For the same composition in 4K, screen pixels per texel at the limiting edge fell from 4.03 to 1.89 and then 0.38. This projection check includes end caps. Inspect the visible area in the finished frame. Interpolating the same soft source also improves the number but recovers no missing strokes.
 
-安装 Pillow 后可直接检查局部。用随附的 Sonoma 实拍预览练习，左边最近一个锥桶的底座压在哪两条线之间，能从这张图看清。要把锥桶反光带作为特写贴图，仍需更近的原片。
+Install Pillow to inspect a region directly. In the supplied Sonoma onboard preview, you can tell which two lines flank the nearest left cone base. For a close-up texture of its reflective bands, find a closer original.
 
-![沿分道白线观察锥桶底座，忽略机盖反光](../assets/case/cones-ref.webp)
+![Follow the cone bases along the white divider and ignore hood reflections.](../assets/case/cones-ref.webp)
 
 ```sh
 python3 scripts/evidence.py budget --photo assets/case/cones-ref.webp \
   --roi 458 485 52 71 --target 72 96
 ```
 
-在离线手册点「试量车载锥桶」即可复现这个选框。或选本地照片，在图上拖出矩形，工具按浏览器解码并转正的像素填写源宽高。若超大图片在浏览器内被缩小，请用上述命令复核。只计算本页当前选区，换页后需重新选图。
+In the offline guide select “Measure the onboard cone” to reproduce the selection. Or choose a local photo and drag a rectangle. The tool uses browser-decoded, orientation-corrected pixels for source width and height. Recheck very large images with the command above if the browser downscales them. Only the current selection is measured. Select the image again after changing pages.
 
-选区按 EXIF 方向校正后从左上角起算，依次填写 X、Y、宽、高，省略时用全图。示例框有 52 × 71 像素，包含背景，锥桶实际更小。脚本支持 JPEG、PNG、WebP、TIFF、BMP 的常用 8 位图。HEIC 或高位深素材先在本地导出一张等尺寸的 8 位 RGB 副本。保留原片。
+After correcting EXIF orientation, measure X, Y, width and height from the top left. Omit the region to use the entire photo. The example covers 52 × 71 pixels including background, so the cone is smaller still. Common 8-bit JPEG, PNG, WebP, TIFF and BMP files are supported. Export a same-size local 8-bit RGB copy of HEIC or high-bit-depth sources and retain the original.
 
-读 `near_black_pct` 和 `near_white_pct`，8 位灰度落在 0–5 或 250–255 的占比达到 5% 会提醒复查。再看 `delta_1px` 与 `delta_4px`，它们是水平和垂直像素间隔 1 与 4 的平均绝对灰度差。前者低于后者的 35% 会提示检查失焦。白漆、平滑天空、锐化和压缩噪声都可能干扰判断。这两个阈值只用于筛图。比较相同物件、相近构图的邻帧，放大原像素读字边和磨损纹理再决定。
+Inspect `near_black_pct` and `near_white_pct`. A share of 5% or more in the 0–5 or 250–255 bands of 8-bit grayscale prompts review. Then check `delta_1px` and `delta_4px`, the mean absolute grayscale differences horizontally and vertically at separations of one and four pixels. A first value below 35% of the second prompts a focus check. White paint, smooth sky, sharpening and compression noise can all confound these screening thresholds. Compare nearby views of the same object at similar scale and inspect letter edges and wear at native resolution before deciding.
 
-## 交给建模者
+## Hand off to the modeler
 
-每次记录一项可复核的结论。例如「T5 右侧浅灰区在 B4 桥下仍连续，三处视角均能跟到铺装边缘，材质由车主确认是柏油，具体边界宽度待测」。把布局、拍摄日期、证据帧、位置与左右、支持证据、冲突、估计值、复核机位和可用范围写在同一条里。路肩接着按[断面检查](curbs.md)处理，车型和镜头按[车辆检查](vehicle.md)核对。只交付允许分享的示意与结果，原片、预览、轨迹和车主信息保留在项目私有区。
+Record a single verifiable finding per entry. “The light-gray area to the right of T5 continues under B4. The paved edge can be followed in three views. The owner confirms asphalt. Exact width remains unmeasured.” Include layout, capture date, evidence frames, position and side, supporting and conflicting evidence, estimates, review camera and permitted use in that entry. Continue with [section checks](curbs.md) for kerbs and [vehicle checks](vehicle.md) for car and lens. Share only cleared diagrams and results. Keep originals, previews, traces and owner information private.

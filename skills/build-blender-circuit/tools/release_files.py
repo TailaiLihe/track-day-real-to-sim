@@ -39,6 +39,21 @@ FILES = frozenset({
     *ATTACHMENTS, *PLATES,
 })
 
+# Only reviewed text sources have localized siblings. Media and code are shared.
+LOCALIZED = frozenset(n for n in FILES if
+                      (n.endswith(('.md', '.yaml', '.csv')) and not n.endswith('sections_by_id.csv'))
+                      or n in ('index.html', 'tools/reader.js', 'tools/reader.html.in'))
+
+
+def edition(name, zh=False):
+    if not zh or name not in LOCALIZED:
+        return name
+    stem, suffix = name.rsplit('.', 1)
+    return f'{stem}.zh-CN.{suffix}'
+
+
+FILES = FILES | {edition(n, True) for n in LOCALIZED} | {'tools/labels_zh.py'}
+
 # Catch common accidental local references. Inspect the actual content as well.
 SUSPECT = re.compile(
     r'/(?:Users|private|Volumes|tmp|home)/|[a-z]:[\\/]Users[\\/]|file[:][/][/]|'

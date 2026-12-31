@@ -1,14 +1,14 @@
-# 参与维护
+# Contributing
 
-[项目说明](README.md) · [发布步骤](docs/publishing.md) · [署名要求](NOTICE.md)
+[简体中文](CONTRIBUTING.zh-CN.md) · [Project overview](README.md) · [Publishing](docs/publishing.md) · [Credits](NOTICE.md)
 
-欢迎补充数据源适配、可复算的实验和勘误。修改前先用随包的虚构练习复现。提交问题时注明系统、Python 和 Blender 版本、最短复现命令、预期结果与实际差异。要展示异常，请尽量使用能重现同一现象的虚构输入。
+We welcome new data adapters, reproducible experiments and corrections. Reproduce the issue with a bundled fictional exercise first. Include OS, Python and Blender versions, the shortest command that reproduces the issue, what you expected and what happened. When illustrating a problem, use fictional inputs that reproduce the same behavior whenever possible.
 
-不要提交私有工程、真实行驶日志、个人路径、访问配置、未经许可的原图或模型。如果新增教学图，请先记录作者、来源、许可、改动和预期展示范围。不要改变现有案例图的许可。新贡献的原创代码和教程沿用 [MIT](LICENSE)。
+Keep private scenes, driving logs, personal paths, credentials and unlicensed photos or models out of submissions. Before adding a teaching image, record its author, source, license, modifications and permitted display scope. Preserve the terms on existing case images. New original code and tutorials follow the [MIT license](LICENSE).
 
-## 本地验证
+## Local validation
 
-从根目录开始，建议使用 Python 3.11 的独立环境。安装依赖后用该环境的 `python`。`requirements-dev.txt` 还包括构建文档与检查视频帧时间的依赖。已有 OpenCV 环境可沿用自己的 `cv2`，不要同时装多个发行版。
+Start at the repository root, preferably in a separate Python 3.11 environment. Use its `python` after installing dependencies. The packages in `requirements-dev.txt` also support document builds and video timing checks. Keep an existing working `cv2` if available. Use only one OpenCV distribution per environment.
 
 ```sh
 python3 -m venv .venv
@@ -20,20 +20,20 @@ python tools/try_demo.py --out ../test-python
 python tools/try_demo.py --out ../test-blender --blender blender
 ```
 
-最后一行是含 Blender 的完整检查，运行时间较长。可把最后一个参数换成可执行文件路径。输出目录须在仓库外、此前不存在。若只能运行前几项，请在提交时注明跳过的部分。Windows 可从 PowerShell 直接运行 `.\.venv\Scripts\python.exe`。
+The last command runs the slower, full Blender check. Replace the last argument with your executable path if needed. Choose a new output directory outside the repository. List any checks you skipped in the submission. On Windows, run `.\.venv\Scripts\python.exe` directly from PowerShell.
 
-在对应 Skill 目录执行更小的检查。
+For smaller checks, work in the corresponding skill directory.
 
-| 目录 | 命令 | 内容 |
+| Directory | Commands | Coverage |
 | --- | --- | --- |
-| `skills/build-blender-circuit` | `python -B -m unittest discover -s tests -v` 和 `python -B tools/pack.py check` | 路面、相机、审片与分发边界。视频测试依赖 FFmpeg，缺少依赖会跳过 |
-| `skills/refine-blender-vehicle` | `python -B tools/check_examples.py --blender blender` 和 `python -B tools/release.py --check` | 相机、反射、网格保护与子帧干涉，使用临时工程 |
-| `skills/replay-track-lap` | `python -B scripts/check.py` | 虚构遥测、视觉时钟和留出点隔离。提供已生成的练习目录参数可检查混音 |
-| 仓库根目录 | `python -B -m unittest discover -s tests -v` | 安装预览、同名拒绝、篡改检测、练习时间轴与内嵌源码 |
+| `skills/build-blender-circuit` | `python -B -m unittest discover -s tests -v` and `python -B tools/pack.py check` | Roads, cameras, review and release boundaries. The video test requires FFmpeg and skips if unavailable. |
+| `skills/refine-blender-vehicle` | `python -B tools/check_examples.py --blender blender` and `python -B tools/release.py --check` | Cameras, reflections, protected meshes and subframe interference in temporary scenes. |
+| `skills/replay-track-lap` | `python -B scripts/check.py` | Fictional telemetry, visual clock and isolation of held-out points. Pass an existing exercise directory to check the mix. |
+| Repository root | `python -B -m unittest discover -s tests -v` | Installation preview, name collisions, tamper detection, exercise timeline, embedded source and language parity. |
 
-## 改手册或练习
+## Editing guides and exercises
 
-以各目录下的 Markdown、网页模板和脚本为源。不要只编辑手册中生成出来的 HTML。根据改动选择对应的重建命令。
+Edit the Markdown, templates and scripts in each folder. Generated handbook HTML is rebuilt from those sources. Choose the relevant build commands below.
 
 ```sh
 python -B skills/replay-track-lap/scripts/build_guide.py
@@ -44,29 +44,31 @@ python -B tools/build_gallery.py
 python -B tools/build_docs.py
 ```
 
-修改根目录或 docs 中的说明后，执行最后一条命令更新八个阅读页，可用 `--check` 比对。
+After changing top-level or docs text, run the last command to update both languages and the legacy English links. Use `--check` to detect stale pages. English is the default. Keep each `.zh-CN` counterpart in sync with its English source.
 
-如果改过回放脚本，网页里下载的练习 ZIP 也需要重建。若更改帧率、动作或相机计划，请同步更新影片、练习表、分轨、图注、首页事件帧和测试。先对比控制点数值、事件帧、音轨时长和峰值。不同版本的浮点计算和视频编码不保证逐字节一致。
+Changes to replay scripts require a new embedded exercise ZIP in both handbooks. If you change frame rate, motion or camera timing, update the movie, control table, stems, captions, home page event frames and tests. Check control values, event frames, track duration and peaks first. Floating-point calculations and video encoding can vary by version.
 
-## 维护镜头图集
+The language tests check matching chapter outlines, figure paths, HTML anchors, camera timing, audio cues and CSV schemas. Keep English at the original paths and use `.zh-CN` before the extension for a translation. Keep runtime identifiers and filenames shared. The default `SKILL.md` and `agents/openai.yaml` in each skill are English. The Chinese files sit alongside them, so an installation registers each skill once.
 
-编辑 [`web/shots.json`](web/shots.json) 的机位、焦距与中英文图注，然后运行 `python -B tools/build_gallery.py` 和 `python -B tools/build_docs.py`。两条命令都支持 `--check`。生成器只替换首页的 `gallery:start` 和 `gallery:end` 注释之间的内容，并重建两份 Markdown 图集。首页和 README 的精选段落与数量需要一并核对。
+## Maintaining the gallery
 
-一条记录表示一条赛道的一个时刻。`ls` 与 `so` 代表两条赛道，四位帧号从 1 开始。每条记录用一张 `-real.webp` 前摄图，搭配一对 `-front-clay.webp`、`-front-render.webp` 或一对 `-rig-clay.webp`、`-rig-render.webp`。同一时刻最多各一对。机位组可选 `front`、`air`、`chase`、`pan`、`close`、`head`。先核对实拍时钟和虚拟镜头的帧号，再确认白模与渲染使用同一机位。保留图像比例和画面中的差异，不要把模拟画面标成实拍。
+Edit camera, lens and bilingual captions in [`web/shots.json`](web/shots.json). Run `python -B tools/build_gallery.py` followed by `python -B tools/build_docs.py`. Both accept `--check`. The gallery builder replaces only the content between the `gallery:start` and `gallery:end` markers on both home pages and regenerates the Markdown galleries. Review featured shots and counts on the home pages and in both READMEs too.
 
-公开展示的静帧单独放在 `web/stills/`。去除位置等元数据，逐张检查隐私与许可，维护 [署名](NOTICE.md) 和清单。禁止把输入录像、日志和模型复制到此目录。
+Each record represents one moment on one track. The circuit codes are `ls` and `so`. Four-digit frame numbers start at 1. Each moment uses one `-real.webp` onboard still with a `-front-clay.webp` and `-front-render.webp` pair, a `-rig-clay.webp` and `-rig-render.webp` pair, or both. Each pair can appear once. Camera groups are `front`, `air`, `chase`, `pan`, `close` and `head`. Verify the onboard clock and virtual frame number before checking that the clay pass and final render share a camera. Keep original aspect ratios and visible differences. Label every simulated image accurately.
 
-两段同步对照使用 `web/motion/vp.mp4` 和 `web/motion/carousel.mp4`。它们是授权的教学合成片。不要用单路原片覆盖。每段只有一路 H.264 图像，1920 × 720，24 fps，共 168 帧，时长 7 秒，无音轨和位置元数据。画面内各格宽 640、高 320。上排实拍、白模和渲染的左上角坐标依次是 (0, 40)、(640, 40)、(1280, 40)。下排车外白模与渲染的起点分别是 (640, 400) 和 (1280, 400)。网页播放器 `web/sync.js` 以同一帧为源截取三格。切换角度不应改变实拍和帧号。修改剪辑时同步核对起始帧、切点、暂停点、目录中的来源页、影片白名单和测试。推荐装好开发依赖后运行仓库测试，逐帧解码两段合成片。
+Place approved public stills in `web/stills/`. Strip location and other metadata, review each image for privacy and rights, and maintain the [credits](NOTICE.md) and manifest. Keep raw recordings, logs and models out of this directory.
 
-打开根目录 `index.html`，在窄屏和桌面宽度测试赛道与机位筛选、双机位切换、大图、拉帘、原有四组对照、短片播放、五个事件、提示词复制、导航和三个子手册。断网或禁用 JavaScript 后，所有对照图仍应可见。
+The synchronized comparisons use `web/motion/vp.mp4` and `web/motion/carousel.mp4`. Keep these licensed teaching composites separate from raw single-camera footage. Each has one H.264 video stream, 1920 × 720 at 24 fps for 168 frames or 7 seconds, without audio or location metadata. Each panel is 640 × 320. The top row begins at (0, 40), (640, 40) and (1280, 40) for the recording, clay and render respectively. The exterior clay and render panels start at (640, 400) and (1280, 400). The player in `web/sync.js` crops three panels from one frame. Switching angles must preserve both the recording and frame number. When editing clips, check first frames, cuts, pause points, credits, the video allowlist and tests. Install the development dependencies and run the root tests to decode every frame of both composites.
 
-## 文件清单
+Open the root `index.html` and its Chinese counterpart at mobile and desktop widths. Test track and camera filters, angle switches, enlargement, wipes, the four material comparisons, clips, five events, prompt copying, navigation, language links and all three handbooks. The home page stills should remain accessible offline or with JavaScript disabled.
 
-`MANIFEST.sha256` 是发布边界。每行由 SHA-256、小写十六进制摘要后的两个空格和相对路径组成，清单不列自身。提交前请把清单和已审查的文件一并更新。
+## File manifest
 
-1. 先读源文件改动和生成文件差异，核对图像来源、元数据、隐私与嵌入资源。
-2. 对新文件先明确审查，再手工把它的摘要和相对路径加入清单。路径使用正斜杠。删除文件时同步删除对应行。确认没有无关的暂存文件。
-3. 从根目录运行 `python tools/release.py --refresh`，仅更新已列入的文件。再运行 `python tools/release.py`。不要把计算新摘要代替内容审查。
-4. 如果改动了车辆或赛道图例，还要按各自的 [车辆说明](skills/refine-blender-vehicle/README.md)或[赛道说明](skills/build-blender-circuit/README.md)核对各自的资源清单。
+`MANIFEST.sha256` defines what ships. Each row contains a lowercase hexadecimal SHA-256 digest, two spaces and a relative path. The manifest excludes itself. Update it with the reviewed files before submitting.
 
-欢迎在提交中写明复现方法、执行过的检查和剩余限制。
+1. Read source changes and generated diffs. Verify image sources, metadata, privacy and embedded resources.
+2. Review each new file before adding its digest and relative path manually. Use forward slashes. Remove entries for deleted files and check that no unrelated files are staged.
+3. Run `python tools/release.py --refresh` from the root to rehash only listed files. Then run `python tools/release.py`. Review the content independently of its digest.
+4. If vehicle or circuit figures change, verify their individual asset lists against the [vehicle guide](skills/refine-blender-vehicle/README.md) or [circuit guide](skills/build-blender-circuit/README.md).
+
+Include reproduction steps, checks performed and known limitations in your contribution.

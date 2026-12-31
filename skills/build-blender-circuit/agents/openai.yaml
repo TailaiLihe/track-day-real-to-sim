@@ -1,4 +1,4 @@
 interface:
-  display_name: "Blender 赛道精细建模"
-  short_description: "用车载、照片和地形对齐实景赛道，建路肩与材质，用同机位白模和成片验证"
-  default_prompt: "用 $build-blender-circuit 复建这条赛道，先确认布局和铺装年份，列出缺少的参考，在一个代表弯完成白模、路肩截面和同光照材质对照。"
+  display_name: "Build a Race Circuit in Blender"
+  short_description: "Rebuild circuits from onboards, photos and terrain in Blender"
+  default_prompt: "Use $build-blender-circuit to reconstruct this circuit. Check layout and surfacing year, list missing references, then deliver a clay view, kerb section and matched-light material comparison for one representative corner."

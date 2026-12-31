@@ -1,83 +1,85 @@
-# 轮胎为什么会穿过轮眉
+# Why tires clip through the arch
 
-一辆车停在平地上，轮胎上方留了一道缝。驶上路肩，金线忽然断在胎肩上。先锁定同一帧、同一车身相对机位。把轮胎和轮拱从整车里单独拿出来查，保留各自的父级、约束和变形器。
+[Chinese edition](suspension.zh-CN.md)
 
-| 旧回放，金线在胎肩处消失 | 修正轨迹后，金线从胎顶连续通过 |
+The car has a gap above its tires on level ground. On a kerb, the gold stripe suddenly ends at the tire shoulder. Lock the frame and the camera relative to the body. Inspect tire and arch in isolation while keeping their parents, constraints and deformers.
+
+| Earlier replay with the stripe hidden at the shoulder | Revised path with a continuous stripe over the tire |
 |---|---|
-| ![右前轮胎穿到翼子板外侧，紧挨百叶](../assets/case/jounce-before.webp) | ![修正姿态后，胎肩和百叶下方留有间隙](../assets/case/jounce-after.webp) |
+| ![Right front tire protrudes through the fender beside the louvers](../assets/case/jounce-before.webp) | ![Clearance below the louvers after correcting the pose](../assets/case/jounce-after.webp) |
 
-*159 号 GR Supra · Sonoma F1622 · Blender Cycles · 33 mm。图片 © Tailai Lihe，仅随教程展示。[署名与来源](../NOTICE.md)*
+*No. 159 GR Supra · Sonoma F1622 · Blender Cycles · 33 mm. Images © Tailai Lihe, for display with this tutorial only. [Credits and sources](../NOTICE.md)*
 
-## 从一帧开始定位
+## Start with a single frame
 
-159 降低车身时保留了原有车轮世界轨迹，直道上看起来很合适。第一次复核只检查前铲和路面。到了压肩段，轮子跟着路肩抬升，车身的抬升、侧倾和轮心相对车身的运动没有一起校正。
+We lowered No. 159 while preserving the wheels' original world paths. The straight looked right. Our first review checked the splitter against the road. On the kerb the wheel rose but body heave, roll and the hub's motion relative to the body had yet to be reconciled.
 
-1. **原机位找症状。** 先看金线和胎肩的遮挡顺序，再用截面和求值网格确认。图像里轮眉遮住胎顶可能完全正常。目标帧可能在报告时间之后，沿动作找到压上、压到最高、离开和回弹。
-2. **在车身坐标里量。** 取车身刚体矩阵 `B`、轮心世界坐标 `C` 和直道基准 `C₀`。计算 `p = inverse(B) × [C, 1]`，再减同一车身坐标系里的基准点 `p₀`。保留横向、纵向、高度三列和轮轴方向。用轮心空物体，不能拿自转轮圈上某一点做轮心。
-3. **把三个高度分开。** 路肩相对赛道路面的高度、轮心相对车身的上移、弹簧自身的缩短各自记录。159 这张图中，按降低后的中性姿态为零，右前轮相对车身的 Z 偏移从约 **+54 mm** 变为约 **−3 mm**。负值表示比中性姿态略微伸张。前者和后者是两套动画在同一帧的读数，差值不能当作穿透深度。
-4. **查穿插。** 两图保持 33 mm，车身相对机位的平移差小于 0.1 mm。用本章脚本分别检查右前轮与翼子板、金色贴膜，旧姿态两项均相交，修正后两项均无相交。光线、材质和外板轮廓保持原样。这是单帧几何复核，未据此认定整圈或实车通过。
+1. **Locate the symptom in the original shot.** Check the order of stripe and shoulder occlusion. Confirm with a section and evaluated geometry. The arch can legitimately hide the top of the tire. The event may follow the reported time. Trace initial contact, peak, departure and rebound.
+2. **Measure in body coordinates.** Take rigid body matrix `B`, hub world position `C` and straight-line baseline `C₀`. Compute `p = inverse(B) × [C, 1]`, then subtract baseline `p₀` expressed in the same body frame. Retain separate lateral, longitudinal and vertical columns plus axle direction. Use a hub empty. A point on the spinning rim cannot track the hub.
+3. **Separate three heights.** Log kerb height above pavement, hub rise relative to the body and spring shortening independently. With the lowered neutral pose as zero, the right front hub's body-space Z offset in this shot changed from about **+54 mm** to **−3 mm**. Negative means slight extension past neutral. These are same-frame readings from two animations. Their difference does not measure penetration.
+4. **Test intersections.** Both shots use 33 mm and differ in body-relative camera translation by less than 0.1 mm. Run this chapter's script against fender and gold film separately. Both intersected the right front tire in the old pose. Neither intersected after the fix. Light, material and outer panel stayed fixed. This is a single-frame geometry check. It cannot validate the full lap or a physical car.
 
-## 先确认零件，再建立运动
+## Identify components before reconstructing motion
 
-| 取证项 | 最有用的依据 | 做错会怎样 |
+| Evidence | Best source | Consequence of a mistake |
 |---|---|---|
-| 实际轮组与定位 | 轮胎宽度与胎肩、轮圈 ET、垫片、静态外倾和前束、车高基准 | 只用轮胎名义直径会漏掉胎肩，垫片可能重复计算 |
-| 轮拱里还剩什么 | 同一改装阶段拆轮近照、百叶背面和轮拱前后端，分前后桥记录 | 拆过内衬仍可能碰机盖内翻边、灯壳或导风件 |
-| 悬挂运动 | 厂家行程图、K&C 曲线、同一坐标系实测支点，或多行程姿态的轮心与轮轴方向 | 单张侧照缺少横移与前束，静态负外倾只能给出初始角 |
-| 弹簧和限位 | 标称刚度与单位、弹簧和减振器的各自安装位置、限位胶开始接触的位置 | 把分体后弹簧的运动比用在真绞牙上，轮端刚度可能算错近一倍 |
-| 动态条件 | 转向轮实际转角、行程传感器、轮荷、同步影像、路肩宽度和横坡 | 方向盘角与路轮角混用，或把路肩高度全部变成压缩 |
+| Wheels and alignment | Tire width and shoulder, rim offset (ET), spacer, static camber and toe, ride height datum | Nominal diameter misses the shoulder. A spacer may be counted twice |
+| Remaining arch parts | Wheel-off photos of this build, louver backs and both ends of each well, logged by axle | Without a liner the hood return, lamp shell or duct may still interfere |
+| Kinematics | Manufacturer travel data, K&C curves, measured pivots in one frame or hub position and axle direction at multiple travel states | A profile misses lateral travel and toe. Static negative camber gives only the initial angle |
+| Springs and stops | Rate and units, independent spring and damper positions, onset of bump stop contact | Using a separate rear spring ratio on a true coilover can nearly halve the computed wheel rate |
+| Dynamics | Actual road wheel angle, travel sensors, wheel loads, synchronized footage, kerb width and crossfall | Confusing steering wheel and road wheel angles or converting full kerb height to compression |
 
-能从底模、说明书和同配置图片找到的先查。需要车主确认时，优先问会改变计算的差异。例如“前轮两侧拆了内衬，后轮还在吗？”“后弹簧单独落在下臂，还是套在减振器上？”159 的答案是**只拆前轮两边，后轮有内衬，后弹簧与减振器同轴**。保留金属轮罩、外轮眉、百叶和安装支架。混合网格仅移除已核实的内衬面，检查其他材质和后轮是否完好。
+Start with the base, manuals and same-configuration photos. Ask the owner about decisions that change the math. Are the rear liners still fitted after removing both fronts? Is the rear spring on the lower arm or around the damper? For No. 159, **only the front liners were removed, rear liners remain, and the rear spring is coaxial with the damper**. Keep metal wheel housings, lips, louvers and brackets. On a mixed mesh remove only confirmed liner faces and inspect the remaining materials and rear arches.
 
-## 把悬挂行程变成轨迹
+## Turn travel into a wheel path
 
-车辆局部坐标约定写进记录。下面以左、前、上三个方向描述，实际文件须先核对轴向、单位、镜像和父级逆矩阵。
+Write down the local vehicle convention. The description below uses left, forward and up. Check actual axes, units, mirrors and parent inverse matrices first.
 
-1. 固定簧载车身，分别采样每个角的回弹、中性、压缩和接近限位，叠加直行、内转、外转。为每个点记录 `轮心三坐标、轮轴单位向量、转向节姿态、弹簧长度、来源`。保留实际的左右差异。没有数据时先做保守的区间试验，标成估算。
-2. 有行程曲线时，按相同转向条件插值轮心和轮轴，检查中间点有无过冲。只有可信支点时，给定轮心高度和转向输入，再解轮心横移、前后移与转向节旋转。对刚性连杆检查 `|C + R · qᵢ − Pᵢ| ≈ Lᵢ`。其中 `qᵢ` 是转向节局部的外球头，`Pᵢ` 是车身侧内支点，`Lᵢ` 是杆长。用上一姿态作为下一步初值，记录最大闭合误差和突跳。
-3. [Toyota 的 GR Supra 底盘说明](https://newsroom.toyota.eu/2020-toyota-gr-supra-20-dpl/)给出前双球节麦弗逊、后五连杆。前桥保留下方两个独立球头约束，检查支柱轴线与上支点，使用转向拉杆或已知的路轮角。后桥按五个内外支点分别求解前束与外倾变化。改过上座就重取支柱方向。照片估点若导致解跳支、异常前束或轮心大幅前后窜动，先查坐标和支点。只做画面时可约束异常自由度，注明是视觉近似。
-4. **静态外倾只应用一次。** 先检查轮组子级、烘焙轴和原始网格。若中性外倾已在子级，父级只施加相对中性姿态的转动。绝对姿态样本可用 `ΔR = R样本 × inverse(R中性)` 表示相同参考系下的增量。不能将静态角直接套入 `横移 = 压缩 × tan(外倾)`。相同的静态角可以来自不同的连杆布置。
-5. 给车身与四轮独立的运动层级。轮毂、盘和轮圈随轮轴转动，卡钳只跟转向节。平整接地变形要追随路面。轮胎已做接地压平时，别让扁平的胎面随轮圈翻到上方。检查轮胎贴地、转向和接地阴影。
-6. 让车身升沉、俯仰、侧倾与轮心相对行程共同满足接地及空间约束。快到极限时平滑增加阻力，核对回弹和反侧卸载。前后轮经过同一路肩的时刻不同。重新检查前铲、底板和排气。若接地与几何无法同时成立，回查胎形、支点、路肩和可用行程，保留失败姿态给人审阅。
+1. Hold the sprung body fixed. Sample each corner at rebound, neutral, compression and near the stop, at straight, inward and outward steering. Record `hub xyz, unit axle vector, knuckle pose, spring length, source` at each point. Preserve actual left-right differences. If data are missing, use a conservative range test and label it an estimate.
+2. With travel curves, interpolate hub and axle at matched steering conditions. Check intermediate points for overshoot. Given only reliable pivots, specify hub height and steering, then solve lateral and longitudinal displacement and knuckle rotation. For each rigid link check `|C + R · qᵢ − Pᵢ| ≈ Lᵢ`. Here `qᵢ` is the outer joint in knuckle space, `Pᵢ` the inner body pivot and `Lᵢ` the link length. Seed each solve with the previous pose. Log the largest closure error and any jumps.
+3. [Toyota's GR Supra chassis description](https://newsroom.toyota.eu/2020-toyota-gr-supra-20-dpl/) identifies a double-joint MacPherson front and five-link rear. Preserve both independent lower front ball joint constraints. Check the strut axis and upper pivot. Use the tie rod or known road wheel angle. Solve rear toe and camber changes from the five inner and outer pivot pairs. Re-establish the strut direction for changed top mounts. If photo estimates cause branch switching, anomalous toe or large fore-aft shifts, check axes and pivots. For visuals only, constrain unstable degrees of freedom and label the approximation.
+4. **Apply static camber once.** Inspect wheel children, baked axes and the source mesh. If a child already carries neutral camber, add only rotation relative to neutral on its parent. For absolute samples use `ΔR = R_sample × inverse(R_neutral)` in a shared frame. Avoid deriving travel from `lateral shift = compression × tan(camber)`. Different linkage layouts can share a static angle.
+5. Rig the body and four wheels independently. Hub, disc and rim spin about the axle. The caliper follows the knuckle only. Ground deformation must track the road. Avoid rotating a flattened contact patch to the top with the rim. Verify contact, steering and contact shadow.
+6. Solve heave, pitch, roll and relative hub travel together for ground contact and clearance. Increase resistance smoothly near limits. Check rebound and opposite-side unloading. Front and rear reach the same kerb at different times. Recheck splitter, floor and exhaust. If contact and clearance conflict, revisit tire shape, pivots, kerb and available travel. Save failed poses for review.
 
-## 16K 在轮心处有多硬
+## What does 16K mean at the wheel?
 
-先统一定义。这里的杠杆比 `L = 轮心垂向行程 / 弹簧行程`。取局部运动比近似恒定，弹簧对单轮的等效刚度为 `k轮 = k弹簧 / L²`。若资料给的是倒数 `r = 弹簧行程 / 轮心行程`，等价写法为 `k轮 = k弹簧 × r²`。已用实际行程比就别重复乘安装角余弦。推导见 [OptimumG 的运动比说明](https://optimumg.com/wp-content/uploads/2021/10/racecar-2020_11.pdf)。
+Define leverage ratio as `L = vertical wheel travel / spring travel`. For a locally constant ratio the spring contribution at one wheel is `k_wheel = k_spring / L²`. With the reciprocal convention `r = spring travel / wheel travel`, use `k_wheel = k_spring × r²`. A measured travel ratio already includes installation angle. Avoid a second cosine factor. See [OptimumG's motion ratio explanation](https://optimumg.com/wp-content/uploads/2021/10/racecar-2020_11.pdf).
 
-159 前后主簧由车主确认为 16K，按 `16 kgf/mm × 9.80665 = 156.91 N/mm` 理解。[HKS GR Supra 开发车表](https://www.hks-power.co.jp/product_search/product/download/4647/ja_en/80300-AT023.pdf#page=46)和[产品规格](https://www.hks-power.co.jp/en/product_db/hipermax/db/31743)分列了后弹簧和后减振器两个位置。这里假定改装后沿用原减振器支点。HKS 提供杠杆比，表中轮端刚度由本教程换算。
+The owner confirmed 16K main springs front and rear, interpreted as `16 kgf/mm × 9.80665 = 156.91 N/mm`. The [HKS GR Supra development sheet](https://www.hks-power.co.jp/product_search/product/download/4647/ja_en/80300-AT023.pdf#page=46) and [product specifications](https://www.hks-power.co.jp/en/product_db/hipermax/db/31743) list rear spring and damper positions separately. We assume the modified car retains the original damper pivots. HKS supplies the ratios. The rates below are calculated here.
 
-| 同一根 16K 主簧 | 杠杆比 L | 单轮刚度 N/mm | 额外 1 kN 对应的轮端位移 |
+| Same 16K main spring | Leverage L | Wheel rate N/mm | Wheel travel for an added 1 kN |
 |---|---:|---:|---:|
-| 前支柱 | 1.18 | 112.7 | 8.87 mm |
-| 后真绞牙，减振器位 | 1.20 | 109.0 | 9.18 mm |
-| 后分体弹簧位，仅作对照 | 1.69 | 54.9 | 18.20 mm |
+| Front strut | 1.18 | 112.7 | 8.87 mm |
+| True rear coilover at damper | 1.20 | 109.0 | 9.18 mm |
+| Separate rear spring position for comparison | 1.69 | 54.9 | 18.20 mm |
 
-这是小行程准静态估算，只算主弹簧。弹簧预载、辅助簧是否并圈、杠杆比随行程变化、防倾杆、轮胎与限位胶都会影响结果。动态回放还需要阻尼、质量、速度与路面输入。**16K 本身无法给出最大行程**，也无法证明某一帧的实际轮荷。厂标、车主确认、计算和画面拟合要分列。
+This small-displacement, quasi-static estimate includes the main spring alone. Preload, helper spring coil bind, changing leverage, anti-roll bars, tires and stops also matter. Dynamic replay requires damping, mass, velocity and road input. **16K alone cannot establish maximum travel** or the actual load in one frame. List manufacturer values, owner confirmation, calculations and visual fits separately.
 
-## 在 Blender 里跑一次检查
+## Run a check in Blender
 
-[check_sweep.py](../scripts/check_sweep.py) 只读动画姿态，使用 Blender 的[依赖图](https://docs.blender.org/api/current/bpy.types.Depsgraph.html)和 [BVH 三角面查询](https://docs.blender.org/api/current/mathutils.bvhtree.html)。不需要车辆模型就能做第一个实验。以下命令在完整包的根目录运行，输出必须是新文件。`blender` 可替换为本机可执行文件路径。
+[check_sweep.py](../scripts/check_sweep.py) reads animated poses using Blender's [dependency graph](https://docs.blender.org/api/current/bpy.types.Depsgraph.html) and [BVH triangle queries](https://docs.blender.org/api/current/mathutils.bvhtree.html). The first exercise needs no vehicle model. Run from the skill root with new output files. Replace `blender` with a local executable path as needed.
 
 ```sh
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/check_sweep.py -- --demo --substeps 1 --output integer.json
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P scripts/check_sweep.py -- --demo --substeps 4 --output quarter.json
 ```
 
-虚构环形试件在第 1 帧和第 2 帧都没碰到上方薄板。第一条命令检查 2 个姿态，报 0 个相交。第二条检查 5 个姿态，在 **1.5 帧**检出相交。增加采样后才看到事件。试件运动由公式生成，无 159 几何或车辆数据。
+A fictional ring misses the thin plate overhead at frames 1 and 2. The first command samples 2 poses and reports 0 intersections. The second samples 5 and finds one at **frame 1.5**. Denser sampling reveals the event. The analytic fixture contains no No. 159 geometry or vehicle data.
 
-把下面的名字换成自己的**实际网格名**。若只量相交，去掉 `--body` 和 `--hub` 两项。对另一侧和其他轮子分别运行。
+Replace the names below with **actual mesh names**. For intersection checks alone, omit `--body` and `--hub`. Repeat for the other side and remaining wheels.
 
 ```sh
 blender -b --factory-startup --disable-autoexec car-copy.blend --python-exit-code 1 -P scripts/check_sweep.py -- --wheel "Tire FR" --obstacle "Fender FR" --obstacle "Vent underside FR" --body "Sprung frame" --hub "Upright FR" --start 80 --end 90 --substeps 4 --output front-right.json
 ```
 
-- **选择对象。** 轮胎用实际胎面和胎肩网格。障碍物可重复指定。分别纳入外眉、内翻边、百叶背面、实际存在的内衬、弹簧座和管线。装饰贴膜与承力件分开读。重复名称、隐藏对象和缺少三角面的对象会报错。需要检查曲线、集合实例或几何节点实例时，在副本实现实例并转成可求值网格。核对视口和最终渲染的修改器差异。依赖自动执行脚本的绑定应先由可信作者烘焙。
-- **读取结果。** `sample_count` 是含首尾的采样数。`first_hit / last_hit` 是首末命中采样，之间可能有空档。`rows` 逐点给出 `frame`、可选的 `hub_body_mm` 和各件 `triangle_pairs`。计数受网格密度影响，只用来定位。默认每个网格最多抽 256 个顶点向对方表面查距。`sampled_distance_mm` 可能高估真实最小间隙，尤其两条长边互相接近时。`--probes 0` 可关闭抽点。`--strict` 在写完有相交的报告后抛出错误，配合 `--python-exit-code 1` 用于出片前拦截。
-- **单位与范围。** 先用已知轴距核对场景尺度。脚本用 `1 BU = 1000 × scale_length mm`，无单位场景也按该约定换算。车身参考需要单位缩放和右手正交轴。脚本不会修改或保存工程，结束时恢复原帧。报告含本地对象名及可选轮心记录，请留在私有项目中。
-- **采样的边界。** 这个工具检查已给定的姿态，不生成悬挂动作。表面相交测试会漏掉完全包裹、瞬间擦过和部分共面情形，近接还受浮点精度影响。复查关键姿态前后和快门区间，逐次加密 2、4、8 倍直到结论稳定。高风险镜头另做连续碰撞检测，或用保守扫掠体与误差上界验证。结果仅用于视觉建模。
+- **Select objects.** Use the real tread and shoulder mesh. Repeat obstacle arguments for the outer arch, inner return, louver backs, fitted liners, spring seats and lines. Read decorative film and structural parts separately. Duplicate names, hidden objects and objects without triangles raise errors. On a copy, realize instances and convert curves, collection instances and geometry node instances to evaluable meshes. Check viewport and render modifier differences. Have a trusted author bake rigs that require automatic script execution.
+- **Read the report.** `sample_count` includes both ends. `first_hit / last_hit` mark the first and last positive samples and may enclose gaps. For each sample `rows` gives `frame`, optional `hub_body_mm` and per-part `triangle_pairs`. Counts depend on mesh density. Use them for localization. By default at most 256 vertices per mesh probe the opposing surface. `sampled_distance_mm` can overestimate minimum clearance, especially between long edges. Disable probes with `--probes 0`. With `--strict` an intersection raises an error after report writing. Combine with `--python-exit-code 1` for a pre-render check.
+- **Units and scope.** Verify scale with a known wheelbase. The script uses `1 BU = 1000 × scale_length mm` even for unitless scenes. The body reference needs unit scale and right-handed orthonormal axes. The script leaves the project unsaved and restores the frame on exit. Keep reports with local object names and optional hub records private.
+- **Sampling limits.** The tool checks supplied poses. Generate suspension motion separately. Surface tests may miss containment, brief grazing and some coplanar cases. Floating-point precision affects near contact. Recheck neighboring poses and shutter intervals. Increase density by 2, 4 and 8 times until the conclusion stabilizes. For critical shots add continuous collision detection or conservative swept volumes with error bounds. Use these results for visual modeling only.
 
-## 下次改车高时
+## The next time ride height changes
 
-保留原直道机位和原始压肩帧，记录基准车高、轮胎版本、悬挂配置、坐标、每轮最紧部件、触发时刻和未检查区间。变更车高、轮径、轮距、外倾、垫片、转向、路肩或上座后重跑一次。**前铲通过、静态轮眉有缝、换镜头看不见**都不能单独作为轮胎通过的依据。
+Keep the original straight camera and kerb frame. Record baseline height, tire revision, suspension setup, axes, tightest obstacle per wheel, event time and untested intervals. Rerun after changes to height, diameter, track, camber, spacer, steering, kerb or top mount. **Splitter clearance, a static arch gap or hiding a clash from another view** cannot establish tire clearance on its own.
 
-工作流与本章 159 插图 © Tailai Lihe · [署名与使用范围](../NOTICE.md)
+Workflow and No. 159 images in this chapter © Tailai Lihe · [Credits and usage](../NOTICE.md)

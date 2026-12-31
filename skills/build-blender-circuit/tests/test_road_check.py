@@ -23,7 +23,7 @@ road = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(road)
 
 
-@unittest.skipIf(cv2 is None, "柏油测区测试需要 NumPy 与 OpenCV")
+@unittest.skipIf(cv2 is None, "Asphalt region tests require NumPy and OpenCV")
 class RoadChecks(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()

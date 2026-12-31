@@ -20,8 +20,8 @@ EXCERPTS = [
         5.10,
         4.04,
         4,
-        "制动啸叫",
-        "压力过门限，松开后还有尾音。红灯有自己的开关，不能用啸叫推断亮灯时刻。",
+        "Brake squeal",
+        "Listen for pressure crossing the gate and the tail after release. The lamps use an independent switch.",
     ),
     (
         "tire",
@@ -29,8 +29,8 @@ EXCERPTS = [
         7.06,
         6.52,
         1,
-        "轮胎擦滑",
-        "反打窗口里观察手轮、横摆和轮速差。先听这一层，再播放全混音。",
+        "Tire scrub",
+        "Watch steering, yaw and wheel-speed difference during the correction. Solo this layer before playing the mix.",
     ),
     (
         "body",
@@ -38,8 +38,8 @@ EXCERPTS = [
         7.80,
         7.30,
         8,
-        "车身冲击",
-        "同一次冲击，车身层由垂向加速度残差激励。它会与齿响重叠，外景里电平较低。",
+        "Body impact",
+        "Vertical acceleration residuals excite the body on the same impact. It overlaps the rumble and is quieter outside.",
     ),
     (
         "kerb_FL",
@@ -47,8 +47,8 @@ EXCERPTS = [
         7.80,
         7.18,
         4,
-        "左前轮",
-        "前轮在 7.18 秒进入锯齿测试垫。听起音的位置，再切换左后轮。两段用同一个时间窗。",
+        "Front left",
+        "The front tire reaches the serrated pad at 7.18 s. Listen to the onset, then switch to rear left for the same time window.",
     ),
     (
         "kerb_RL",
@@ -56,8 +56,8 @@ EXCERPTS = [
         7.80,
         7.28,
         4,
-        "左后轮",
-        "后轮到 7.28 秒才开始响，晚 0.10 秒，约 2.4 个输出帧。两轴已分别算过，不再人为加延迟。",
+        "Rear left",
+        "The rear tire starts at 7.28 s, 0.10 s or about 2.4 output frames later. Each axle is timed independently. No extra delay is needed.",
     ),
     (
         "engine",
@@ -65,8 +65,8 @@ EXCERPTS = [
         9.10,
         8.40,
         1,
-        "升挡卸载",
-        "三挡升四挡时转速下降，发动机基频随之下降。包络在换挡中心短暂减弱。",
+        "Upshift cut",
+        "RPM and firing frequency drop on the shift from third to fourth. The envelope dips briefly at the shift center.",
     ),
     (
         "crest_FL",
@@ -74,8 +74,8 @@ EXCERPTS = [
         9.98,
         9.44,
         4,
-        "左前轮 · 凸肩",
-        "和左前轮锯齿段使用相同增益。9.30 秒上垫，9.44 秒离开才有轻响。不要因为听起来轻就放大整条混音。",
+        "Front left · Crest",
+        "Same gain as the serrated section. Entry at 9.30 s is quiet. Listen for the light drop at 9.44 s. Keep the mix level unchanged.",
     ),
 ]
 

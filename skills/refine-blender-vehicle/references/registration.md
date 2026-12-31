@@ -1,55 +1,57 @@
-# 从轮心开始，先让相机对上
+# Start at the hubs and match the camera
 
-目标是在**同一件事上比较同一种尺寸**。轮胎标称直径、无载外径、落地轮心高度和滚动半径各有用途。相机与车高都没有定下来时，眼前“过短的车头”可能只差一个拍摄位置。
+[Chinese edition](registration.zh-CN.md)
 
-## 导入的前十分钟
+Compare **the same physical quantity** on both sides. Nominal tire diameter, unloaded outside diameter, loaded hub height and rolling radius serve different purposes. Until camera and ride height are settled, an apparently short nose could simply be a camera position issue.
 
-1. 留一份只读原档。外部 Blender 文件先查来源并禁用自动执行，核对有无依赖脚本驱动的部件、外链库、丢失贴图和字体。见 [Blender 脚本安全](https://docs.blender.org/manual/en/5.0/advanced/scripting/security.html)。在工作副本里保存当前帧、相机、色彩变换和可见性。
-2. 挑一个统一约定。示例为米制、1 BU 等于 1 m、+Z 向上。记录哪根轴指向车头、左右是车内视角还是画面左右。测两轴中心的**世界坐标**，按已知轴距除以导入轴距求统一缩放，再用前轮距、后轮距或已知零件复核。先缩放共同父级观察结果，检查负缩放、非均匀缩放、约束和法线，别把带绑定的父子级重复应用。
-3. 原车与改装车各列一行。轮胎、轮圈、轮距、外倾、离地高、前铲、尾翼、灯、方向盘、座椅和贴纸均可分期。若旧照片只用来核对双尾嘴，就保留目标版本的尾翼。按“全车根 → 车身与悬挂 → 独立轮组”和“当前配置／旧配置”组织集合。对要独立修改的共享数据先确认关联对象。
-4. 看线框、面朝向与贴图。记录开放边界、缩放、材质槽、面角法线、UV 层、镜像和求值后形状。在正侧、斜前和将要改变的近景存三张基准。可用[网格审计](audit-tool.md)记摘要。审计覆盖不到材质图、动画和所有实例，另存对象可见性与灯光设置。
+## The first ten minutes after import
 
-## 先定接地状态
+1. Keep a read-only original. For external Blender files check provenance, disable automatic execution and look for scripted drivers, linked libraries, missing textures and fonts. See [Blender script security](https://docs.blender.org/manual/en/5.0/advanced/scripting/security.html). Record the current frame, camera, color transform and visibility in the working copy.
+2. Choose a convention. Here we use metric units, 1 BU = 1 m and +Z up. Record the forward axis and whether left and right refer to the driver or the screen. Measure both axle centers in **world space**. Divide known by imported wheelbase for a uniform scale, then check against front or rear track width or a known part. Start with a common parent. Check negative or nonuniform scales, constraints and normals. Avoid applying transforms twice through a rig hierarchy.
+3. Give stock and modified states separate rows. Track tires, rims, track width, camber, clearance, splitter, wing, lights, steering wheel, seats and decals by revision. If an old photo only verifies twin exhausts, retain the target wing. Organize collections by vehicle root → body and suspension → independent wheels, and current vs. previous configuration. Check users of shared data before independent edits.
+4. Inspect wireframe, face orientation and textures. Log open boundaries, scale, material slots, corner normals, UV layers, mirrors and evaluated shape. Save a side view, front oblique and local close-up. The [mesh audit](audit-tool.md) can summarize geometry. Record visibility and lighting separately since the audit cannot cover shader graphs, animation and every instance.
 
-| 同一套轮组的不同量 | 159 项目示例 | 用法 |
+## Establish ground contact
+
+| Measurement on one wheel assembly | No. 159 example | Use |
 |---|---:|---|
-| 19 英寸名义胎圈座直径 | 482.6 mm | 19 × 25.4，只标定这一圆 |
-| 模型轮圈外唇 | 约 530 mm | 实拍见到的金属最外边需独立核对 |
-| 无载胎外径 | 668.02 mm | 用于未压扁的外形 |
-| 静载轮心高度 | 323 mm | 平地落点检查 |
-| 有效滚动半径 | 329 mm | 行进距离转为轮子相位 |
+| 19-inch nominal bead seat | 482.6 mm | 19 × 25.4 applies to this circle alone |
+| Outer rim lip in model | About 530 mm | Verify the outermost visible metal independently |
+| Unloaded tire diameter | 668.02 mm | Undeformed profile |
+| Static hub height | 323 mm | Level-ground contact check |
+| Effective rolling radius | 329 mm | Distance traveled to wheel phase |
 
-后三项是这套模型的工作数值。换车型、负载和胎压要重新核实。模型各轮的接地点投到局部路面法向，逐个核对带正负号的间隙。降低车高时固定四个接触斑，以轮心上方的轮眉间距和前铲净空验证车身相对车轮的位姿。先确认目标工程已有的降低量。
+The last three values apply to this model. Recheck for each vehicle, load and pressure. Project each contact point onto the local road normal and inspect signed gaps individually. When lowering, hold all four patches in place. Check body pose against wheel centers using the arch gaps and splitter clearance. Establish how much lowering the project already includes.
 
-![原厂阶段的侧面](../assets/case/ride-before.webp)
-![换轮组并降低后的侧面](../assets/case/ride-after.webp)
+![Stock profile](../assets/case/ride-before.webp)
+![New wheels and lower ride height](../assets/case/ride-after.webp)
 
-*图为 Tailai Lihe 的 C1 与 J2，固定 72 mm 侧视。轮圈和姿态均有变化，车身降低约 32 mm 是当期造型估计。不能把这两张之间的全部差异归给弹簧。*
+*Tailai Lihe's C1 and J2, fixed 72 mm side view. Both wheels and stance changed. The estimated 32 mm drop was a styling choice at that stage. Springs alone cannot explain all differences.*
 
-## 不用脚本也能校相机
+## Match a camera by hand
 
-- **转正和定画幅。** 保留原图，记录横竖翻转、去畸变与裁切。输出宽高、像素比例先与处理后的图一致。将实拍设作相机背景，调半透明叠看，保留一张原始不裁切的图校对。
-- **找不动的点。** 只用不参与本轮修形的轮心、玻璃角、后视镜底、铰链、支架孔等。至少跨车头、车尾、远侧和近侧，尽量覆盖画面四周。修车鼻就先去掉车标、灯尖、槽口和机盖前沿。给关键点起稳定编号。
-- **先构图后校焦距。** 用地平线与固定垂线解滚转，用左右可见面比例解偏航和高度。先让两轮中心和车身中段大致对齐，再成对改变焦距和机距以保持主体大小。用近轮与远轮相对大小、轮圈椭圆率和前后悬的投影排除解。只改焦距会同时改构图。
-- **逐点量残差。** 每点记录 `e = √((u预测−u观测)² + (v预测−v观测)²)`，分开报拟合和留出点的均方根、最坏点与方向。轮廓宜看垂直目标边界的距离，密集点沿切线滑动容易夸大误差。
-- **反查。** 这一机位调不动后，再拿另一角度的原片重新标相机，保留同一个几何。若目标在画面只宽 8 px，3 px 的误差很大。设验收线时参考局部跨度、影像模糊、人工重复点选差异和最终分辨率，不能给所有部位硬套同一个像素线。
+- **Orient and frame.** Keep the original. Log flips, undistortion and cropping. Match output dimensions and pixel aspect to the processed image. Add the photo as a translucent camera background and keep an uncropped version for checks.
+- **Choose stable points.** Use only hubs, glass corners, mirror bases, hinges or bracket holes that will stay fixed. Span the front, rear, near and far sides and reach toward the edges of the frame. For a nose edit exclude the badge, lamp tips, slots and front hood edge. Assign stable point IDs.
+- **Frame first, then refine focal length.** Use horizon and verticals for roll, relative visible areas for yaw and height. Roughly align the two wheel centers and middle of the body. Vary focal length and distance together to keep subject size constant. Reject solutions using relative wheel sizes, rim ellipticity and projected overhangs. Focal length alone changes framing.
+- **Measure each residual.** Record `e = √((u_pred−u_obs)² + (v_pred−v_obs)²)` per point. Report RMS, worst point and direction separately for fit and holdout. For contours, measure perpendicular to the target edge. Tangential drift of densely sampled points can exaggerate error.
+- **Cross-check.** Lock this solution, then independently calibrate another angle with the same geometry. On an 8 px feature a 3 px error is substantial. Set acceptance limits by local span, blur, repeated pick scatter and delivery resolution. Tailor the tolerance to each part.
 
-## 有 3D 锚点时的可重复做法
+## Repeatable fitting with 3D anchors
 
-按[相机工具](camera-tool.md)跑随包的虚构标定架，再替换成自己的点。工具使用 [OpenCV PnP](https://docs.opencv.org/4.x/d5/d1f/calib3d_solvePnP.html)。如果主点偏移或照片有畸变，先校正。传入的水平焦距和画幅必须成对。保持原始画幅、等效焦距、真实镜头三者口径一致。
+Run the fictional calibration fixture in the [camera guide](camera-tool.md) before replacing it with your own points. The tool uses [OpenCV PnP](https://docs.opencv.org/4.x/d5/d1f/calib3d_solvePnP.html). Correct a shifted principal point or distortion first. Pair horizontal focal information with the appropriate sensor width. Keep native frame, equivalent focal length and physical lens conventions consistent.
 
-- `fit` 和 `holdout` 分隔同一张照片里的锚点。示例用 9 点拟合、3 点检查和 1 个遮挡点。候选 35、50、70 mm 里选到 50 mm，误差约为 0.36 与 1.43 px。拟合排序不读取留出误差。
-- 照片表的 `check` 留出的是**另一整张照片**。一旦用它修过模型，它就成了开发资料，另取未用照片验收。
-- 检查照片里的目标是否被别的件遮挡。同名三维点投在车身背面时相机也会给出像素，须额外核对首个可见面。单图投影无法分开绝对尺度与机距，需独立尺度。
+- `fit` and `holdout` divide anchors in one photo. The example has 9 fit points, 3 checks and 1 occluded point. It selects 50 mm from 35, 50 and 70 mm with errors near 0.36 and 1.43 px. Candidate ranking ignores holdout error.
+- The inventory's `check` reserves **an entire second photograph**. Once used for an edit, that picture becomes development material. Reserve a fresh one for acceptance.
+- Check whether parts hide each target. A point on the far side still projects into pixels. Verify the first visible surface separately. Single-view scale and distance are coupled, so supply an independent dimension.
 
-| 看到的残差 | 先排查 |
+| Residual pattern | Check first |
 |---|---|
-| 全部同向平移 | 原片方向、居中裁切、镜头偏移和图像坐标原点 |
-| 中心正确、边缘一起弯 | 畸变、全景拼接、数字防抖与偏心裁切 |
-| 近处和远处大小相反 | 焦距和机距组合、深度分布 |
-| 上半车对、轮眉相对胎面错 | 接地状态、轮胎外径、悬挂高度、版本 |
-| 固定参照物全对，换角度同一部件仍错 | 进入该部件的几何修复，保持相机不动 |
+| Everything shifts together | Orientation, center crop, lens shift and image origin |
+| Center fits, edges bend together | Distortion, panoramic stitching, digital stabilization and asymmetric crop |
+| Opposing near and far size errors | Focal length and distance pair, depth distribution |
+| Upper body fits, arch misses tread | Ground contact, tire outside diameter, suspension height and revision |
+| Fixed references fit, same component fails in another view | Freeze the camera and repair that component's geometry |
 
-**159 的车鼻。** 某次拟合读数从约 5.66 降至 0.67 px，局部上缘仍有约 6 px 偏差。另一个角度独立校机时排除了将改的车鼻轮廓点，再比较同一局部跨度，实拍约 12 px、模型约 11.2 px。平均值能藏住最扎眼的地方，保留误差最大处的局部对照。
+**The No. 159 nose.** One fit improved from about 5.66 to 0.67 px while a local upper edge still missed by about 6 px. For a second camera, we excluded the nose contour scheduled for editing. The same local span measured about 12 px in the photo and 11.2 px in the model. Save a crop of the worst residual. A mean can conceal the most obvious defect.
 
-工作流与 159 插图 © Tailai Lihe · [署名与使用范围](../NOTICE.md)
+Workflow and No. 159 images © Tailai Lihe · [Credits and usage](../NOTICE.md)

@@ -1,57 +1,59 @@
-# 用离线看板审一圈
+# Review a lap on an offline board
 
-同一处路肩在远处像条线，到车前才看得出断面。把入弯、压肩、出弯各留一站，按行车顺序翻看，能分清路肩提前结束、相机横向错位和磨损太轻这三类问题。
+[Chinese edition](review.zh-CN.md)
 
-## 跟着六个站位试一次
+A kerb that looks like a line in the distance reveals its profile only near the car. Save one station each on approach, contact and exit. Stepping through them in travel order helps distinguish an early end from lateral camera error or insufficient wear.
 
-在解压后的技能根目录运行下列命令。只需要 Python 标准库。单文件手册可以直接在「图版」查看同组图片，生成整份看板需要解压包中的 `assets` 目录。
+## Try six stations
+
+Run the commands below in the extracted skill root with the Python standard library. The standalone guide shows the same images under Plates. Building a full board requires the extracted `assets` directory.
 
 ```sh
 python3 scripts/review_board.py assets/review-demo.csv --out work/first-review.html
 ```
 
-打开 `work/first-review.html`。选 Sonoma Long 的 F7907，先看实拍和新版中白线与黄肩的先后关系，再把左边改成旧版，比较两次建模。F9478 改看最靠近镜头的锥桶底座。选 Thunderhill E037，试试用 W 切换两种天气。六个站位跨三条赛道，演示了某些阶段没有图片时的处理。看板中的项目图仅随教程展示，保留[署名页](../NOTICE.md)，不要单独发布看板。
+Open `work/first-review.html`. At Sonoma Long F7907 compare the white line and yellow kerb in the onboard and revision. Switch the left image to the previous version and compare models. At F9478 inspect the nearest cone base. At Thunderhill E037 use W to compare weather. These six stations span three circuits and show what happens when some stages lack images. Keep project images within the tutorial and retain the [credits page](../NOTICE.md). Do not publish this board independently.
 
-## 生成一份私用对照页
+## Build a private comparison page
 
-准备独立的审片目录，只放愿意嵌入看板的图片副本。将 [review.csv 模板](../assets/templates/review.csv) 复制成 `rows.csv`，在旁边建 `frames` 目录。模板里的文件名都是占位符。替换成已有静帧，没有的阶段清空该格，保留逗号。采用 UTF-8 编码。按 CSV 行序导航，每条路线内部的站号必须唯一。
+Prepare a separate review directory containing only copies of images intended for embedding. Copy the [review.csv template](../assets/templates/review.csv) to `rows.csv` and create `frames` beside it. Replace placeholder filenames with actual stills. Leave unavailable stages empty but retain the commas. Use UTF-8. Navigation follows CSV order. Station IDs must be unique within each route.
 
-| 列 | 填法 |
+| Column | Contents |
 |---|---|
-| `station`、`title` | 必填。给同一处问题一个稳定编号，标题写明位置和观察点 |
-| `time` | 可留空。填素材中的分秒或时分秒，例如 `04:17.095`。这是定位文本，工具不会自动同步 |
-| `real`、`clay`、`old`、`new` | 依次为实拍、白模、旧版渲染、新版渲染。每行至少一格有图，路径相对 CSV 所在目录，例如 `frames/t4-new.webp` |
-| `note` | 本轮要验的判断、状态、未解决原因或复测方法。备注随 HTML 一起保存 |
-| `route` | 可省略整列。用不同名字隔开旁通与完整布局，翻看时先选路线 |
+| `station`, `title` | Required. Give each location a stable ID and describe the observation in the title |
+| `time` | Optional minutes and seconds or hours, minutes and seconds, e.g. `04:17.095`. A locator only, with no automatic synchronization |
+| `real`, `clay`, `old`, `new` | Recording, clay, previous render and revised render. At least one image per row with paths relative to the CSV, e.g. `frames/t4-new.webp` |
+| `note` | Current question, status, open issue or method of retesting. Notes are saved in the HTML |
+| `route` | Entire column optional. Give bypass and full layout distinct names and select a route before stepping through it |
 
-在放有 `scripts` 文件夹的技能根目录，使用 Python 3.10 或更高版本。下面假设工作表在当前目录，换目录时只需调整 CSV 和输出路径。无需安装依赖或启动服务。
+Use Python 3.10 or newer in the skill root containing `scripts`. These commands assume the worksheet is in the current directory. Adjust CSV and output paths if working elsewhere. No installation or server is needed.
 
 ```sh
 python3 scripts/review_board.py rows.csv --out work/index.html
 ```
 
-浏览器直接打开生成的 HTML。图片和交互脚本都在文件中，断网可用。换一轮就用新文件名，例如 `work/pass-02.html`。工具会创建缺少的输出目录，拒绝覆盖已有文件。填了文件名却找不到图时会指出行号和列名。
+Open the HTML directly in a browser. Images and interactive scripts are embedded and work offline. Give each pass a new name such as `work/pass-02.html`. The tool creates missing parent folders and refuses overwrites. A named but missing image produces a row and column diagnostic.
 
-## 现场怎么审
+## Review procedure
 
-1. **按路线通看。** 顶部下拉框选路线，下方编号跳站。左右方向键逐站切换，Home 和 End 去首尾。焦点停在选择框或滑块上时，按 Tab 离开后再用方向键翻站。换站会尽量保留图对，缺图时重新选现有的两张。每次先读图签，只有一张时只显示这一张。
-2. **实拍与白模并排。** 看弯心、墙角和地平线。三者一齐平移时，回查时刻和机位。只有近处白线偏离时，在前后站判断偏差是否跟着同一段实体走。实拍与模型的车道位置或畸变不同，先记录偏差，别硬拉齐。
-3. **旧版与新版拉帘。** 两张图同机位、同裁切、同一曝光条件时，用 W 切换拉帘，拖动画面或下方滑块，X 交换左右，Esc 回到并排。宽高比不同会禁用拉帘。等比例的高低分辨率可比轮廓，不能据此判定材质精度。用原寸按钮查看各自的像素，必要时滚动查看局部。窄屏并排模式改为上下排列。
-4. **回到实拍与新版。** 将结论写回 CSV 的 `note`，重新生成下一轮。页面只读，不会把审片结果写回磁盘。缺少实拍的站位只能说明版本差异，保留“待补证”状态。
+1. **Follow one route.** Select a route at the top and use the numbered station controls below. Left and right arrows step through stations. Home and End go to the first and last. Tab out of a selector or slider before using arrows to navigate. The board preserves the comparison pair when possible and selects available images when one is missing. Read labels first. With only one image it shows that image alone.
+2. **Compare onboard and clay side by side.** Inspect apex, wall corner and horizon. If all shift together, check time and camera. If only the near white line misses, use neighboring stations to see whether the discrepancy follows the same feature. Log differences in car position or distortion before attempting alignment.
+3. **Wipe between revisions.** With matched camera, crop and exposure press W for a wipe. Drag the image or lower slider. X exchanges sides and Esc returns to paired views. Different aspect ratios disable the wipe. Different resolutions with matching aspect ratios allow shape comparisons only. Use native size and scroll to inspect each image's pixels. Narrow screens stack the pair vertically.
+4. **Return to recording and revision.** Write results to `note` in the CSV and rebuild for the next round. The page is read-only and writes nothing back to disk. A station without footage can establish only revision differences. Mark it as awaiting evidence.
 
-### 一条失败记录要能让下一位复现
+### Write a failure someone else can reproduce
 
-建议另存问题表，每项只跟踪一个问题。以下是示例写法。
+Keep a separate issue sheet with one problem per entry. Here are three examples.
 
-| 站位与阶段 | 观察到的偏差 | 处理与复验 | 结论 |
+| Station and stage | Observation | Repair and retest | Decision |
 |---|---|---|---|
-| S002，实拍对新版 | 白线在画面右下突折，黄色路肩占进黑色行车面 | 固定机位，查路肩内缘与白线的左右关系。改完复看前后各一站，再核对俯视网格 | 退回几何 |
-| S003，白模对新版 | 上色后坡顶外的树冠提前出现 | 检查两版相机、树根标高与视距。补同期车载帧 | 待补证 |
-| S004，旧版对新版 | 墙角的暗斑在不相邻的两处重复 | 单改污渍遮罩，检查重复位置和相邻帧，记录修订编号 | 复验通过 |
+| S002, recorded vs revised | A sharp kink in the lower-right white line and a yellow kerb entering black pavement | Lock the view and check the inner edge against the white line. After repair revisit the adjacent stations and inspect the overhead mesh | Return to geometry |
+| S003, clay vs revised | A tree crown beyond the crest appears early in color | Check both cameras, root elevation and sight distance. Add an onboard frame from the period | Awaiting evidence |
+| S004, previous vs revised | A dark wall stain repeats in two distant locations | Change only the grime mask. Inspect repeats and adjacent frames and record the revision | Passed retest |
 
-## 文件边界与隐私
+## File limits and privacy
 
-- CSV 最大 1 MiB，最多 240 站。单张压缩图不超过 12 MiB，按不同文件路径累计不超过 64 MiB，每张最多 3600 万像素、单边 16384 像素。内嵌编码会增加文件大小，手机内存有限时按赛段拆表。
-- 使用常规的灰度或三通道 JPEG、非隔行 PNG、静态 WebP。图片路径使用斜杠，不能含上级目录、隐藏路径、绝对地址、软链接或硬链接。不要直接运行来历不明的 CSV。工具会检查容器结构和尺寸，未完整解码 JPEG 或 WebP，损坏的静帧可能到浏览器才报错。
-- 先把方向烘进像素并转换为 sRGB。工具会剔除常见元数据和颜色配置，遇到需旋转的 EXIF 会要求重导。网页适合对照位置与外观，精确颜色要回到保留色彩管理的原图判断。
-- **整份 HTML 含可提取的图片和文字。** 即使没选中的图也在文件里。自动处理无法识别画面里的车牌、人脸、定位叠字、倒影或备注里的姓名。用自己有权处理的副本，分享前逐张核查可见内容、元数据与再分发范围。不要把私用看板、原片或工程放进公开仓库。
+- CSV limit 1 MiB and 240 stations. Each compressed image may be up to 12 MiB, with a total of 64 MiB across distinct paths. Each image is limited to 36 million pixels and 16384 pixels per side. Embedding increases file size. Split the worksheet by sector for memory-limited phones.
+- Use ordinary grayscale or three-channel JPEG, non-interlaced PNG or static WebP. Paths must use forward slashes. Exclude parent directories, hidden paths, absolute addresses, symlinks and hard links. Inspect unfamiliar CSVs first. The tool checks container structure and size without fully decoding JPEG or WebP. Some damage appears only in the browser.
+- Bake orientation into pixels and convert to sRGB first. The tool strips common metadata and color profiles. It requests re-export when EXIF requires rotation. Use the board for position and appearance. Judge exact color in the color-managed original.
+- **The HTML contains recoverable images and text.** Even unselected images remain in the file. Automated processing cannot identify visible plates, faces, location overlays, reflections or names in notes. Use authorized copies and inspect each image, metadata and redistribution scope before sharing. Keep private boards, source media and projects out of public repositories.

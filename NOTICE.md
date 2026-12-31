@@ -1,30 +1,32 @@
-# Track Day Real to SIM · 来源与使用范围
+# Track Day Real to SIM · Credits and usage
 
-© 2026 **Tailai Lihe**。原创 Skill 指令、脚本、说明文字、网站、通用模板及虚构练习按 [MIT](LICENSE) 发布。分发相关副本或实质部分时保留版权与完整许可声明。
+[简体中文](NOTICE.zh-CN.md)
 
-## 图像与声音
+© 2026 **Tailai Lihe**. Original skill instructions, scripts, tutorial text, site, general-purpose templates and fictional exercises are released under the [MIT license](LICENSE). Retain the copyright and full permission notice in copies or substantial portions.
 
-| 部分 | 本包内容 | 使用范围 |
+## Images and sound
+
+| Section | Included here | Terms |
 | --- | --- | --- |
-| [车辆手册的署名](skills/refine-blender-vehicle/NOTICE.md) | `skills/refine-blender-vehicle/assets/case/` 内 28 张图，另有通用实验图 | 159 案例图随教程展示与分发，通用实验按 MIT |
-| [赛道手册的署名](skills/build-blender-circuit/NOTICE.md) | `skills/build-blender-circuit/assets/case/` 内 48 张图，含两张车载截帧与 46 张渲染 | 案例图随教程展示与分发，虚构弯道实验按 MIT |
-| [单圈回放的署名](skills/replay-track-lap/NOTICE.md) | `skills/replay-track-lap/assets/stills/` 内 39 张白模图 | 仅随教程展示与分发 |
-| [两条赛道的镜头图集](docs/gallery.md) | `web/stills/` 下 66 张 WebP，18 张车载实拍、24 张白模预演、24 张渲染 | 作者新增创作仅随教程展示和分发，第三方原有许可照常适用 |
-| [Laguna Seca](web/motion/vp.mp4) 和 [Sonoma](web/motion/carousel.mp4) 的同步短片 | 两段 7 秒的五画面合成，实拍为裁切缩小的前摄片段，其余为白模和着色渲染，无音轨 | 同镜头图集，保留下方作者与第三方署名 |
-| 通用练习 | 12 秒短片、首帧、练习控制表、合成分轨、虚构试片和实验图 | 本项目原创部分采用 MIT |
+| [Vehicle credits](skills/refine-blender-vehicle/NOTICE.md) | 28 images under `skills/refine-blender-vehicle/assets/case/` plus general lab illustrations | Display and distribute the car 159 case images with the tutorials. General lab images are MIT licensed. |
+| [Circuit credits](skills/build-blender-circuit/NOTICE.md) | 48 images under `skills/build-blender-circuit/assets/case/` including 2 onboard stills and 46 renders | Display and distribute the case images with the tutorials. The fictional bend lab is MIT licensed. |
+| [Replay credits](skills/replay-track-lap/NOTICE.md) | 39 clay previews under `skills/replay-track-lap/assets/stills/` | Display and distribute only with the tutorials. |
+| [Two-circuit gallery](docs/gallery.md) | 66 WebP files under `web/stills/` including 18 onboard stills, 24 clay previews and 24 renders | The author’s contributions may be displayed and distributed only with the tutorials. Existing third-party licenses remain in effect. |
+| Synchronized [Laguna Seca](web/motion/vp.mp4) and [Sonoma](web/motion/carousel.mp4) clips | Two silent seven-second composites. Each combines a cropped, scaled onboard recording with four clay and shaded views. | Same terms as the gallery. Retain the author and third-party credits below. |
+| General exercises | 12-second clip, poster frame, control table, synthesized stems, fictional previews and lab illustrations | Original contributions are MIT licensed. |
 
-各手册的案例图、网站及 README 的同图和两段同步短片单独授权。请保留图旁或清晰可达的 **Tailai Lihe** 署名、每套手册的来源页、改动说明及第三方许可链接。将案例图或同步短片从教程中单独取用、用于其他项目或另做素材包需要另行获得授权。以上条件仅涉及作者有权许可的新增创作，第三方原有权利保持不变。
+Separate terms apply to the case images in the handbooks, copies of those images on the site and in the README, and the two synchronized videos. Keep the **Tailai Lihe** credit visible or clearly accessible, together with each handbook’s source page, modification notes and third-party license links. Obtain separate permission to reuse these case images or clips outside the tutorial, in other projects or in an asset pack. These terms cover only additions the author has the right to license. All prior third-party rights remain unchanged.
 
-159 号车使用的基础作品为 [Toyota GR Supra](https://sketchfab.com/3d-models/toyota-gr-supra-86f609515557438e93bd3c6145ef99ca)，作者 [Rtag63](https://sketchfab.com/Rtag63) / [3dmodels.cars](https://sketchfab.com/3dcarsmodels)，许可 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。项目调整车身、轮组、外观套件、内饰、材质和绑定，制作了教学动画与渲染。赛道参考、地理数据、第三方作者及各自的修改说明见上表三份完整来源页。Contains modified Copernicus Sentinel data (2025, 2026).
+Car 159 is based on the [Toyota GR Supra](https://sketchfab.com/3d-models/toyota-gr-supra-86f609515557438e93bd3c6145ef99ca) by [Rtag63](https://sketchfab.com/Rtag63) / [3dmodels.cars](https://sketchfab.com/3dcarsmodels) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The project modified the body, wheels, exterior kit, interior, materials and rig to produce teaching animations and renders. The three credit pages above list circuit references, geographic data, contributors and changes. Contains modified Copernicus Sentinel data (2025, 2026).
 
-12 秒练习短片和七段试听由虚构练习生成。项目内没有可提取的实车原声、真实车辆及赛道工程、完整实车日志或原始视频。商标、涂装和活动标志的权利仍属相关权利人。
+The 12-second practice video and seven audio samples come from a fictional exercise. The package excludes original car recordings, vehicle and track scenes, full session logs and raw footage. Trademarks, liveries and event logos belong to their respective owners.
 
-## 镜头图集和同步短片的制作与署名
+## Gallery and synchronized clips
 
-[中文图集](docs/gallery.md)和[英文图集](docs/gallery.en.md)共用同一套图片，首页和 README 也引用这套文件。两条赛道的车载录像及案例制作 © 2026 **Tailai Lihe**。`ls` 表示 Laguna Seca，`so` 表示 Sonoma。文件名中的四位数字为 24 fps 回放帧号，`real` 为实际前摄静帧，`front` 和 `rig` 分别对应虚拟前摄和车外机位。`clay` 使用简化几何和预演材质，保留部分路缘颜色，`render` 来自 Blender Cycles。部分白模使用原机位重新预演。静帧经等比缩放或转码，网页排列时可能裁切上下边缘，点开原图可查看完整构图。车辆动作、遮挡和镜头位置包含推断。
+The [Chinese gallery](docs/gallery.zh-CN.md) and [English gallery](docs/gallery.md) share the same stills as the home page and README. Onboard recordings and case production © 2026 **Tailai Lihe**. The prefixes `ls` and `so` identify Laguna Seca and Sonoma. Four digits mark the 24 fps replay frame. Files marked `real` are onboard stills, while `front` and `rig` identify virtual onboard and exterior views. The `clay` previews use simplified geometry and materials with some kerb colors retained. The `render` views use Blender Cycles. Some clay previews were regenerated with the original virtual camera. Stills were proportionally resized or transcoded. Open an image to see its full framing when the page crops the top and bottom. Vehicle motion, occlusion and camera placement include estimates.
 
-两段同步短片各 168 帧，24 fps。Laguna Seca 使用 F1014–F1181，Sonoma 使用 F0913–F1080。上排左侧为同一圈内时刻最近的实拍帧，中间与右侧分别是前摄白模和渲染。下排对应车外机位。实际录像和两幅模拟前摄居中裁至 2∶1，五个画面各 640 × 320，添加了机位标签、帧号与署名，只编码画面。网页在同一视频帧上选择前摄或车外区域显示。
+Both synchronized clips run for 168 frames at 24 fps. Laguna Seca covers F1014–F1181 and Sonoma covers F0913–F1080. The top left shows the closest recorded frame at each lap time. The middle and right panels show the virtual onboard clay pass and render. The lower row shows the exterior equivalents. The recording and two simulated onboard views were center-cropped to 2:1. All five panels measure 640 × 320. The silent files include camera labels, frame numbers and credit. The web player selects onboard or exterior panels from the same video frame.
 
-Laguna Seca 场景参考了 Bernd Schmidt 的 [Laguna Seca 0.6](https://www.overtake.gg/downloads/laguna-seca.10675/)。部分建筑、桥梁、护栏、轮胎墙与材质经过配准、移动、形状调整或重新着色。相应原作和适用的改编部分沿用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)。保留[原作署名说明](docs/laguna-credits.txt)。地理参考包括 [Probe Sim](https://github.com/hartmanc/probe_sim/tree/main/public/tracks/laguna_seca)、USGS 3DEP、USDA NAIP、© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 和 Copernicus Sentinel。部分环境素材来自 [Poly Haven](https://polyhaven.com/license)，使用 CC0。其他作者、许可和改动见[赛道手册来源页](skills/build-blender-circuit/NOTICE.md)。
+The Laguna Seca scene used Bernd Schmidt’s [Laguna Seca 0.6](https://www.overtake.gg/downloads/laguna-seca.10675/) as a reference. Some buildings, bridges, barriers, tire walls and materials were aligned, moved, reshaped or reshaded. The original work and applicable adaptations retain [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Keep the [original attribution](docs/laguna-credits.txt). Geographic references include [Probe Sim](https://github.com/hartmanc/probe_sim/tree/main/public/tracks/laguna_seca), USGS 3DEP, USDA NAIP, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) and Copernicus Sentinel. Some environment assets come from [Poly Haven](https://polyhaven.com/license) under CC0. The [circuit credits](skills/build-blender-circuit/NOTICE.md) list other authors, licenses and changes.
 
 Case images and the two silent comparison videos © 2026 Tailai Lihe. The onboard stills and the upper-left panels in the videos are cropped or scaled from onboard recordings. The clay previews and Cycles renders use reconstructed poses and cameras. The author's original contributions to these images and videos are distributed for use with the tutorials. Existing third-party terms remain in force, including CC BY 4.0 for the vehicle source and CC BY-NC-SA 4.0 for applicable adapted elements of Bernd Schmidt's Laguna Seca v0.6. Keep the credits, source links and change descriptions above.

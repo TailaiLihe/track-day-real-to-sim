@@ -55,7 +55,7 @@ class PixelBudget(unittest.TestCase):
         p = cli("budget", "--source", 20, 10, "--target", 20, 10, "--roi", 0, 0, 20, 10)
         self.assertEqual(p.returncode, 2, p.stderr)
 
-    @unittest.skipUnless(HAS_PIL, "需要 Pillow")
+    @unittest.skipUnless(HAS_PIL, "Requires Pillow")
     def test_orientation_crop_and_clipping_warning(self):
         from PIL import Image
         with TemporaryDirectory() as tmp:
@@ -74,7 +74,7 @@ class PixelBudget(unittest.TestCase):
             with self.assertRaises(ValueError):
                 evidence.inspect_photo(path, [0, 0, 33, 20])
 
-    @unittest.skipUnless(HAS_PIL, "需要 Pillow")
+    @unittest.skipUnless(HAS_PIL, "Requires Pillow")
     def test_gradient_and_tiny_patch(self):
         from PIL import Image
         with TemporaryDirectory() as tmp:
@@ -137,11 +137,11 @@ class Timeline(unittest.TestCase):
                     evidence.scan(command, tmp)
 
 
-@unittest.skipUnless(FFMPEG, "需要 FFmpeg，或通过 FFMPEG 指定路径")
+@unittest.skipUnless(FFMPEG, "Install FFmpeg or set FFMPEG")
 class VideoIntegration(unittest.TestCase):
     def test_vfr_with_b_frames_and_nonzero_pts(self):
         with TemporaryDirectory() as tmp:
-            source = Path(tmp) / "车载 ('test') & 1%.mov"
+            source = Path(tmp) / "Onboard é ('test') & 1%.mov"
             dest = Path(tmp) / "review 40%"
             subprocess.run([FFMPEG, "-hide_banner", "-loglevel", "error", "-nostdin", "-n",
                             "-f", "lavfi", "-i", "testsrc2=size=96x64:rate=10:duration=1",

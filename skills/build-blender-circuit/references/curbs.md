@@ -1,83 +1,85 @@
-# 路肩、白线与缓冲区怎样接在一起
+# Join kerbs, white lines and runoff
 
-Sonoma T10 入弯左侧和弯心右侧都刷了红白漆。左边沿行驶方向接连起伏，右边沿宽度方向隆起。把两段都铺成一条圆拱，远看颜色很像，镜头一贴地，第一段的齿影和第二段的高点就都错了。
+[Chinese edition](curbs.zh-CN.md)
 
-先画出铺装边界，再沿边界记录白线、路肩和路外地带的断面。**漆块长度、齿距和横向形状各自取证。** 下文尺寸来自车主描述、前摄影像拟合和模型复测，没有现场尺寸测量。用途限于视觉重建和动画检查。
+Both the left entry and the right apex at Sonoma T10 have red and white paint. On the left, successive teeth rise and fall along the direction of travel. On the right, a ridge rises across the width. Modeling both as a rounded arch may look convincing in color from afar. Near the ground, the first loses its tooth shadows and the second peaks in the wrong place.
 
-## 沿一圈找错
+Trace the pavement boundary first. Along it record sections through the white line, kerb and verge. **Establish paint length, tooth pitch and transverse shape independently.** Dimensions here come from owner feedback, front-camera fitting and remeasurements of the model. They are estimates for visualization and animation review without an on-site dimensional survey.
 
-1. 按行驶方向标左右，给每段写下弯号、入弯或弯心或出弯、起止里程、第一块颜色、末块颜色、外侧材质、证据帧和把握程度。先每两三秒看一站，再回到视频，向前后逐帧找到首尾。弯心被车头遮住时，回看车辆接近前的画面和前一圈。
-2. 在 Blender 里保留实拍对应相机，再复制一台做检查。用护墙转角和路边固定物核对镜头。若同一侧的墙、白线、路肩全偏，先查时间、横滚和镜头畸变。若墙和白线都对，只有黄肩横跨了白线，就查黄肩的横向定位。
-3. 把去畸变画面里的漆缝、首尾和锥桶底角沿相机射线投到局部路面，比较相邻帧得到的落点。坡顶用实际三角面。远端几乎平行于地面的射线对俯仰误差很敏感，优先取同一目标进入中近景后的帧。不要把凸脊顶点投到平地上反推宽度。
-4. 在同一段生成三张检查图。俯视图画出主路多边形、白线两沿和路肩投影。沿路低机位看一排齿坡能否读出来。横切图标出路缘、齿谷、峰顶和草地的高度。最后回到驾驶视角，检查白线收束和转折出现的先后顺序。
+## Find errors around the lap
 
-## 逐弯选断面
+1. Define left and right by travel direction. For each segment record turn, entry/apex/exit, start and end distances, first and last colors, outside material, evidence frames and confidence. Review a station every two or three seconds, then step through the footage in both directions for the exact endpoints. If the hood hides the apex, look at the approach or the previous lap.
+2. Keep the matched Blender camera and make a review copy. Use wall corners and fixed roadside objects to check the view. If wall, line and kerb all miss on the same side, inspect timing, roll and lens distortion first. If wall and line match but only the yellow kerb crosses the line, inspect its lateral placement.
+3. Cast camera rays through paint joints, endpoints and cone base corners in undistorted images onto the local road. Compare intersections from adjacent frames. Use actual triangles at crests. Distant rays almost parallel to the road are highly sensitive to pitch errors. Favor frames where the same target is closer. Projecting a raised peak onto flat ground gives a misleading width.
+4. Produce three views of one section. In plan show the main-road polygon, both white-line edges and the kerb footprint. Use a low view along the road to read successive teeth. Label edge, trough, peak and grass elevations on a cross section. Finally check the order of white-line tapers and breaks from the driver's seat.
 
-下表均为 Sonoma Long。宽度取模型主段，收尾处可更窄。峰高是在保存后复开的网格上，沿世界竖直方向减去同一平面位置支承面高度，再取最大值。数值取整到毫米，精度只描述模型。下节 T5 黄肩另有指定基准。
+## Choose a profile for each corner
 
-| 位置 | 横断面和沿程变化 | 宽度 | 模型峰高 |
+All rows below are Sonoma Long. Width is measured on the main part of each modeled strip. Ends may be narrower. On the reopened mesh subtract support height at the same XY along world vertical and take the maximum. Millimeter rounding describes model precision only. The next section uses a separate datum for the yellow T5 kerb.
+
+| Location | Profile and change along the road | Width | Model peak |
 | --- | --- | --- | --- |
-| T2 弯心右 | 很宽、近乎平，磨损重。左侧入弯和出弯另建 | 1.51 m | 11 mm |
-| T3a 弯心右 | 脊顶偏草侧，末段约 5.6 m 内收至 0.14 m，最后 2.8 m 降低 | 0.86 m | 80 mm |
-| T4 入弯左、出弯左 | 两段锯齿，齿距约 0.22、0.23 m | 0.95、0.91 m | 44、43 mm |
-| T4 弯心右 | 连续小凸脊 | 0.92 m | 69 mm |
-| T6 出弯右 | 锯齿，轮迹跨过多块漆面 | 0.96 m | 45 mm |
-| T7 第一弯心右、右岛 | 两段凸脊，岛尖与对面分道分别建 | 0.96、约 0.95 m | 81、104 mm |
-| T8a 左弯心、T9 右弯心 | 连续弯的高凸脊，各自渐入渐出 | 0.86、约 0.98 m | 87、90 mm |
-| T10 入弯左、弯心右、出弯左 | 锯齿、凸脊、锯齿 | 0.99、1.01、约 0.94 m | 43、95、43 mm |
+| T2 right apex | Very wide, nearly flat, heavily worn. Build left entry and exit separately | 1.51 m | 11 mm |
+| T3a right apex | Peak toward grass. Narrows to 0.14 m over about 5.6 m and lowers over the last 2.8 m | 0.86 m | 80 mm |
+| T4 left entry and exit | Both serrated, pitches about 0.22 and 0.23 m | 0.95 and 0.91 m | 44 and 43 mm |
+| T4 right apex | Continuous low ridge | 0.92 m | 69 mm |
+| T6 right exit | Serrated, tire tracks across several paint blocks | 0.96 m | 45 mm |
+| T7 first right apex and island | Two ridges. Model the island tip and opposite divider separately | 0.96 and about 0.95 m | 81 and 104 mm |
+| T8a left and T9 right apexes | High crests in successive turns with individual tapers | 0.86 and about 0.98 m | 87 and 90 mm |
+| T10 left entry, right apex, left exit | Serrations, crest, serrations | 0.99, 1.01 and about 0.94 m | 43, 95 and 43 mm |
 
-**分开记录齿高和总高。** 例如 T4 入弯左的完整齿从谷底升起约 36 mm，底层另有 4 mm，整条带相对支承面又抬了 4.3 mm，峰顶共约 44.3 mm。T2 的平带只给了 4 mm 起伏参数，叠加底层和偏置后仍有约 11 mm。复核时务必写明是峰谷差、相对路面高度，还是相对路缘高度。
+**Log tooth height and total height separately.** A complete tooth at T4 left entry rises about 36 mm from trough to peak. Add a 4 mm base and 4.3 mm strip offset above support for a total of about 44.3 mm. The T2 flat has only 4 mm of relief and still reaches about 11 mm including its base and offset. Specify whether a measurement is peak-to-trough, above pavement or above the edge.
 
-| Laguna Seca · T8A 右侧 | Sonoma · T10 入弯左侧 |
+| Laguna Seca · T8A right | Sonoma · T10 left entry |
 | --- | --- |
-| ![Laguna 弯心，红或白一个色块对应一个齿](../assets/case/teeth-laguna.webp) | ![Sonoma 低角度下一个色块中有多道短齿](../assets/case/teeth-sonoma.webp) |
+| ![One tooth per red or white paint block at the Laguna apex](../assets/case/teeth-laguna.webp) | ![Multiple short teeth within a single block in a low Sonoma view](../assets/case/teeth-sonoma.webp) |
 
-### 同样一格漆，能有几个齿
+### How many teeth fit in one paint block?
 
-**Laguna Seca 的五段样例每色一齿。** 沿距路缘约 0.36 m 的三维边带量弧长 L，用估计齿距 p 求整数齿数 n，先取 L/p 四舍五入，再按首尾颜色检查奇偶。用 L/n 重算实际齿距，避免最后剩半齿。B1 右、T7 右、T8A 右、T10 左和 T11 入弯右分别做了 101、86、33、67、103 齿。齿距约 0.77–0.80 m，齿面高差参数约 43–52 mm。旁边的黄色凸块单独处理。
+**Five Laguna Seca examples use one tooth per color.** Measure 3D edge-strip arc length L about 0.36 m from the road edge. Estimate integer count n by rounding L/p for expected pitch p. Check odd or even parity against end colors. Recalculate actual pitch as L/n to avoid a partial tooth. B1 right, T7 right, T8A right, T10 left and T11 right entry used 101, 86, 33, 67 and 103 teeth respectively. Pitch was about 0.77–0.80 m and relief parameters about 43–52 mm. Model adjacent yellow bumps separately.
 
-沿一齿把距离归一到 0–1。在 0 处留谷底，约 0.10 处到峰顶，长坡回到 1 处的下一道谷底。横向用 12 列，车道一侧低、外缘高。先求每列的实际地表高程，再加基座和齿面。把齿面起伏乘以横向权重和首尾渐变，段首尾各约 0.69 m 过渡。
+Normalize distance along a tooth to 0–1. Leave the trough at 0, reach the peak near 0.10 and descend gradually to the next trough at 1. Use 12 columns across, lower at the lane and higher outside. Sample actual ground elevation per column before adding base and relief. Multiply relief by transverse weights and end tapers, allowing about 0.69 m of transition at each end.
 
-**Sonoma 的锯齿段每色约五齿。** 例如 T10 入弯左，83 个漆块共 415 齿，每齿约 0.22 m。短升坡约占齿距的 17%。在坡脚和峰顶加密采样，陡面与缓坡断开平滑法线。漆色随整块切换，每齿高差由网格承担。胶痕另用沿程连续的米制 UV，跨颜色和接缝走。关掉贴图后，斜光下仍应读出短升坡、长降坡和齿谷。
+**Serrated sections at Sonoma have about five teeth per color.** At T10 left entry 83 paint blocks contain 415 teeth at about 0.22 m pitch. The short rise occupies around 17% of the pitch. Add samples at toe and peak and split smoothing normals between steep and gentle faces. Switch paint per block and model each tooth in geometry. Use continuous metric UVs for rubber across colors and joints. With textures disabled, raking light should still reveal short rises, long descents and troughs.
 
-## 跟做一次 Sonoma T5 右黄肩修复
+## Repair the yellow kerb on the right of Sonoma T5
 
-| 实拍 | 修前 | 修后 |
+| Onboard | Before | After |
 | --- | --- | --- |
-| ![车载视角中黄肩在连续白线的草地一侧](../assets/case/yellow-ref.webp) | ![旧版黄肩切入主路，白线突然折返](../assets/case/yellow-old.webp) | ![黄肩移至草侧，白线沿路缘连续通过](../assets/case/yellow-new.webp) |
+| ![The yellow kerb sits on the grass side of a continuous white line](../assets/case/yellow-ref.webp) | ![The old yellow strip crosses into the road and the white line doubles back](../assets/case/yellow-old.webp) | ![The revised kerb sits toward the grass and the white line follows the edge continuously](../assets/case/yellow-new.webp) |
 
-在图文手册中切换「修订断面」和「模拟越线」。右路缘为 0，向草地为正。白线外沿在 −85 mm，黄肩从 +9 mm 起坡，因此间隔为 94 mm。将起坡拖到 −40 mm，黄肩和白线之间还有 45 mm 空隙，黄肩却已侵入主路 40 mm。这个例子说明只查白线能不能看见会漏检。模拟值用于练习，旧模型侵入量见第 5 步。想把两张图的参数带进 Blender，可在手册中下载虚构弯道的参数，按[练习步骤](workshop.md)复现。
+In the illustrated guide toggle “Revised section” and “Simulate intrusion.” Set the right edge to 0 and positive toward grass. The outer white edge is at −85 mm. Yellow begins at +9 mm for a gap of 94 mm. Drag the start to −40 mm. A 45 mm gap remains to the line even though the kerb now intrudes 40 mm into the main road. Checking only whether paint is visible misses this. Use these simulated values for practice. Step 5 reports actual intrusion in the old model. To use the diagrams in Blender download the fictional bend settings and follow the [exercise](workshop.md).
 
-1. **锁定底图。** 另存工程，锁住主路、地理锚点和相机。隐藏旧黄肩、绕行白线和折返接头。只留主路、草地及前后正确的两截白线。实拍能确定黄肩在右白线的草侧。车主给出约 10 cm 的高度，本例保留旧模型 1.16 m 的宽度。
-2. **建立局部尺。** 每个里程取右路缘 R 与同断面中点 C。把 R 减 C 的水平分量归一化得到指向草地的单位向量 D。横向偏移 d 的平面点为 `R.xy + d × D`。在至少三个断面画出 D，确认正值朝外。急弯加密断面，防止相邻断面交叉。
-3. **先接白线。** 本例中心取 d = −0.15 m，宽 0.13 m，两边分别在 −0.215 和 −0.085 m。逐点吸附实际柏油面，给漆面最小可见偏置以避免闪烁。两端约 2 m 渐变到旧线，首尾顶点精确对接。检查线宽和切向，不能只把两端坐标焊上。
-4. **从草侧起坡。** 本例黄肩内缘从 d = +0.009 m 起，整段约 52 m。横向从路缘往外，在带宽的 7%、32%、60%、85% 处，可先取相对同里程右路缘约 13、63、100、80 mm 的高度，再细分倒角，两侧裙边压入相邻地面。每个断面都重取路缘 Z。若一直相对草地抬高 10 cm，地势下陷处的峰值会跟着下沉。
-5. **收尾并重测。** 两端各用 1.55 m 收坡。把距最近端头的距离除以 1.55 m 并限制在 0–1，得到 t，以 `t² × (3 − 2t)` 缩放高差，端部略埋入。复开后将黄肩网格俯投与主路求交。旧版最深侵入约 1.11 m，相交约 55.61 m²。修后相交为零，最近间隔约 9 mm，两处白线接头转角约 0.13° 和 0.12°。这是本例复测结果，换赛道要重定尺寸和容差。
+1. **Lock the base.** Save a copy, lock the main road, geographic anchors and camera. Hide the old yellow strip, detouring line and doubled-back joint. Leave pavement, grass and the two correct white segments on either side. The recording places yellow on the grass side of the right line. The owner estimated a height near 10 cm. Keep the old model's 1.16 m width here.
+2. **Build a local ruler.** At each station take right edge R and section center C. Normalize the horizontal part of R minus C to get unit vector D toward grass. The planar point at offset d is `R.xy + d × D`. Draw D on at least three sections and confirm positive points outward. Densify tight bends so adjacent sections do not cross.
+3. **Join the white line first.** Here d = −0.15 m at center and the width is 0.13 m, so the edges are −0.215 and −0.085 m. Snap each point to actual asphalt with a minimal visible paint offset to prevent flicker. Transition over about 2 m per end and match the endpoint vertices exactly. Check tangent and width as well as the welds.
+4. **Start the rise beyond the edge.** The inner yellow edge begins at d = +0.009 m over about 52 m. At 7%, 32%, 60% and 85% across the width, start with heights of about 13, 63, 100 and 80 mm above the corresponding right edge. Subdivide bevels and bury skirts on both sides. Sample edge Z again for every section. A uniform 10 cm above grass would let the crest sink into low areas.
+5. **Taper and remeasure.** Use 1.55 m per end. Divide distance to the nearest end by 1.55 m and clamp to 0–1 for t. Scale height by `t² × (3 − 2t)` and bury the ends slightly. Reopen and intersect the projected yellow mesh with the road. The old maximum intrusion was about 1.11 m across about 55.61 m². The revision had zero overlap and a nearest gap around 9 mm. White-line joints turned by about 0.13° and 0.12°. These measurements are specific to this case. Set new dimensions and tolerances for other circuits.
 
-![低机位核对黄肩的起坡与峰顶，基准取同里程的主路右缘](../assets/case/yellow-low.webp)
+![Low-angle check of the yellow rise and peak, referenced to the right road edge at the same station.](../assets/case/yellow-low.webp)
 
-### 怎样在 Blender 里复测
+### Remeasure in Blender
 
-把新路肩和白线各自放进独立对象。切到正交俯视，打开线框叠加，用测量工具吸附顶点，先查最容易漏掉的首尾、最窄处和坡顶。再切到实体视图，开启面朝向显示。如果上表面有局部反向，检查左右两侧生成面时的顶点绕序，尤其留意收尖位置两行顶点是否交叉。
+Keep the new kerb and white line in separate objects. Switch to orthographic top view, enable wireframe overlay and snap the Measure tool to vertices. Check the easily missed ends, narrowest part and crest first. In Solid view enable Face Orientation. If part of the upper surface faces down, inspect winding on each side and look for crossing rows near tapers.
 
-批量验收时，读取应用修改器后的网格，把坐标统一变换到世界空间。将每个面拆成三角形，取平面投影的并集再和主路多边形求交。只查顶点会漏掉跨线的大面。高度检查单独执行。把作为基准的路面单独建成 BVH 空间索引，从上方竖直投射，避免先撞上路肩自身或天桥。对本例 T5，射线落点要选同断面的柏油右缘。把未命中、反面、重叠、极小面积和峰高异常的位置列成清单，附对应里程及近景图。若首尾开裂，先修接缝，再看材质。
+For batch checks read evaluated meshes after modifiers and transform all coordinates to world space. Triangulate faces, union their planar projections and intersect with the main-road polygon. Vertex-only checks miss large faces straddling a boundary. Check height separately. Build a BVH containing only the reference road and cast vertically from above to avoid hitting the kerb or overpass. At T5 use the right asphalt edge at the same section as the target. List misses, reversed faces, overlaps, tiny areas and unusual peak heights with station distances and close-ups. Fix open seams before materials.
 
-## Sonoma T11 的锥桶为什么还要单独查
+## Why Sonoma T11 cones need a separate test
 
-| 实拍 | 旧位置 | 修后 |
+| Onboard | Old layout | Revision |
 | --- | --- | --- |
-| ![维修区入口左侧的导线和锥桶分组](../assets/case/cones-ref.webp) | ![旧锥桶压在主路轮廓内](../assets/case/cones-old.webp) | ![八只锥桶退回左墙旁的通道](../assets/case/cones-new.webp) |
+| ![Guide lines and cone groups left of pit entry](../assets/case/cones-ref.webp) | ![Old cone bases fall inside the main-road outline](../assets/case/cones-old.webp) | ![Eight cones moved into the corridor by the left wall](../assets/case/cones-new.webp) |
 
-旧版按校准轨迹回放没有碰到锥桶，但六个底座全都侵入了主路。取相邻三个清楚视角，按墙端、双白线和第一只带白环的锥桶配准。车辆靠近时，远处重叠的锥桶逐渐分开，能辨出当次活动的排列为 1＋1＋2＋2＋2。把双线和八只锥桶放在单独的活动集合里，下次赛事可独立更换。
+The corrected vehicle path missed every old cone, yet all six bases intruded into the main road. Register three clear adjacent views against the wall end, double white lines and first cone with a white band. As the car approaches, distant cones separate into the event's 1 + 1 + 2 + 2 + 2 arrangement. Put both lines and the eight cones in their own event collection so they can change independently next time.
 
-分两次验收。先把每只锥桶的全部底角变换到世界坐标，求平面凸包，检查是否完整落在通道内、是否与主路相交。修后最近底座距主路约 0.30 m。再分别用原始 GPS 轨迹和校准轨迹回放，插值车身位置与姿态，用略放大的车身包围盒检测穿插。原始轨迹中出现接触的锥桶从六只降至零。插值只会加密检查时刻，无法增加原始轨迹的定位精度。
+Check in two passes. Transform all base corners to world space, compute each plan-view convex hull and test full containment in the corridor and intersection with the main road. After correction the nearest base was about 0.30 m clear. Then replay raw GPS and corrected paths separately. Interpolate position and attitude and test a slightly enlarged body box for intersections. On the raw path the number of cones touched fell from six to zero. Interpolation checks more instants without improving source position accuracy.
 
-## 别让缓冲区和白漆在远处突然消失
+## Keep runoff and white paint continuous into the distance
 
-![Laguna Seca T11 俯视，末块红漆之后白带逐渐收细](../assets/case/line-taper.webp)
+![Laguna Seca T11 from above. The white strip tapers after the last red block.](../assets/case/line-taper.webp)
 
-Laguna Seca T11 的车手用右白带收细的位置判断转向时机。先定位末块红漆，再沿弯道逐断面画白带两边。本例核了 97 个断面，宽度从约 1.09 m 收到 0.154 m。锁定俯视图复查真实宽度变化，再播放驾驶视角，排除纯透视造成的假收束。出口红标还要核对遮挡，红色落在靠车道的短胎墙端头，后排长墙保持黑色。
+At Laguna Seca T11 drivers use the narrowing right white strip as a turn-in cue. Locate the last red block and trace both edges section by section. In this case 97 sections narrowed from about 1.09 m to 0.154 m. Check the physical width change in a locked overhead view, then play the driver's view to distinguish it from perspective. Verify occlusion of the red exit marker too. It goes on the end of the short tire wall nearer the lane. The long wall behind stays black.
 
-Laguna Seca T5 右侧重铺后的浅灰缓冲区，前摄显示出弯前已经开始，穿过 B4 桥后才逐渐收窄。按前、中、后三个视角追踪边界，沿用主路柏油的颗粒尺度，外侧减胶、加少量积尘。只凭亮度换成水泥，或刚到桥下就切回砂地，都会产生一道实拍里没有的断口。最后用驾驶高度连续看一遍，检查漆带、路肩和缓冲区是否按现场顺序接续。
+The pale gray resurfaced runoff right of Laguna Seca T5 begins before corner exit and narrows gradually beyond the B4 bridge in the onboard. Trace it in early, middle and late views. Match main-road asphalt grain size, reduce rubber outside and add light dust. Choosing concrete from brightness alone or switching back to gravel at the bridge creates a break missing from the recording. Finish with a continuous driver-height pass to verify the sequence of paint, kerbs and runoff.
 
-案例影像与车主反馈来自 Tailai Lihe。图片使用范围见[署名与授权说明](../NOTICE.md)。
+Case imagery and owner feedback by Tailai Lihe. See [credits and image permissions](../NOTICE.md).

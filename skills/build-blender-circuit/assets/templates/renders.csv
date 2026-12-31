@@ -1,3 +1,3 @@
 station,run,change,engine,resolution,spp_cap,adaptive,seed,denoiser,frame,fps,shutter_frames,view,look,exposure_ev,world,notes
-S001,clay,Cycles材质覆盖,Cycles,1440x810,24,no,1701,on,1,24,0,AgX,Medium High Contrast,0,练习棚光,观察齿影
-S001,color,恢复表面材质,Cycles,1440x810,24,no,1701,on,1,24,0,AgX,Medium High Contrast,0,练习棚光,与白模同机位
+S001,clay,Cycles material override,Cycles,1440x810,24,no,1701,on,1,24,0,AgX,Medium High Contrast,0,Practice studio lighting,Inspect tooth shadows
+S001,color,Restore surface materials,Cycles,1440x810,24,no,1701,on,1,24,0,AgX,Medium High Contrast,0,Practice studio lighting,Same camera as clay

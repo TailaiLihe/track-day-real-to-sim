@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Tailai Lihe
 # SPDX-License-Identifier: MIT
-"""按显示时间选取本地车载参考帧，或估算实拍素材的像素预算。Python 3.10+。"""
+"""Pick local onboard frames by presentation time or estimate the pixel budget for a photo. Python 3.10+."""
 
 import argparse
 import bisect
@@ -21,19 +21,19 @@ from tempfile import TemporaryDirectory
 
 def positive(values, label):
     if any(not math.isfinite(v) or v <= 0 for v in values):
-        raise ValueError(f"{label}必须是有限正数")
+        raise ValueError(f"{label} must be finite and positive")
 
 
 def local_path(name):
     if "://" in str(name) or str(name).startswith(("//", "\\\\")):
-        raise ValueError("仅接受本地路径")
+        raise ValueError("Only local paths are supported")
     return Path(name).expanduser()
 
 
 def local_file(name):
     path = local_path(name)
     if not path.is_file():
-        raise ValueError("请输入有权使用的本地文件，链接、播放列表和设备不受支持")
+        raise ValueError("Use an authorized local file. Links, playlists and devices are unsupported")
     return path.resolve()
 
 
@@ -41,27 +41,27 @@ def moment(value):
     try:
         return Fraction(value)
     except (ValueError, ZeroDivisionError) as error:
-        raise argparse.ArgumentTypeError("请填写秒数，例如 7.5 或 1/30") from error
+        raise argparse.ArgumentTypeError("Enter seconds, for example 7.5 or 1/30") from error
 
 
 def inspect_photo(name, roi):
     try:
         from PIL import Image, ImageChops, ImageOps, ImageStat
     except ImportError as error:
-        raise ValueError("读取照片需要 Pillow，也可以改用 --source 手填有效区域宽高") from error
+        raise ValueError("Reading a photo needs Pillow. Alternatively supply the region dimensions with --source") from error
 
     with Image.open(local_file(name), formats=("JPEG", "PNG", "WEBP", "TIFF", "BMP")) as image:
         photo = ImageOps.exif_transpose(image)
         if photo.mode not in {"RGB", "L", "RGBA", "P"}:
-            raise ValueError("请先导出 8 位 RGB 或灰度预览再检查亮度，保留原片")
+            raise ValueError("Keep the original and export an 8-bit RGB or grayscale preview for the luminance check")
         x, y, w, h = roi if roi else (0, 0, *photo.size)
         if min(x, y) < 0 or min(w, h) < 1 or x + w > photo.width or y + h > photo.height:
-            raise ValueError("ROI 超过照片范围，请按方向校正后的左上角填 X Y 宽 高")
+            raise ValueError("ROI outside the photo. Measure X Y width height from the top left after correcting orientation")
         gray = photo.crop((x, y, x + w, y + h)).convert("L")
         counts = gray.histogram()
 
     def contrast(d):
-        # 只比较有对应点的像素。分别取横纵灰度差的均值，避开边界填充。
+        #  Compare only matched pixels. Average horizontal and vertical grayscale differences without border padding.
         left, right = (0, 0, w - d, h), (d, 0, w, h)
         top, bottom = (0, 0, w, h - d), (0, d, w, h)
         def delta(a, b):
@@ -79,10 +79,10 @@ def inspect_photo(name, roi):
 
 
 def budget(source, target, size_m=None, margin=1.25):
-    positive(source, "源像素数")
-    positive(target, "投影像素数")
+    positive(source, "Source pixels")
+    positive(target, "Projected pixels")
     if not math.isfinite(margin) or margin < 1:
-        raise ValueError("余量倍率须为不小于 1 的有限数")
+        raise ValueError("The margin must be a finite number of at least 1")
     def divide(a, b):
         return [x / y for x, y in zip(a, b)]
 
@@ -90,16 +90,16 @@ def budget(source, target, size_m=None, margin=1.25):
     need = [math.ceil(t * Fraction(str(margin))) for t in target]
     warnings = []
     if max(ratio) > 1:
-        warnings.append("局部放大超过一比一。优先换更近的正面原图")
+        warnings.append("This area needs upscaling. Try a closer, head-on original")
     elif any(a < b for a, b in zip(source, need)):
-        warnings.append("像素够覆盖当前构图，仍未达到指定的透视和裁边余量")
+        warnings.append("The source covers this framing but falls short of the requested margin for perspective and cropping")
     result = {
         "source_px": list(source), "target_px": list(target),
         "screen_px_per_source_px": ratio, "max_stretch": max(ratio),
         "margin": margin, "suggested_source_px": need, "warnings": warnings,
     }
     if size_m is not None:
-        positive(size_m, "实物尺寸")
+        positive(size_m, "Physical dimensions")
         result.update(size_m=list(size_m), source_m_per_px=divide(size_m, source),
                       source_px_per_m=divide(source, size_m), target_m_per_px=divide(size_m, target))
     return result
@@ -107,22 +107,22 @@ def budget(source, target, size_m=None, margin=1.25):
 
 def photo_budget(args):
     if args.roi and not args.photo:
-        raise ValueError("--roi 需要同时给出 --photo")
+        raise ValueError("--roi also requires --photo")
     source, quality = (args.source, None) if args.source else inspect_photo(args.photo, args.roi)
     result = budget(source, args.target, args.size_m, args.margin)
     if quality:
         result["photo"] = quality
         warnings = result["warnings"]
         if max(quality["near_black_pct"], quality["near_white_pct"]) >= 5:
-            warnings.append("至少 5% 的灰度接近黑或白，请检查暗部、白漆和高光是否仍有层次")
+            warnings.append("At least 5% of the grayscale values are near black or white. Inspect detail in shadows, white paint and highlights")
         if "delta_1px" not in quality:
-            warnings.append("选区过小，跳过清晰度检查")
+            warnings.append("Region too small for the sharpness check")
         elif quality["delta_1px"] < 0.35 * quality["delta_4px"]:
-            warnings.append("细尺度反差偏弱。请与同一对象的邻帧比较，排查失焦、拖影或平滑渐变")
+            warnings.append("Low fine-scale contrast. Compare adjacent frames of the same subject for missed focus, motion blur or a smooth gradient")
     return result
 
 
-# 只解码明确的本地容器，避免自动探测为播放列表或分片清单。
+#  Decode explicit local containers only, without autodetection of playlists or segment manifests.
 DEMUX = {".mp4": "mov", ".mov": "mov", ".m4v": "mov", ".mkv": "matroska",
          ".webm": "matroska", ".avi": "avi", ".ts": "mpegts", ".mts": "mpegts",
          ".m2ts": "mpegts"}
@@ -138,7 +138,7 @@ def ff_env():
 
 
 def scan(command, cwd):
-    """读取同一解码器 showinfo 的整数时间戳，拒绝无时间轴或滤镜重启。"""
+    """Read integer showinfo timestamps from one decoder. Reject missing timelines and filter restarts."""
     ticks, base, size = [], None, None
     tail = deque(maxlen=6)
     with subprocess.Popen(command, cwd=cwd, env=ff_env(), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
@@ -152,42 +152,42 @@ def scan(command, cwd):
                 if config:
                     base_new = Fraction(int(config[1]), int(config[2]))
                     if base_new <= 0 or (base and base != base_new):
-                        raise ValueError("视频时基无效或发生变化，请按原始分段分别核对")
+                        raise ValueError("Video time base invalid or changed. Check original segments individually")
                     base = base_new
                     continue
                 row = FRAME.search(line)
                 if not row:
                     if re.search(r"\bn:\s*\d+\s+pts:", line):
-                        raise ValueError("无法读出显示帧时间或尺寸，请检查 FFmpeg 版本")
+                        raise ValueError("Cannot read frame times or dimensions. Check your FFmpeg version")
                     continue
                 if not base or int(row[1]) != len(ticks) or not re.fullmatch(r"-?\d+", row[2]):
-                    raise ValueError("显示序号中断或时间戳缺失，停止选帧")
+                    raise ValueError("Missing frame index or presentation timestamp. Selection stopped")
                 pts = int(row[2])
                 current = (int(row[3]), int(row[4]))
                 if (size and size != current) or (ticks and pts <= ticks[-1]):
-                    raise ValueError("画幅变化或 PTS 重复、回退，请检查分段和源文件")
+                    raise ValueError("Frame dimensions changed or PTS repeated or reversed. Check the segments and source")
                 size = current
                 ticks.append(pts)
         except BaseException:
             proc.kill()
             raise
         if proc.wait():
-            raise ValueError("FFmpeg 解码失败\n" + "\n".join(tail))
+            raise ValueError("FFmpeg decoding failed\n" + "\n".join(tail))
     if not ticks:
-        raise ValueError("未取得有效的显示帧，请检查容器、视频流和 showinfo 支持")
+        raise ValueError("No valid display frames. Check the container, video stream and showinfo support")
     return base, size, ticks
 
 
 def choose(ticks, base, every, start, end, windows, points):
-    """时间均以首个显示帧为零点。保留每段两端、最近帧及重叠原因。"""
+    """Use the first displayed frame as time zero. Keep endpoints, nearest frames and overlapping selection reasons."""
     last = (ticks[-1] - ticks[0]) * base
     end = last if end is None else end
     if not 0 <= start <= end <= last:
-        raise ValueError(f"取样范围需位于 0 至末个显示帧 {float(last):.9f} 秒之间")
+        raise ValueError(f"Sample within 0 to {float(last):.9f} seconds, ending at the last displayed frame")
     selected = {}
     def add(t, reason):
         if not start <= t <= end:
-            raise ValueError("加密窗口和指定秒数须在取样范围内")
+            raise ValueError("Dense windows and explicit timestamps must fall inside the sampling range")
         pos = ticks[0] + t / base
         right = bisect.bisect_left(ticks, pos)
         index = right - 1 if right and pos - ticks[right-1] <= ticks[right] - pos else right
@@ -195,8 +195,8 @@ def choose(ticks, base, every, start, end, windows, points):
 
     def grid(lo, hi, step, label):
         if step <= 0 or hi < lo or not start <= lo <= hi <= end:
-            raise ValueError("间隔须大于零，窗口起止须有序且在取样范围内")
-        # 极密的网格改为遍历帧，避免对同一帧做无数次二分查找。
+            raise ValueError("Intervals must be positive and window endpoints must be ordered and inside the sampling range")
+        #  For very dense grids, walk the frames instead of repeatedly bisecting for the same one.
         add(lo, label)
         add(hi, label)
         count = (hi - lo) // step
@@ -207,7 +207,7 @@ def choose(ticks, base, every, start, end, windows, points):
             for i in range(1, len(ticks) - 1):
                 left = (ticks[i-1] + ticks[i] - 2*ticks[0]) * base / 2
                 right = (ticks[i] + ticks[i+1] - 2*ticks[0]) * base / 2
-                # 两个帧时间的中点归前帧。首尾由两端的 add() 覆盖。
+                #  Assign ties to the earlier frame. Both endpoints are covered by add().
                 j = max(0, (left - lo) // step + 1)
                 if j <= count and lo + j * step <= right:
                     selected.setdefault(i, set()).add(label)
@@ -221,7 +221,7 @@ def choose(ticks, base, every, start, end, windows, points):
 
 
 def selector(numbers):
-    """把连续编号折成区间，用平衡表达式控制 FFmpeg 的求值深度。"""
+    """Group consecutive indices into ranges and balance the expression to limit FFmpeg evaluation depth."""
     parts = []
     for n in numbers:
         if parts and parts[-1][1] + 1 == n:
@@ -254,24 +254,24 @@ def extract(args):
     source = local_file(args.input)
     fmt = DEMUX.get(source.suffix.lower())
     if not fmt:
-        raise ValueError("不支持的容器，可用 " + " ".join(DEMUX))
+        raise ValueError("Unsupported container. Choose from " + " ".join(DEMUX))
     out = local_path(args.output).absolute()
     if os.path.lexists(out):
-        raise ValueError("输出目录已存在，请改用新目录")
+        raise ValueError("Output directory exists. Choose a new directory")
     if not 1 <= args.width <= 65536:
-        raise ValueError("预览宽度需在 1–65536 像素之间")
+        raise ValueError("Preview width must be between 1 and 65536 pixels")
     if args.every <= 0 or args.start < 0 or (args.end is not None and args.end < args.start):
-        raise ValueError("请检查取样时段和间隔")
+        raise ValueError("Check the sampling range and interval")
     for lo, hi, step in args.window:
         if step <= 0 or not args.start <= lo <= hi or (args.end is not None and hi > args.end):
-            raise ValueError("请检查加密窗口起止和间隔")
+            raise ValueError("Check the dense window endpoints and interval")
     ff = shutil.which(args.ffmpeg)
     if not ff:
-        raise ValueError("找不到 FFmpeg，请用 --ffmpeg 指定本地可执行文件")
+        raise ValueError("FFmpeg not found. Set --ffmpeg to the local executable")
     ff = str(Path(ff).resolve())
     version = subprocess.check_output([ff, "-version"], env=ff_env(), text=True, errors="replace").partition("\n")[0]
     if not version.startswith("ffmpeg version "):
-        raise ValueError("无法识别 FFmpeg 版本")
+        raise ValueError("Unrecognized FFmpeg version")
     stamp = source.stat()
     command = [ff, "-hide_banner", "-nostdin", "-nostats", "-loglevel", "info",
                "-xerror", "-n", "-copyts", "-protocol_whitelist", "file", "-f", fmt,
@@ -284,7 +284,7 @@ def extract(args):
         chosen = choose(ticks, base, args.every, args.start, args.end, args.window, args.at)
         images = root / "frames"
         images.mkdir()
-        # 先读取原始 PTS，再给 JPEG 编码器单调的临时序号，防止 VFR 时间舍入丢帧。
+        #  Read original PTS first. Give the JPEG encoder monotonic indices to avoid VFR rounding losses.
         filters = (f"select='{selector(chosen)}',{show},scale='min(iw,{args.width})':-1,"
                    "settb=1/25,setpts=N")
         vf = ["-vf", filters]
@@ -295,7 +295,7 @@ def extract(args):
         second = scan(command + vf + ["-fps_mode", "passthrough", "-enc_time_base", "1/25",
                       "-threads", "1", "-q:v", "2", "-start_number", "0", "frames/%09d.jpg"], root)
         if second != (base, size, [ticks[i] for i in chosen]) or len(list(images.iterdir())) != len(chosen):
-            raise ValueError("两次解码的时基、尺寸、帧序或图数不一致，停止写入")
+            raise ValueError("Time base, dimensions, frame order or frame count differ between decoding passes. Write stopped")
 
         columns = ["frame", "pts", "time_base", "pts_s", "elapsed_s", "next_gap_s"]
         tb = f"{base.numerator}/{base.denominator}"
@@ -330,7 +330,7 @@ def extract(args):
         }
         check = source.stat()
         if (stamp.st_size, stamp.st_mtime_ns, stamp.st_ino) != (check.st_size, check.st_mtime_ns, check.st_ino):
-            raise ValueError("原视频在处理过程中被修改，停止写入")
+            raise ValueError("Source video changed during processing. Write stopped")
         (root / "summary.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         out.mkdir()
         for name in ("frames", "frames.csv", "index.csv", "summary.json"):
@@ -341,25 +341,25 @@ def extract(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    p = commands.add_parser("budget", help="比较同一对象的原始像素和目标构图像素")
+    p = commands.add_parser("budget", help="Compare source pixels with the projected size of the same object")
     src = p.add_mutually_exclusive_group(required=True)
-    src.add_argument("--source", nargs=2, type=int, metavar=("W", "H"), help="对象的有效源像素")
-    src.add_argument("--photo", help="本地照片，需 Pillow")
-    p.add_argument("--roi", nargs=4, type=int, metavar=("X", "Y", "W", "H"), help="照片左上角起算，省略时用整张")
-    p.add_argument("--target", required=True, nargs=2, type=int, metavar=("W", "H"), help="目标构图中对象占用的像素")
-    p.add_argument("--size-m", nargs=2, type=float, metavar=("W", "H"), help="可选实物宽高，单位米")
-    p.add_argument("--margin", type=float, default=1.25, help="建议的线性余量，默认 1.25")
-    v = commands.add_parser("video", help="按真实显示时间选取含加密窗口的参考帧")
-    v.add_argument("input", help="本地车载录像")
-    v.add_argument("output", help="尚不存在的输出目录")
-    v.add_argument("--every", type=moment, default=Fraction(5, 2), help="常规间隔秒数，默认 2.5")
-    v.add_argument("--start", type=moment, default=Fraction(0), help="首个显示帧起算的秒数")
-    v.add_argument("--end", type=moment, help="截止秒数，默认末个显示帧")
+    src.add_argument("--source", nargs=2, type=int, metavar=("W", "H"), help="Effective source size of the object in pixels")
+    src.add_argument("--photo", help="Local photo (requires Pillow)")
+    p.add_argument("--roi", nargs=4, type=int, metavar=("X", "Y", "W", "H"), help="Region from the top left of the photo. Defaults to the full image")
+    p.add_argument("--target", required=True, nargs=2, type=int, metavar=("W", "H"), help="Size of the object in the target framing in pixels")
+    p.add_argument("--size-m", nargs=2, type=float, metavar=("W", "H"), help="Optional physical width and height in meters")
+    p.add_argument("--margin", type=float, default=1.25, help="Suggested linear margin (default 1.25)")
+    v = commands.add_parser("video", help="Select reference frames by presentation time with optional dense windows")
+    v.add_argument("input", help="Local onboard video")
+    v.add_argument("output", help="New output directory")
+    v.add_argument("--every", type=moment, default=Fraction(5, 2), help="Regular interval in seconds (default 2.5)")
+    v.add_argument("--start", type=moment, default=Fraction(0), help="Seconds since the first displayed frame")
+    v.add_argument("--end", type=moment, help="End time in seconds (default last displayed frame)")
     v.add_argument("--window", nargs=3, type=moment, action="append", default=[],
-                   metavar=("START", "END", "STEP"), help="加密窗口，起、止、步长均为秒，可重复")
-    v.add_argument("--at", type=moment, action="append", default=[], help="指定秒数，可重复")
-    v.add_argument("--width", type=int, default=1280, help="预览最大宽度，不上采样")
-    v.add_argument("--ffmpeg", default=os.getenv("FFMPEG", "ffmpeg"), help="FFmpeg 可执行文件，默认读 FFMPEG 或 PATH")
+                   metavar=("START", "END", "STEP"), help="Dense window with start, end and interval in seconds. Repeatable")
+    v.add_argument("--at", type=moment, action="append", default=[], help="Specific timestamp in seconds. Repeatable")
+    v.add_argument("--width", type=int, default=1280, help="Maximum preview width without upscaling")
+    v.add_argument("--ffmpeg", default=os.getenv("FFMPEG", "ffmpeg"), help="FFmpeg executable (defaults to FFMPEG or PATH)")
     args = parser.parse_args(argv)
     try:
         result = photo_budget(args) if args.command == "budget" else extract(args)

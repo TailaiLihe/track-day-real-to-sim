@@ -27,14 +27,14 @@ FIELDS = ("station", "time", "title", *STAGES, "note")
 PNG = b"\x89PNG\r\n\x1a\n"
 
 
-def require(condition, message="图像容器损坏或不支持，请重新导出静帧"):
+def require(condition, message="Damaged or unsupported image container. Export a new still"):
     if not condition:
         raise ValueError(message)
 
 
 def dimensions(w, h):
     require(0 < w <= 16384 and 0 < h <= 16384 and w * h <= PIXEL_LIMIT,
-            "图像尺寸超限或无效")
+            "Image dimensions invalid or over the limit")
     return w, h
 
 
@@ -52,7 +52,7 @@ def exif_orientation(data):
         tag, kind, count, value = struct.unpack_from(order + "HHIH", data, start + 2 + 12 * i)
         if tag == 274:
             require(kind == 3 and count == 1 and value == 1,
-                    "图片依赖方向标记，请先旋转到正确朝向再导出")
+                    "Image relies on an orientation tag. Rotate it upright before exporting")
 
 
 def png(data):
@@ -67,7 +67,7 @@ def png(data):
         require(end <= len(data))
         payload = data[i + 8:end - 4]
         require(zlib.crc32(data[i + 4:end - 4]) == int.from_bytes(data[end - 4:end], "big"))
-        require(tag not in (b"acTL", b"fcTL", b"fdAT"), "不接受动画图片")
+        require(tag not in (b"acTL", b"fcTL", b"fdAT"), "Animated images are unsupported")
         if i == 8:
             require(tag == b"IHDR" and size == 13)
             w, h, bits, mode, comp, filt, interlace = struct.unpack(">IIBBBBB", payload)
@@ -75,7 +75,7 @@ def png(data):
             allowed = {0: (1, 2, 4, 8, 16), 2: (8, 16), 3: (1, 2, 4, 8),
                        4: (8, 16), 6: (8, 16)}
             require(bits in allowed.get(mode, ()) and comp == filt == interlace == 0,
-                    "请导出非隔行 PNG")
+                    "Export a non-interlaced PNG")
             channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[mode]
             stride = 1 + (w * channels * bits + 7) // 8
         elif tag == b"PLTE":
@@ -105,7 +105,7 @@ def png(data):
             continue
         out.extend(data[i:end])
         i = end
-    raise ValueError("PNG 缺少结束块")
+    raise ValueError("PNG is missing its end chunk")
 
 
 def jpeg(data):
@@ -137,7 +137,7 @@ def jpeg(data):
             require(size is None and len(payload) >= 6 and payload[0] == 8)
             h, w, components = struct.unpack_from(">HHB", payload, 1)
             require(components in (1, 3) and n == 8 + 3 * components,
-                    "请先转为灰度或 sRGB JPEG")
+                    "Convert to grayscale or sRGB JPEG first")
             size = dimensions(w, h)
         elif tag == 219:
             require(65 <= len(payload) <= 516)
@@ -161,10 +161,10 @@ def jpeg(data):
             scans += 1
             end = stop
         else:
-            raise ValueError("不支持此 JPEG 编码")
+            raise ValueError("Unsupported JPEG encoding")
         out.extend(data[i:end])
         i = end
-    raise ValueError("JPEG 缺少结束标记")
+    raise ValueError("JPEG has no end marker")
 
 
 def webp(data):
@@ -180,7 +180,7 @@ def webp(data):
         require(end + (n & 1) <= len(data))
         payload = data[i + 8:end]
         if tag == b"VP8X":
-            require(i == 12 and n == 10 and not (payload[0] & 2), "不接受动画 WebP")
+            require(i == 12 and n == 10 and not (payload[0] & 2), "Animated WebP images are unsupported")
             canvas = dimensions(1 + int.from_bytes(payload[4:7], "little"),
                                 1 + int.from_bytes(payload[7:10], "little"))
             payload = bytes([payload[0] & 16, 0, 0, 0]) + payload[4:]
@@ -202,7 +202,7 @@ def webp(data):
             i = end + (n & 1)
             continue
         else:
-            raise ValueError("不支持此 WebP 分块")
+            raise ValueError("Unsupported WebP chunk")
         out.extend(data[i:i + 8])
         out.extend(payload)
         if n & 1:
@@ -216,26 +216,26 @@ def read_still(root, name, budget):
     """Never expand paths, follow symlinks, read devices, or accept unknown suffixes."""
     parts = name.split("/")
     require(len(name) <= 512 and len(parts) <= 12 and not re.search(r'[\\:\x00-\x1f]', name),
-            "仅允许 CSV 目录下的相对图片路径")
+            "Use a relative image path inside the CSV folder")
     p = root
     for part in parts:
         require(part and not part.startswith(".") and part == part.strip().rstrip(".")
                 and not re.match(r"^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)", part, re.I),
-                "不接受隐藏文件、设备名或跨目录路径")
+                "Hidden files, device names and directory traversal are unsupported")
         p = p / part
         require(not p.is_symlink() and not getattr(p, "is_junction", lambda: False)(),
-                "图片路径不能经过链接")
+                "Image paths cannot pass through links")
     fmt = KINDS.get(p.suffix.lower())
-    require(fmt, "只接受 JPEG、PNG、WebP")
-    require(root in p.resolve(strict=True).parents, "图片超出 CSV 目录")
+    require(fmt, "Use JPEG, PNG or WebP")
+    require(root in p.resolve(strict=True).parents, "Image outside the CSV folder")
     info = p.lstat()
-    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "请使用常规图片副本")
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "Use a regular image copy")
     limit = min(IMAGE_LIMIT, budget)
-    require(0 < info.st_size <= limit, "单图或累计图片体积超限")
+    require(0 < info.st_size <= limit, "Individual or total image size exceeds the limit")
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
     with os.fdopen(os.open(p, flags), "rb") as f:
         now = os.fstat(f.fileno())
-        require(os.path.samestat(info, now) and stat.S_ISREG(now.st_mode), "文件在读取期间改变")
+        require(os.path.samestat(info, now) and stat.S_ISREG(now.st_mode), "File changed during reading")
         data = f.read(limit + 1)
     require(len(data) == info.st_size)
     w, h, raw = {"jpeg": jpeg, "png": png, "webp": webp}[fmt](data)
@@ -246,33 +246,33 @@ def read_still(root, name, budget):
 def collect(path):
     path = Path(path)
     require(path.is_file() and not path.is_symlink() and path.suffix.lower() == ".csv",
-            "请选择常规 CSV 文件")
+            "Choose a regular CSV file")
     with path.open("rb") as stream:
         raw = stream.read(MIB + 1)
-    require(len(raw) <= MIB, "CSV 超过 1 MiB")
+    require(len(raw) <= MIB, "CSV exceeds 1 MiB")
     root = path.resolve().parent
     reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
     header = next(reader, [])
     require(len(set(header)) == len(header) and set(header) in (set(FIELDS), set(FIELDS) | {"route"}),
-            "表头需匹配模板，route 列可省略")
+            "Use the template header. The route column is optional")
     rows, images, lookup, content, seen = [], [], {}, {}, set()
     budget = TOTAL_LIMIT
     for values in reader:
         if not values:
             continue
-        label = f"CSV 第 {reader.line_num} 行"
-        require(len(rows) < ROW_LIMIT and len(values) == len(header), label + " 行数或列数不符")
+        label = f"CSV row {reader.line_num}"
+        require(len(rows) < ROW_LIMIT and len(values) == len(header), label + " has an invalid row or column count")
         row = {name: v.strip() for name, v in zip(header, values)}
         route = row.setdefault("route", "")
-        require(all(len(v) <= 800 and "\x00" not in v for v in row.values()), label + " 内容过长或异常")
+        require(all(len(v) <= 800 and "\x00" not in v for v in row.values()), label + " contains invalid or oversized values")
         require(row["station"] and row["title"] and len(row["station"]) <= 48 and
-                len(route) <= 80 and len(row["title"]) <= 160, label + " 站号、路线或标题有误")
+                len(route) <= 80 and len(row["title"]) <= 160, label + " has an invalid station, route or title")
         key = (route, row["station"])
-        require(key not in seen, label + " 同一路线站号重复")
+        require(key not in seen, label + " duplicates a station on the same route")
         seen.add(key)
         stamps = row["time"]
         require(not stamps or re.fullmatch(r"(?:\d{1,3}:)?\d{1,3}:[0-5]\d(?:\.\d{1,3})?", stamps),
-                label + " 请使用分秒或时分秒，可带三位毫秒")
+                label + " needs minutes and seconds or hours, minutes and seconds with up to three fractional digits")
         slots = {}
         for field in STAGES:
             name = row.pop(field)
@@ -282,8 +282,8 @@ def collect(path):
                 try:
                     used, image = read_still(root, name, budget)
                 except (OSError, ValueError, struct.error, zlib.error, RuntimeError) as exc:
-                    why = str(exc) if isinstance(exc, ValueError) else "无法读取或解码图片"
-                    raise ValueError(f"{label}，{field} 列，{why}") from None
+                    why = str(exc) if isinstance(exc, ValueError) else "Cannot read or decode image"
+                    raise ValueError(f"{label}, column {field}. {why}") from None
                 budget -= used
                 signature = hashlib.sha256(image["url"].encode("ascii")).digest()
                 if signature not in content:
@@ -291,20 +291,20 @@ def collect(path):
                     images.append(image)
                 lookup[name] = content[signature]
             slots[field] = lookup[name]
-        require(slots, label + " 至少需要一张图")
+        require(slots, label + " needs at least one image")
         require("real" not in slots or all(value != slots["real"] for k, value in slots.items()
-                                         if k != "real"), label + " 实拍图与渲染图重复")
+                                         if k != "real"), label + " uses a duplicate image for the onboard and render slots")
         row["slots"] = slots
         rows.append(row)
-    require(rows, "CSV 中没有站位")
+    require(rows, "CSV has no stations")
     return {"rows": rows, "images": images}
 
 
 PAGE = """<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'sha256-@@HASH@@'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>赛道审片 · 本地对照</title>
+<title>Circuit review · Local comparison</title>
 <style>
 :root{color-scheme:dark;--bg:#101415;--fg:#e9efee;--muted:#aec2c2;--line:#314144;--key:#bcebc6;--accent:#ffcc8a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
@@ -339,21 +339,21 @@ footer{margin-top:8px}#fail{color:var(--accent);font-weight:600}dialog{max-width
 footer{gap:4px}.controls{align-items:start}.captions{font-size:12px}.group{gap:5px}#note{font-size:14px}}
 </style></head><body>
 <main>
-<header><div class="brand">赛道审片　/　本地对照</div>
-<div class="group"><select id="route" aria-label="路线筛选"></select><select id="jump" aria-label="跳转站位"></select></div></header>
-<noscript>此离线看板需要浏览器启用 JavaScript。</noscript>
-<div class="row"><div id="titleWrap" aria-live="polite"><span id="stamp"></span><h1 id="title">载入站位</h1></div>
-<div class="group"><button type="button" id="prev" aria-label="上一站">←</button><span id="counter"></span><button id="next" aria-label="下一站">→</button></div></div>
+<header><div class="brand">Circuit review / Local comparison</div>
+<div class="group"><select id="route" aria-label="Filter routes"></select><select id="jump" aria-label="Go to station"></select></div></header>
+<noscript>Enable JavaScript to use this offline board.</noscript>
+<div class="row"><div id="titleWrap" aria-live="polite"><span id="stamp"></span><h1 id="title">Loading station</h1></div>
+<div class="group"><button type="button" id="prev" aria-label="Previous station">←</button><span id="counter"></span><button id="next" aria-label="Next station">→</button></div></div>
 <div class="controls"><div class="group">
-<select id="left" aria-label="左图"></select><button id="swap" aria-label="交换左右图">⇄</button><select id="right" aria-label="右图"></select></div>
-<div class="group"><button id="pair">并排</button><button id="wipe">拉帘</button><button id="first">左图原寸</button><button id="second">右图原寸</button></div></div>
+<select id="left" aria-label="Left image"></select><button id="swap" aria-label="Swap images">⇄</button><select id="right" aria-label="Right image"></select></div>
+<div class="group"><button id="pair">Side by side</button><button id="wipe">Wipe</button><button id="first">Left 1:1</button><button id="second">Right 1:1</button></div></div>
 <p id="message"></p><p id="fail" role="alert" hidden></p>
 <div id="canvas"></div>
 <section id="swipe" hidden><div class="captions"><span class="left" id="capL"></span><span class="right" id="capR"></span></div>
-<div id="stack"></div><input aria-label="左右分界" type="range" id="split" min="0" max="100" value="50"></section>
+<div id="stack"></div><input aria-label="Comparison divider" type="range" id="split" min="0" max="100" value="50"></section>
 <div id="note" hidden></div>
-<nav aria-label="全圈站位"><div id="rail"></div></nav>
-<footer><span>← → 换站　Home / End 首尾　W 拉帘　X 交换　Esc 返回并排</span><span>离线文件含内嵌图片，仅供私下审片</span></footer>
+<nav aria-label="Lap stations"><div id="rail"></div></nav>
+<footer><span>← → Station · Home / End First or last · W Wipe · X Swap · Esc Side by side</span><span>Private review only. This offline file contains embedded images.</span></footer>
 </main>
 <script type="application/json" id="payload">@@DATA@@</script><script>@@CODE@@</script>
 </body></html>
@@ -363,7 +363,7 @@ JS = r"""
 "use strict";
 const $ = id => document.getElementById(id);
 const {rows,images} = JSON.parse($("payload").textContent);
-const labels={real:"实拍",clay:"白模",old:"旧版渲染",new:"新版渲染"};
+const labels={real:"Onboard",clay:"Clay",old:"Earlier render",new:"Revised render"};
 const keys=Object.keys(labels);
 let visible=rows, ix=0, l="", r="", mode="pair", epoch=0;
 const option=(id,title,value) => $(id).add(new Option(title,value));
@@ -371,8 +371,8 @@ const available=k => Object.prototype.hasOwnProperty.call(visible[ix].slots,k);
 const picture=k => images[visible[ix].slots[k]];
 function routes(){
   const routes=[...new Set(rows.map(row=>row.route))];
-  option("route","全部路线","");
-  routes.forEach((route,index)=>option("route",route||"未分组",String(index)));
+  option("route","All routes","");
+  routes.forEach((route,index)=>option("route",route||"Ungrouped",String(index)));
   $("route").hidden=routes.length===1 && !routes[0];
   $("route").onchange=()=>{
     const v=$("route").value;
@@ -405,7 +405,7 @@ function go(i){
   ["left","right"].forEach(id=>{
     $(id).replaceChildren();
     keys.forEach(k=>{
-      option(id,labels[k]+(available(k)?"":" · 缺图"),k);
+      option(id,labels[k]+(available(k)?"":" · missing"),k);
       $(id).lastElementChild.disabled=!available(k);
     });
   });
@@ -423,7 +423,7 @@ function photo(k){
   };
   function error(){
     if(request!==epoch)return;
-    $("fail").hidden=false; $("fail").textContent=labels[k]+" 无法按记录尺寸解码，请重新导出这张静帧。";
+    $("fail").hidden=false; $("fail").textContent=labels[k]+" Image cannot be decoded at the recorded size. Export a new still.";
     $("wipe").disabled=true;
     if(mode==="wipe")$("swipe").hidden=true;
   }
@@ -447,9 +447,9 @@ function render(){
   if((mode==="wipe"&&!matched)||(mode==="second"&&!b))mode="pair";
   ["pair","wipe","first","second"].forEach(id=>$(id).setAttribute("aria-pressed",String(id===mode)));
   const missing=keys.filter(k=>!available(k)).map(k=>labels[k]);
-  const msg=(!b?"单图查看":!matched?"宽高比不同，拉帘已停用":mode==="wipe"?"拖动画面或滑块检查边缘，先确认机位与裁切一致":
-    mode==="pair"?"等宽显示，保留各图比例":"按原始像素显示，可滚动查看局部");
-  $("message").textContent=[msg,missing.length?"缺图 · "+missing.join("、"):""].filter(Boolean).join("　/　");
+  const msg=(!b?"Single image":!matched?"Aspect ratios differ. Wipe disabled.":mode==="wipe"?"Drag the image or slider to inspect edges. Check framing and crop first.":
+    mode==="pair"?"Equal widths with original aspect ratios":"Actual pixels. Scroll to inspect details");
+  $("message").textContent=[msg,missing.length?"Missing · "+missing.join(", "):""].filter(Boolean).join(" / ");
   $("canvas").replaceChildren(); $("stack").replaceChildren();
   $("swipe").hidden=mode!=="wipe"; $("canvas").hidden=mode==="wipe";
   document.documentElement.style.setProperty("--max",(68*a.w/a.h)+"vh");
@@ -496,17 +496,61 @@ routes();
 """
 
 
-def build(source, output):
+# Delimit complete strings and localize the fixed templates before any CSV data is inserted.
+ZH_LABELS = {
+    '"en"': '"zh-CN"',
+    '>Circuit review · Local comparison<': '>赛道审片 · 本地对照<',
+    '>Circuit review / Local comparison<': '>赛道审片 / 本地对照<',
+    '"Filter routes"': '"路线筛选"',
+    '"Go to station"': '"跳转站位"',
+    '>Enable JavaScript to use this offline board.<': '>此离线看板需要浏览器启用 JavaScript。<',
+    '>Loading station<': '>载入站位<',
+    '"Previous station"': '"上一站"',
+    '"Next station"': '"下一站"',
+    '"Left image"': '"左图"',
+    '"Swap images"': '"交换左右图"',
+    '"Right image"': '"右图"',
+    '>Side by side<': '>并排<',
+    '>Wipe<': '>拉帘<',
+    '>Left 1:1<': '>左图原寸<',
+    '>Right 1:1<': '>右图原寸<',
+    '"Comparison divider"': '"左右分界"',
+    '"Lap stations"': '"全圈站位"',
+    '>← → Station · Home / End First or last · W Wipe · X Swap · Esc Side by side<': '>← → 换站\u3000Home / End 首尾\u3000W 拉帘\u3000X 交换\u3000Esc 返回并排<',
+    '>Private review only. This offline file contains embedded images.<': '>离线文件含内嵌图片，仅供私下审片<',
+    '"Onboard"': '"实拍"',
+    '"Clay"': '"白模"',
+    '"Earlier render"': '"旧版渲染"',
+    '"Revised render"': '"新版渲染"',
+    '"All routes"': '"全部路线"',
+    '"Ungrouped"': '"未分组"',
+    '" · missing"': '" · 缺图"',
+    '" Image cannot be decoded at the recorded size. Export a new still."': '" 无法按记录尺寸解码，请重新导出这张静帧。"',
+    '"Single image"': '"单图查看"',
+    '"Aspect ratios differ. Wipe disabled."': '"宽高比不同，拉帘已停用"',
+    '"Drag the image or slider to inspect edges. Check framing and crop first."': '"拖动画面或滑块检查边缘，先确认机位与裁切一致"',
+    '"Equal widths with original aspect ratios"': '"等宽显示，保留各图比例"',
+    '"Actual pixels. Scroll to inspect details"': '"按原始像素显示，可滚动查看局部"',
+    '"Missing · "': '"缺图 · "',
+    '", "': '"、"',
+}
+
+
+def build(source, output, *, zh=False):
+    page, js = PAGE, JS
+    if zh:
+        for en, label in ZH_LABELS.items():
+            page, js = page.replace(en, label), js.replace(en, label)
     output = Path(output)
-    require(output.suffix.lower() == ".html", "输出文件名应以 .html 结尾")
-    require(not output.is_symlink() and not output.exists(), "请换一个新文件名，已有输出不会覆盖")
+    require(output.suffix.lower() == ".html", "Output filename must end in .html")
+    require(not output.is_symlink() and not output.exists(), "Choose a new filename. Existing output will be preserved")
     data = collect(source)
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     for char in "<>&\u2028\u2029":
         payload = payload.replace(char, "\\u%04x" % ord(char))
-    pin = base64.b64encode(hashlib.sha256(JS.encode("utf-8")).digest()).decode("ascii")
+    pin = base64.b64encode(hashlib.sha256(js.encode("utf-8")).digest()).decode("ascii")
     # Insert untrusted content last. Encoding '<' prevents closing the inert JSON block.
-    prefix, suffix = PAGE.replace("@@HASH@@", pin).replace("@@CODE@@", JS).split("@@DATA@@")
+    prefix, suffix = page.replace("@@HASH@@", pin).replace("@@CODE@@", js).split("@@DATA@@")
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("x", encoding="utf-8", newline="\n") as handle:
         handle.writelines([prefix, payload, suffix])
@@ -514,15 +558,16 @@ def build(source, output):
 
 
 def main():
-    p = argparse.ArgumentParser(description="从本地静帧生成私用离线审片页")
+    p = argparse.ArgumentParser(description="Build a private offline review board from local stills")
     p.add_argument("csv", type=Path)
     p.add_argument("--out", required=True, type=Path)
+    p.add_argument("--zh", action="store_true", help="Use Simplified Chinese for board controls")
     a = p.parse_args()
     try:
-        n, k = build(a.csv, a.out)
+        n, k = build(a.csv, a.out, zh=a.zh)
     except (ValueError, OSError, csv.Error) as exc:
         p.error(str(exc))
-    print(f"已生成离线审片页，共 {n} 个站位、{k} 张图。文件内含图片和备注，请私下保存。")
+    print(f"Created an offline board with {n} stations and {k} images. Keep this file private. It includes images and notes.")
 
 
 if __name__ == "__main__":

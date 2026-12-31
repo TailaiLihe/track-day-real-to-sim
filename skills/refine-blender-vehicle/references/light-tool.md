@@ -1,38 +1,40 @@
 <!-- Copyright (c) 2026 Tailai Lihe | SPDX-License-Identifier: MIT -->
-# 换一个光位，车上哪里变亮了？
+# Where does the car get brighter when the light moves?
 
-在包根目录运行 [measure_light.py](../scripts/measure_light.py)。使用装有 `numpy` 和 `opencv-python-headless` 的 Python 3 环境，无需启动 Blender。脚本只读 PNG，向终端输出 CSV。
+[Chinese edition](light-tool.zh-CN.md)
+
+Run [measure_light.py](../scripts/measure_light.py) from the skill root with Python 3, `numpy` and `opencv-python-headless`. Blender can stay closed. The script reads PNGs and prints CSV.
 
 ```sh
 python3 scripts/measure_light.py
 ```
 
-## 先看两组对照
+## Start with two comparisons
 
-下表取自随包的三张同机位渲染试片，依次为 [偏前光](../assets/case/sun-front.png)、[侧光](../assets/case/sun-side.png)、[侧光关闭局部磨耗](../assets/case/sun-clean.png)。数值为区域内显示灰度的中位数，范围 0–255。
+The three matched renders are [front-biased light](../assets/case/sun-front.png), [side light](../assets/case/sun-side.png) and [side light with local wear off](../assets/case/sun-clean.png). Values are the median display gray within each region, from 0–255.
 
-*159 试片 © Tailai Lihe，仅随教程展示。[来源与许可](../NOTICE.md)*
+*No. 159 tests © Tailai Lihe, for display with this tutorial only. [Sources and terms](../NOTICE.md)*
 
-| 测区 | 左、上、右、下（px） | 偏前光 | 侧光 | 侧光关磨耗 |
+| Region | Left, top, right, bottom (px) | Front | Side | Side, wear off |
 |---|---|---:|---:|---:|
-| lip 车标下亮带 | 827, 394, 883, 405 | 221.43028 | 152.56117 | 152.56712 |
-| nose 车鼻上方 | 865, 366, 900, 382 | 175.82809 | 147.03146 | 147.02914 |
-| bumper 灯下包围 | 725, 409, 778, 419 | 194.05702 | 177.94055 | 177.93985 |
-| door 车门凹面 | 436, 364, 456, 392 | 83.38496 | 138.23885 | 138.20879 |
-| rim 轮圈 | 544, 397, 567, 472 | 62.07708 | 113.34167 | 113.33759 |
-| winglet 前铲端板 | 582, 490, 597, 509 | 35.09960 | 70.50801 | 36.48608 |
+| lip · stripe below badge | 827, 394, 883, 405 | 221.43028 | 152.56117 | 152.56712 |
+| nose · upper nose | 865, 366, 900, 382 | 175.82809 | 147.03146 | 147.02914 |
+| bumper · below lamp | 725, 409, 778, 419 | 194.05702 | 177.94055 | 177.93985 |
+| door · recess | 436, 364, 456, 392 | 83.38496 | 138.23885 | 138.20879 |
+| rim · wheel | 544, 397, 567, 472 | 62.07708 | 113.34167 | 113.33759 |
+| winglet · splitter endplate | 582, 490, 597, 509 | 35.09960 | 70.50801 | 36.48608 |
 
-先比较前两列。改侧光后，车标下亮带降了约 69，车门凹面升了约 55。若想保住车门的明暗层次，先检查光向，再决定是否改漆。再比较后两列。关掉局部磨耗后，前铲端板降了约 34，其余五区的变化都小于 0.04。要排查端板过亮，可以先查看磨耗遮罩。
+Compare the first two readings. Side light drops the badge stripe by about 69 and lifts the door recess by 55. To preserve door form, check light direction before paint. Compare the last two. Turning off local wear drops the endplate by about 34. All other changes are below 0.04. For a bright endplate, check the wear mask first.
 
-## 换成自己的试片
+## Use your own tests
 
-固定相机、车姿、曝光、色彩管理和采样设置。每次只改一项，按比较顺序传入各张图。先在原图上选定同一块表面，避开会混入背景的轮廓线。
+Lock camera, pose, exposure, color management and sampling. Vary one thing and pass images in comparison order. Choose the same surface patch in each original. Avoid silhouettes that include the background.
 
 ```sh
 python3 scripts/measure_light.py before.png after.png \
-  --roi 门板 436 364 456 392 --roi 端板 582 490 597 509
+  --roi door 436 364 456 392 --roi winglet 582 490 597 509
 ```
 
-- 输入须为每通道 16 位的 RGB PNG，不能带透明通道。默认六区要求 1280 × 720。指定 `--roi` 会替换全部默认测区，可换分辨率，同批图片尺寸须相同。工具不会自动配准或缩放。
-- 每个 `--roi` 后写唯一名称和四个整数。左上角为 (0, 0)，向右、向下递增，含左上、不含右下。例中的门板覆盖 20 × 28 像素。空框、越界或无效图片都会使整次测量停止。
-- 每个像素先将 RGB 各通道除以 257，保留小数，再算 `0.299 R + 0.587 G + 0.114 B`，最后对区域内所有像素取中位数。通道值和逐项累加结果用单精度保存。五位小数便于核对脚本，判断微小差异时还需复查渲染噪声。这个读数无法换算现场照度，也无法反推出漆面反射率。
+- Supply 16-bit-per-channel RGB PNGs without alpha. Default regions require 1280 × 720. Specifying `--roi` replaces all six defaults and allows another resolution. Match dimensions within a batch. The tool never registers or resizes inputs.
+- After each `--roi` enter a unique name and four integers. Coordinates grow right and down from (0, 0). Include the upper left and exclude the lower right. The door example spans 20 × 28 pixels. Empty or out-of-bounds rectangles and invalid images stop the whole run.
+- Divide each RGB channel by 257 without rounding. Compute `0.299 R + 0.587 G + 0.114 B` for each pixel, then take the region median. Channel values and successive sums use single precision. Five decimals support script checks. Consider render noise before interpreting tiny differences. The result cannot recover illuminance or paint reflectance.

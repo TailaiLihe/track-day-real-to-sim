@@ -1,76 +1,78 @@
-# 09　导演镜头怎么拍
+# 09 · Directing a lap replay
 
-第一次剪赛道回放，可以只做三件事。**先给参照，再看动作，最后交代它的结果。** 下面把一次反打、一段大弯和两种压肩拆开。调机位时先关景深与运动模糊，让观众能认出轮胎朝哪里、车身朝哪里、车又往哪里走。
+[Chinese edition](09-director.zh-CN.md)
 
-![入弯前左前胎越过锯齿肩。Sonoma 白模 F1808，25 mm，约 75.292 秒。](../assets/stills/f1808.jpg)
+For a first edit, keep the sequence simple. **Establish a reference, show the action, then show what changed.** This chapter breaks down a steering correction, a long turn and two kinds of kerb contact. Disable depth of field and motion blur while framing. Viewers should be able to tell where the wheels point, where the body points and where the car travels.
 
-图中车头已经出框，轮胎接地点、翼子板与路缘却都在画面里。这个构图适合回答“哪只轮子压了多深”。如果想判断整车过弯路线，再漂亮的轮胎特写也不够。
+![The left front crosses a serrated kerb on entry. Sonoma clay F1808, 25 mm, about 75.292 seconds.](../assets/stills/f1808.jpg)
 
-[翻看 33 段镜头](../index.html) · [下载镜头表](../assets/shot-list.csv) · [查看可执行的练习计划](../assets/try-shots.json) · [播放练习片](../assets/practice.mp4)
+The nose has left the frame, yet you can still see the contact patch, fender and kerb. This composition answers which wheel made contact and how far it crossed. To read the whole line through the turn, pull back.
 
-## 先分清两套素材
+[Browse 33 intervals](../index.html) · [Download the shot list](../assets/shot-list.csv) · [Open the runnable practice plan](../assets/try-shots.json) · [Play the practice film](../assets/practice.mp4)
 
-| 项目 | Sonoma 白模案例 | 可重跑的虚构练习 |
+## Two sets of material
+
+| Item | Sonoma clay case | Reproducible fictional exercise |
 |---|---|---|
-| 画面 | 37 张导演帧，另有 2 张前摄帧 | Blender 从零创建几何、车、光和相机 |
-| 时间 | 98.980 s，24 fps，F0001–2376，33 段 | 12 s，24 fps，F0001–0288，7 段 |
-| 输出 | 导演帧为 1280×720，中央 1280×640 有效画面，上下各 40 px 黑边 | 1280×720 全画幅，前摄演示 640×360 |
-| 用法 | `shot-list.csv` 记录已拍镜头的取景与剪辑动机 | `try-shots.json` 可直接交给 `director.py` |
+| Images | 37 director frames and 2 onboard frames | Blender builds geometry, car, lights and cameras from scratch |
+| Timing | 98.980 s, 24 fps, F0001–2376, 33 intervals | 12 s, 24 fps, F0001–0288, 7 intervals |
+| Output | 1280×720 director frames, active 1280×640 image and 40 px bars above and below | Full 1280×720, front-camera demo at 640×360 |
+| Use | `shot-list.csv` records framing and editorial intent for the completed shots | Pass `try-shots.json` directly to `director.py` |
 
-Sonoma 的导演静帧取自实际的实时白模预演。预演用 Metal 绘制简化材质，用多个曝光子样本表现动态，机位与 Blender 共用同一份规划。表内 f 值是摄影设定，静帧不能证明已启用光学景深。两张引擎盖图来自较早的前摄校核，避免把不同版本当成精确的逐帧图像差。练习片使用 Blender Cycles、4 采样、景深和运动模糊，音轨完全合成，仅供检查动作顺序和机位。在自己的录像上复现时，读者需自备车辆和赛道模型。
+The Sonoma director stills come from the real-time clay preview. Metal drew simplified materials with multiple exposure subsamples for motion. The camera plan was shared with Blender. The f-numbers are camera settings. The stills alone cannot confirm optical depth of field. Two hood views came from an earlier camera check, so avoid pixel-level comparisons across revisions. The practice film uses Blender Cycles with four samples, depth of field, motion blur and fully synthesized audio. Use it to check sequence and angles. For your own replay supply vehicle and circuit models.
 
-## 用同一条动作时间线剪片
+## Edit against a single motion timeline
 
-把 `motion.csv`、`report.json`、`contacts.csv` 放在一起。先把事件的发生、峰值、结束标出。每段选一个主要问题。以下四个问题往往需要不同视角。
+Keep `motion.csv`, `report.json` and `contacts.csv` together. Mark event onset, peak and end first. Give each shot a primary question. These four questions often call for different viewpoints.
 
-| 观众要看什么 | 机位选择 | 需要同时看见 | 不合格时先改什么 |
+| What should viewers see? | Camera | Include in frame | First adjustment |
 |---|---|---|---|
-| 从哪条线刹入大弯 | 高位固定朝向 | 入弯线、弯心、出弯路 | 提高相机，留行驶空间 |
-| 什么时间刹车 | 车后四分之三 | 路面、尾灯、车身姿态 | 把切入点提前到压力上升前 |
-| 车手有没有反打 | 右前翼子板 | 轮缘、翼子板边和移动的地面 | 检查挂点与转向轴 |
-| 哪只轮子压上了什么 | 低位斜侧面，再给远景 | 接地点、路缘内外边及另一只轮 | 检查胎宽覆盖和遮挡 |
+| Which line leads into braking? | High, fixed orientation | Approach, apex and exit | Raise the camera and leave room ahead |
+| When does braking start? | Rear three-quarter | Road, tail lamps and body attitude | Cut in before pressure rises |
+| Did the driver countersteer? | Right front fender | Rim edge, fender edge and moving ground | Check mount and steering axis |
+| Which tire crossed which surface? | Low oblique side, then a wide view | Contact patch, both kerb edges and the other wheel | Check tread coverage and occlusion |
 
-每一格都有物理时间。`t=(F−1)/fps`，整数 `in`、`out` 两头都含，时长为 `(out−in+1)/fps`。如想在某个动作发生后才切，取 `1+ceil(t·fps)`。检查峰值画面可取最近整数帧。制片表里已经有实际的整数切点时不要再取整。Sonoma 末段的 `stop_s` 截在计时边界 98.980 s，最后一帧只有约 21.67 ms 有效驾驶时间。
+Every frame has a physical time. For `t=(F−1)/fps`, integer `in` and `out` are inclusive and duration is `(out−in+1)/fps`. To cut only after an event begins use `1+ceil(t·fps)`. Use the nearest integer frame to inspect a peak. Preserve actual integer cuts already in a production sheet. The last Sonoma `stop_s` ends at the timing boundary of 98.980 s, with only about 21.67 ms of driving in the last frame.
 
-案例的输出表用行序编号。第 14、16 段是同一台俯跟相机在插入特写前后的两个可见区间。第 18、19 段属于一条连续下降轨迹。**33 段不等于 33 次换机。** 所有车辆关键帧和发动机相位贯穿全程。每次切镜只换视点、取景、曝光与听点。
+The case sheet numbers intervals by row. Rows 14 and 16 are two visible stretches of the same high chase around an insert. Rows 18 and 19 share a continuous descent. **33 visible intervals can share camera moves.** Vehicle keys and engine phase continue throughout. Each cut changes only viewpoint, framing, exposure and listener.
 
-## 先把镜头放到正确的坐标系
+## Camera coordinate frames
 
-用米，车体 +X 向前、+Y 向左、+Z 向上。`eye` 是光心，`aim` 是要看的点。两者相减决定光轴，焦距决定能装下多少画面。先在车静止时调一次，再让车走起来。如果只有轮胎在画面里而翼子板不动也看不见，观众很难区分转向与自转。
+Use meters and vehicle axes +X forward, +Y left and +Z up. `eye` is the optical center and `aim` the target. Their difference determines the optical axis. Focal length determines coverage. Frame a stationary car first, then drive it. Without the fender as a reference, a tire filling the screen makes it hard to distinguish steering from spin.
 
-| 模式 | 相机位置用哪个坐标系 | 为什么要这样放 |
+| Mode | Position reference | Why it works |
 |---|---|---|
-| `mount` 随车身 | Sprung 局部，眼点和瞄点都带车身俯仰和侧倾 | 支架随车，车轮相对翼子板改变方向 |
-| `track` 跟车 | 每帧车体基准点与水平航向，保持世界竖直 | 机位随车走，又能看见车身自己的晃动 |
-| `pass` 路旁 | 锁定通过帧 anchor 的原点和航向，眼点在这条固定滑轨上走，瞄点继续追车 | 背景提供真实速度参照。令两端 eye 相同即可定机摇摄 |
-| `top` 垂直俯拍 | 光轴固定 −Z，画面上方向在世界系固定，按画面位置和相对高度反推光心 | 车在画面中转，弯的形状保持稳定 |
-| `flight` 高位跟随 | 由行进方向和一部分固定航向构建，单独平滑相机轨迹 | 适合展示长弧。用 span 让主镜头在轮胎特写期间继续运动 |
+| `mount` on the body | Sprung local space. Eye and target share pitch and roll | The mount moves with the body while the wheel steers against the fender |
+| `track` chase | Current vehicle origin and horizontal heading with world up | The camera follows while body movement remains visible |
+| `pass` trackside | Freeze origin and heading at the anchor frame. Slide the eye along this fixed rail while the target follows | Scenery gives a speed reference. Use identical eye endpoints for a stationary pan |
+| `top` overhead | Fixed −Z axis and world-space screen up. Derive the eye from screen position and relative height | The car rotates in view and the turn keeps its shape |
+| `flight` high chase | Combine travel direction with a partly fixed heading. Smooth camera motion separately | Show a long arc. Use span to keep the main shot moving behind a wheel insert |
 
-相机局部 −Z 看向目标，+Y 朝画面上方。给定前向 f、上方向提示 h，右方 `r=normalize(f×h)`，上方 `u=r×f`，旋转矩阵用列 `[r,u,−f]`。俯拍时 f 与世界 Z 平行，所以必须另取水平的 h。相邻四元数点积为负时翻转后一项的符号，避免插值绕远。欧拉自转保留展开的轮速相位。
+The camera looks along local −Z with +Y up on screen. For forward f and up hint h, right is `r=normalize(f×h)`, up is `u=r×f` and the rotation matrix has columns `[r,u,−f]`. Directly overhead, f is parallel to world Z, so choose a horizontal h. If neighboring quaternions have a negative dot product, negate the second to interpolate along the shorter arc. Preserve unwrapped wheel phase for Euler spin.
 
-### 先试两张图确定视角
+### Try two frames to choose an angle
 
-![坡顶长焦摇摄，F0230。让两只车轮与路肩留在同一条视线上。](../assets/stills/f0230.jpg)
+![Telephoto pan at the crest, F0230. Keep both wheels and the kerb on the same line of sight.](../assets/stills/f0230.jpg)
 
-**路旁摇摄。** 以 T2 为例，F0194–0268，焦距 77 mm，f/4.5，快门 0.43 帧。选 t=9.54 s 车从机位前方经过的姿态作滑轨基准，车右侧约 18–19 m，相机沿赛道方向移动约 10.2 m。通过瞬间视线几乎横穿赛道，正好看清轮胎与平肩的关系。进入画面的车头和离开时的车尾也要检查。
+**Trackside pan.** For T2, F0194–0268 uses 77 mm, f/4.5 and a 0.43-frame shutter. Anchor the rail to the passing pose at t=9.54 s, roughly 18–19 m to the right. Move the camera about 10.2 m along the circuit. At the pass the view runs almost across the road, revealing tire contact on the flat kerb. Check the nose entering and the tail leaving frame too.
 
-![T4 前的后车视角，F0535。尾灯亮起时还看得见制动区的坡度。](../assets/stills/f0535.jpg)
+![Rear chase before T4, F0535. The grade in the braking zone stays visible as the lamps light.](../assets/stills/f0535.jpg)
 
-**跟车看制动。** F0498–0577，53 mm，f/3.8，快门 0.63 帧。相机从后方偏左向偏右靠近，同时降低高度。F0535 为 22.250 s，案例邻近的制动压力约 12.85 bar。先看灯从暗到亮，再核对点头、压力释放和尾灯熄灭。这个案例的刹车灯用压力迟滞生成开关，换数据时优先核对实测开关。视觉点头跟随纵向加速度，尖啸由独立音效门控制。三者允许在不同时间发生。
+**Follow braking.** For F0498–0577 use 53 mm, f/3.8 and a 0.63-frame shutter. Approach from rear left toward rear right while descending. F0535 is 22.250 s with brake pressure near 12.85 bar. Watch the lamps illuminate, then check nose dive, pressure release and lights out. The case uses pressure hysteresis to drive lamps. For new data prefer a measured switch when available. Visual dive follows longitudinal acceleration and a separate sound gate drives squeal. All three may occur at different times.
 
-## T6　把 0.42 秒的反打拍清楚
+## T6 · Show 0.42 seconds of countersteer
 
-![F0985，41.000 秒。先以 37 mm 俯跟交代左转和路缘。](../assets/stills/f0985.jpg)
+![F0985, 41.000 seconds. A 37 mm high chase establishes the left turn and road edge.](../assets/stills/f0985.jpg)
 
-先让观众记住左弯。随后在 F0998 切入右前轮，到 F1038 才退出，共 41 帧、约 1.71 s。真正符合反号判据的时间只有约 0.42 s，按 24 fps 约 10 帧。多留的时间要让观众先认出正常轮向，再看到回正。
+Give viewers time to recognize the left turn. Cut to the right front at F0998 and stay through F1038 for 41 frames, about 1.71 s. The opposite-sign condition lasts only about 0.42 s, roughly 10 frames at 24 fps. Use the extra time to establish normal steering and show recovery.
 
-![F1009，42.000 秒。手轮仍向左约 67.4°，先记住轮缘与翼子板的相对位置。](../assets/stills/f1009.jpg)
+![F1009, 42.000 seconds. Handwheel still about 67.4° left. Note the rim relative to the fender.](../assets/stills/f1009.jpg)
 
-![F1024，42.625 秒。最接近日志 42.620 秒的峰值，手轮约 −103°，车身横摆仍向左约 9.6°/s。](../assets/stills/f1024.jpg)
+![F1024, 42.625 seconds. Closest frame to the logged peak at 42.620 seconds. Handwheel about −103°, body still yawing left about 9.6°/s.](../assets/stills/f1024.jpg)
 
-![F1036，43.125 秒。轮向已回到接近中位。用轮胎外廓和翼子板夹角来读，忽略轮辐的虚影。](../assets/stills/f1036.jpg)
+![F1036, 43.125 seconds. Steering almost centered again. Read the tire outline against the fender and ignore spoke trails.](../assets/stills/f1036.jpg)
 
-特写相机固定在 Sprung，眼点在右前轮后方，朝前看。**不能挂在 Hub 或 Spin 上。** 相机若跟着轮子一起打方向，画面里的相对转向会被抵消。以下是以案例参考点为原点的局部偏移，适合用来理解机位。换车时，先量新车右前轮的位置，再把眼点移到轮心后方、外侧与略高处。
+Mount the insert on Sprung behind the right front wheel looking forward. **Keep it off Hub and Spin.** A camera that turns with the wheel cancels the relative steering you want to show. The local offsets below use the case reference point as origin. For a different car, measure the right front wheel first and place the eye behind, outboard and slightly above its center.
 
 ```json
 {
@@ -82,19 +84,19 @@ Sonoma 的导演静帧取自实际的实时白模预演。预演用 Metal 绘制
 }
 ```
 
-案例将手轮角除以 13，再限制在前轮 ±15°。按 −103° 算，前轮向右约 7.9°。这是动画用的有效传动比假设。虚构练习采用 14，实际项目应重新标定。光心到瞄点约 1.194 m，焦面向相机收 95 mm 后落在约 1.10 m。24 fps 下曝光时长约 20 ms。先关闭景深与模糊，检查右修的一刹那轮胎有无穿过轮拱。再开启效果。若转向被糊掉，缩短快门，保留事件的实际幅度和时间。该片段 JSON 仅是一项，完整计划必须从 F0001 覆盖到末帧。
+The case divides handwheel angle by 13 and limits the road wheels to ±15°. At −103° the front wheels point about 7.9° right. This is an assumed effective ratio for animation. The exercise uses 14. Recalibrate for your car. Eye to target is about 1.194 m. Moving focus 95 mm toward the camera places the focal plane near 1.10 m. Exposure is about 20 ms at 24 fps. Check for wheel-arch intersection at the correction with depth of field and blur disabled, then restore them. If steering becomes unreadable, shorten the shutter and preserve event magnitude and timing. The JSON snippet is one entry. A full plan must cover F0001 through the final frame.
 
-![F1063，44.250 秒。接回原来的俯跟轨迹，观察车尾和边线是否重新稳定。](../assets/stills/f1063.jpg)
+![F1063, 44.250 seconds. Rejoin the original high chase and check whether the tail settles relative to the edge line.](../assets/stills/f1063.jpg)
 
-回到原视角时，先做一条从 F0972 走到 F1079 的完整俯跟曲线。第二台相机遮住其中的 F0998–1038。若用独立片段重做，必须在原曲线的 F1039 取位置、朝向和速度。将 F0997 的旧位置复制到 F1039 会造成倒跳。对手轮、横摆与车速的证据判断见 [第 08 章](08-case.md)。
+Build a continuous high chase from F0972 through F1079 first. The second camera covers F0998–1038. If recreating the return as a separate shot, sample position, orientation and velocity at F1039 on the original curve. Copying F0997 to F1039 jumps backward. See [Chapter 08](08-case.md) for the handwheel, yaw and speed evidence.
 
-### 高位跟随怎么在插镜后接回来
+### Rejoin the high chase after an insert
 
-[同一帧的两台相机](../index.html#insertLab) · [下载插镜练习计划](../assets/flight-insert.json)
+[Two cameras at the same frame](../index.html#insertLab) · [Download the insert exercise plan](../assets/flight-insert.json)
 
-**先做一条能单独看完的俯跟镜头。** Sonoma 这段的机位按前、左、上换算后，起、中、末三个偏移约为 (−7.80, −5.70, 6.38)、(−7.45, −3.55, 6.50)、(−8.78, −1.86, 4.10) m。车尾和路缘一起留在画里。去掉特写，整段应该依然流畅。
+**Build a high chase that plays through on its own.** For Sonoma, the start, middle and end offsets in forward, left and up coordinates are approximately (−7.80, −5.70, 6.38), (−7.45, −3.55, 6.50) and (−8.78, −1.86, 4.10) m. Keep the tail and kerb in frame together. The entire move should feel smooth with the insert removed.
 
-**再让第二台相机只占据动作最清楚的时刻。** 练习用同样的机位偏移，换成虚构车和 12 秒时间轴。先跑第 01 章得到 `trial/replay.blend`，从练习根目录执行以下命令。这个备选剪法单独存在 trial-c 里，保留原先的七镜头练习。
+**Show the second camera only while it explains the action best.** The exercise applies the same offsets to a fictional car and a 12-second timeline. Generate `trial/replay.blend` in Chapter 01 and run these commands from the practice root. This alternative lives in trial-c and preserves the original seven-shot edit.
 
 ```sh
 mkdir trial-c
@@ -104,37 +106,37 @@ blender -b --factory-startup --disable-autoexec trial-c/director.blend --python-
 blender -b --factory-startup --disable-autoexec trial-c/director.blend -o "//stills/frame_####" -F JPEG -f 143,155,167
 ```
 
-| 可见帧 | 屏幕里看到的画面 | 俯跟相机此时做什么 |
+| Visible frames | On screen | High chase motion |
 |---|---|---|
-| 1–143 | 车尾与整段道路 | 从右后方逐渐移向车尾中线 |
-| 144–166 | 右前轮打方向，翼子板始终在同一侧 | 仍在原曲线上走，画面暂时隐藏 |
-| 167–288 | 回到同一俯跟，能看出车辆已经更靠近路面色块 | 从第 167 帧的机位继续下降 |
+| 1–143 | Tail and full road | Moves from right rear toward the tail centerline |
+| 144–166 | Right front steering with the fender staying on the same side | Continues along the original curve while hidden |
+| 167–288 | Return to the same chase, now closer to the colored pads | Descends from the frame 167 position |
 
-**看被遮住的那一帧。** 在练习工程的临时副本里，清除相机标记并将活动相机改为 `Lap | 01 | flight`。下面的命令只在内存里改副本，输出一张图，不会改写 blend。对照同一时刻的 `frame_0155.jpg`，小车的姿态和时间应当相同。
+**Inspect a hidden frame.** In a temporary copy, clear camera markers and set the active camera to `Lap | 01 | flight`. The command below changes only the in-memory scene and outputs one image without rewriting the blend file. Compare it with `frame_0155.jpg` at the same instant. The car pose and time should match.
 
 ```sh
 blender -b --factory-startup --disable-autoexec trial-c/director.blend --python-exit-code 16 --python-expr "import bpy; s=bpy.context.scene; s.timeline_markers.clear(); s.camera=s.objects['Lap | 01 | flight']" -o "//stills/hidden_####" -F JPEG -f 155
 ```
 
-`span=[1,288]` 是两次可见的俯跟共享的时间范围，`in/out` 决定各自何时出现在屏幕。两段复制同样的 eye、aim、ease_s 和 hold。脚本将两台俯跟相机按相同曲线完整烘焙，检查程序重开工程后逐帧比较两者的位置与方向。若故意去掉 span，两段各自在自己的时间里走完整条曲线，切回时会看见机位突然升高并退到车右侧。`top` 也能用 span 延续一条构图曲线。
+`span=[1,288]` defines the time range shared by both visible parts of the chase. `in/out` selects when each appears on screen. Copy eye, aim, ease_s and hold across both entries. The script bakes the same full curve into both cameras. The checker reopens the file and compares their positions and directions frame by frame. Omit span deliberately and each interval plays the whole move in its own time, causing the return to jump higher and back to the right. `top` can also continue a framing curve with span.
 
-`ease_s=0.24` 表示教学脚本在整条轨迹上用标准差 0.24 秒、左右各约三倍标准差的高斯窗平滑相机基准点。取水平切线，展开跨 ±180° 的方向，再按 `hold=0.085` 向整段中点的方向混入 8.5%。hold 越大，机位偏移的参考方向越稳定。瞄点仍跟着车走。这里仅调整相机，车身震动、轮速和声音时钟保持不变。真实案例还按道路坡度、横坡和构图偏移细调，练习使用简化的水平坐标。遇到发卡弯切内侧过多，先减小 ease_s 并检查相机是否越过护墙。
+`ease_s=0.24` smooths the camera reference over the entire path with a Gaussian standard deviation of 0.24 s extending about three standard deviations each way. Take the horizontal tangent, unwrap across ±180° and use `hold=0.085` to mix in 8.5% of the heading at the interval midpoint. Higher hold stabilizes the heading used for the offset. The target still follows the car. Only the camera changes. Body vibration, wheel speed and audio timing remain intact. The real case also accounts for grade, banking and framing offsets. The exercise uses a simplified horizontal frame. If a hairpin cuts too far inside, reduce ease_s and check for barrier crossings.
 
-## T7　从上空读完整个大弯
+## T7 · Read the whole turn from above
 
-![F1201，50.000 秒。车在画面右下方，留出通向岛弯的整段路面。](../assets/stills/f1201.jpg)
+![F1201, 50.000 seconds. The car sits at lower right with the full approach to the island ahead.](../assets/stills/f1201.jpg)
 
-**先定覆盖范围。** 这段从 F1192 到 F1365，共 174 帧、7.25 s。锁定 25 mm 横向 36 mm 的片门，光轴始终朝下。用世界坐标的一个固定方向做画面上方。案例取本地 +X 逆时针 64°。换场地时应让入弯和出弯都能落在画幅内，角度跟着构图选。
+**Set coverage first.** This move runs from F1192 through F1365 for 174 frames or 7.25 s. Lock a 25 mm lens on a 36 mm horizontal gate and point straight down. Fix screen up to a world direction. Here it is 64° counterclockwise from local +X. At another circuit choose the angle that lets entry and exit fit together.
 
-![F1268，52.792 秒。刹车段最后一帧，下一帧继续同一条相机轨迹。](../assets/stills/f1268.jpg)
+![F1268, 52.792 seconds. The last frame of braking. The camera continues on the same path through the next frame.](../assets/stills/f1268.jpg)
 
-![F1321，55.000 秒。到弯心时，整座岛与边界仍能提供方位。](../assets/stills/f1321.jpg)
+![F1321, 55.000 seconds. At the apex the whole island and its boundaries still provide orientation.](../assets/stills/f1321.jpg)
 
-![F1359，56.583 秒。车向画面上方离开，下降接近完成。](../assets/stills/f1359.jpg)
+![F1359, 56.583 seconds. The car exits toward the top as the descent nears its end.](../assets/stills/f1359.jpg)
 
-下表的 h 是光心与车辆基准点的垂向差。横、纵占比从有效画面左上角起算，去掉黑边。F1269 只作为连续性检查数据。数值经过舍入。
+In the table, h is the vertical separation between optical center and vehicle reference. Horizontal and vertical fractions start from the top left of the active image and exclude black bars. F1269 serves only to check continuity. Values are rounded.
 
-| 帧 | t 秒 | h 米 | 横向 | 纵向 |
+| Frame | t (s) | h (m) | Horizontal | Vertical |
 |---|---:|---:|---:|---:|
 | F1201 | 50.000 | 172.35 | 76.3% | 72.2% |
 | F1268 | 52.792 | 125.70 | 49.1% | 81.2% |
@@ -142,42 +144,42 @@ blender -b --factory-startup --disable-autoexec trial-c/director.blend --python-
 | F1321 | 55.000 | 80.71 | 40.5% | 53.3% |
 | F1359 | 56.583 | 64.32 | 50.9% | 31.5% |
 
-1. 在赛道正上方摆一台透视相机，将光轴与重力方向对齐。车辆基准点高度平面上能看到的宽度 `W=h×36/mm`，高度 `H=W×有效高/有效宽`。50 秒时约可见 248.2 m × 124.1 m。车辆太小时先检查你是否真的需要把整个大弯收进来。
-2. 设期望画面位置为 (x,y)，R 为画面右向，U 为画面上向，P 为车基准点。相机中心为 `P + Z·h + R·(0.5−x)W + U·(y−0.5)H`。跟随时固定 R、U，别用每一帧的车头作上方向。练习的 `top` 模式就按这个式子算。
-3. 案例需要更自然的独立飞行。先在 49.625、51.100、52.840、54.400、55.800、56.875 秒按上述公式放六个构图点。只对相机 XY 做自然三次样条，在世界 Z 上用 `z=z起−103·u²(3−2u)`，u 为全段归一化时间。路面本身有坡度，所以相机世界高度下降 103 m，车与光心的高差变化可以超过 103 m。
-4. F1268→1269 时，车的投影只移动了约 0.3 和 0.1 个百分点。f/7.1 和焦距仍然相同，快门从 0.61 帧转为 0.50 帧。保持飞行曲线不停顿。可以先把这一段做成一个 `top`，再换独立样条以免机位复制车身小起伏。
+1. Place a perspective camera over the circuit and align its optical axis with gravity. At the height of the vehicle reference the visible width is `W=h×36/mm` and height is `H=W×active_height/active_width`. At 50 seconds the view covers about 248.2 m × 124.1 m. If the car is too small, reconsider whether the entire turn needs to fit.
+2. For a desired screen position (x,y), screen right R, screen up U and car reference P, the camera center is `P + Z·h + R·(0.5−x)W + U·(y−0.5)H`. Keep R and U fixed as the car turns. This is the exercise's `top` calculation.
+3. For independent flight in the case, place six composition keys with that formula at 49.625, 51.100, 52.840, 54.400, 55.800 and 56.875 seconds. Fit a natural cubic spline to camera XY only. For world Z use `z=z_start−103·u²(3−2u)` where u is normalized shot time. Since the road changes elevation, the camera descends 103 m in world space and the change in separation from the car can exceed 103 m.
+4. From F1268 to F1269 the car's projected position moves only about 0.3 and 0.1 percentage points. Aperture stays at f/7.1 and focal length stays fixed. Shutter changes from 0.61 to 0.50 frames. Keep the flight continuous. Start with a single `top` and switch to an independent spline to isolate small body movements.
 
-## T10　把压肩动作和声音剪在一起
+## T10 · Cut kerb contact and sound together
 
-![F1778，74.042 秒。49 mm 的前侧回拍给出入弯前的车位。](../assets/stills/f1778.jpg)
+![F1778, 74.042 seconds. A 49 mm front three-quarter view looks back at the car's position before turn-in.](../assets/stills/f1778.jpg)
 
-前一段先看车靠近路肩。响亮锯齿肩的声音审查窗从 74.90 s 开始，比 F1801 的 75.00 s 切点还早约 0.10 s。允许声音先到，不能把轮胎接触信号挪到切点才触发。
+Show the approach first. The review window for the loud serrated kerb begins at 74.90 s, about 0.10 s before the F1801 cut at 75.00 s. Let sound lead the cut. Keep tire contact at its recorded time.
 
-![F1808，75.292 秒。低位看左前轮和前铲，锯齿的高低与方向只靠色块无法验证。](../assets/stills/f1808.jpg)
+![F1808, 75.292 seconds. A low view of the left front and splitter. Paint alone cannot establish tooth height or direction.](../assets/stills/f1808.jpg)
 
-F1801–1839 给左前胎 39 帧。眼点 `(2.72, 2.14, 0.45) → (2.22, 2.00, 0.45)` m，瞄点 `(1.02, 0.72, 0.42) → (1.34, 0.78, 0.38)` m，25 mm、f/4.8、0.51 帧快门，约 21.25 ms。案例将上方向按车身约 34%、世界约 66% 混合后正交化，既看得出车身振动，也保留一部分稳定地平线。教学 `mount` 完全随车身走。
+F1801–1839 gives the left front tire 39 frames. Eye `(2.72, 2.14, 0.45) → (2.22, 2.00, 0.45)` m, target `(1.02, 0.72, 0.42) → (1.34, 0.78, 0.38)` m, 25 mm, f/4.8 and a 0.51-frame shutter, about 21.25 ms. The case mixes roughly 34% body up and 66% world up before orthogonalization. Some horizon stability makes the body vibration readable. The exercise's `mount` follows the body completely.
 
-镜头能说明接触看起来是否合理。要报告整胎覆盖率，需按 [第 05 章](05-rig.md) 扫过轮宽与接地斑。先看左前，再看左后。轮心在红白带上仍可能有半条胎压在柏油上。车头穿过路肩时先查高度和轨迹。白模前唇的锯边也可能来自预演网格或深度冲突，需要用截面和真实网格重新量。
+Camera views show whether contact looks plausible. For full-tread coverage, sweep the tire width and footprint as in [Chapter 05](05-rig.md). Check front left, then rear left. A wheel center on the paint can leave half the tire on asphalt. If the nose intersects the kerb, check height and path first. Jagged edges on the clay lip can also come from a preview mesh or depth conflict. Remeasure on a section through the real mesh.
 
-![F1881，78.333 秒。97 mm 远侧摇摄同时看两轴，右侧凸肩只有轻微落地声。](../assets/stills/f1881.jpg)
+![F1881, 78.333 seconds. A distant 97 mm pan keeps both axles visible. The raised right kerb gives just a soft landing sound.](../assets/stills/f1881.jpg)
 
-F1840–1909 改用 97 mm、f/6.3、0.42 帧快门的远侧摇摄。右侧凸肩抬升明显，声音只在离开时轻响。这个弯最响的是前一处锯齿肩。用 `kerb_FL`、`kerb_RL` 对照第一处，再独听右侧两轨。不要因为画面近、震动大就自动加响。案例的量化对比见 [第 08 章](08-case.md)。
+F1840–1909 switches to a distant pan at 97 mm, f/6.3 and a 0.42-frame shutter. The right crest lifts the wheel visibly and produces a soft sound only at departure. The louder event is the preceding serrated kerb. Compare `kerb_FL` and `kerb_RL` there, then solo the right pair. Keep acoustic levels independent of camera proximity and visible shake. See [Chapter 08](08-case.md) for measured ratios.
 
-## 在 Blender 做自己的 7 段练习
+## In Blender, build your own seven-shot exercise
 
-先执行 [第 01 章](01-run.md) 的离线练习和两种相机生成命令，得到 `trial/replay.blend`、`trial/front.blend` 和 `trial/director.blend`。播放器中的小车由脚本直接建出，场景用两块测试垫分别表示齿肩和凸肩，便于把接触分类与声音分开验证。
+Run the offline exercise and both camera commands in [Chapter 01](01-run.md) to get `trial/replay.blend`, `trial/front.blend` and `trial/director.blend`. The script builds the car in the player. Two pads stand in for a serrated kerb and a raised crest so you can test contact classification and sound separately.
 
-| 练习帧 | 模式与焦距 | 检查动作 |
+| Practice frames | Mode and lens | Check |
 |---|---|---|
-| 1–55 | track · 36 mm | 在车前回拍，眼点逐渐靠近 |
-| 56–120 | track · 40 mm | 后方跟车，第 82 帧亮灯，第 119 帧熄灭 |
-| 121–143 | pass · 45 mm | 定在 F0132 的右侧 14 m，看背景是否稳定 |
-| 144–166 | mount · 24 mm | 看右前轮，6.52 s 反打峰值落在 F0157 与 F0158 之间 |
-| 167–190 | mount · 25 mm | 看左前轮，7.18 s 前轴踏上第一块垫，后轴随后 |
-| 191–244 | top · 25 mm | 46 m 降到 24 m，注意 9.3 秒附近第二块垫 |
-| 245–288 | track · 37 mm | 车后拉远，听距离增大后引擎变轻 |
+| 1–55 | track · 36 mm | Look back from ahead as the eye moves closer |
+| 56–120 | track · 40 mm | Follow behind. Lamps on at frame 82 and off at 119 |
+| 121–143 | pass · 45 mm | Fix the camera 14 m right of F0132. Check that the background stays stable |
+| 144–166 | mount · 24 mm | Watch the right front. Peak correction at 6.52 s falls between F0157 and F0158 |
+| 167–190 | mount · 25 mm | Watch the left front. The front axle reaches the first pad at 7.18 s and the rear follows |
+| 191–244 | top · 25 mm | Descend from 46 to 24 m. Look for the second pad around 9.3 seconds |
+| 245–288 | track · 37 mm | Pull away behind and hear the engine recede |
 
-**改一次就能看见差异。** 复制 `assets/try-shots.json`，只把第 3 段的 45 改为 70，再看 F0132。距离不变时实际覆盖宽度缩到 45/70，车在画面中约放大 1.56 倍。若画面变挤，把两端 eye 的 −14 都改为约 −21.78，保留定机。重新量遮挡与构图。变焦和后移对近景与远景的相对大小有不同影响。
+**Change one variable.** Copy `assets/try-shots.json`, change only shot 3 from 45 to 70 and inspect F0132. At equal distance the width of coverage falls to 45/70 and the car appears about 1.56 times larger. If the frame feels tight, change the −14 in both eye endpoints to about −21.78 for a fixed view. Recheck occlusion and framing. Zooming and moving back have different effects on the relative sizes of foreground and background.
 
 ```sh
 mkdir trial-b
@@ -185,15 +187,15 @@ cp trial/replay.json trial/replay.blend trial/motion.csv trial/contacts.csv tria
 cp assets/try-shots.json trial-b/shots.json
 ```
 
-![练习 F0132 · 45 mm，侧距 14 m。先看车头与车尾离画边多远。](../assets/optics/45-near.jpg)
+![Practice F0132 · 45 mm, 14 m lateral offset. Check the margins at the nose and tail.](../assets/optics/45-near.jpg)
 
-![练习 F0132 · 70 mm，侧距仍为 14 m。原地变焦，车身在画面上变大。](../assets/optics/70-near.jpg)
+![Practice F0132 · 70 mm, still 14 m away. Zooming in place enlarges the car.](../assets/optics/70-near.jpg)
 
-![练习 F0132 · 70 mm，侧距改为 21.78 m。车的大小接近第一张，对比地面虚线和车顶的投影。](../assets/optics/70-far.jpg)
+![Practice F0132 · 70 mm, now at 21.78 m. Car size is close to the first image. Compare the projected dashes and roof.](../assets/optics/70-far.jpg)
 
-这三张图是同一虚构动作的独立渲染，均关闭景深和模糊。距离按固定轨道的横向偏移量计，实际焦距与侧距分别写在机位计划里。
+These are independent renders of one fictional action with blur and depth of field off. Distance is the lateral offset from the fixed rail. The plan records focal length and offset separately.
 
-编辑完成后执行。基础工程须没有绑定旧相机的时间标记。脚本会在副本里关闭序列编辑器、合成器和局部渲染，方便先看干净画面。原文件保留。若把有外部贴图引用的场景移到其他目录，先确认相对资源仍能找到。
+Run after editing. Start from a project with no timeline markers bound to old cameras. In a copy, the script disables the sequencer, compositing and border renders for a clean view. It preserves the original file. Before relocating a scene with external textures, confirm relative asset paths will resolve.
 
 ```sh
 blender -b --factory-startup --disable-autoexec trial-b/replay.blend --python-exit-code 16 --python scripts/director.py -- trial-b --plan trial-b/shots.json
@@ -201,7 +203,7 @@ blender -b --factory-startup --disable-autoexec trial-b/director.blend --python-
 blender -b --factory-startup --disable-autoexec trial-b/director.blend -o "//stills/frame_####" -F PNG -f 121,132,143
 ```
 
-### 计划字段要怎么写
+### Write the shot plan
 
 ```json
 [
@@ -212,21 +214,21 @@ blender -b --factory-startup --disable-autoexec trial-b/director.blend -o "//sti
 ]
 ```
 
-- 第一段 in=1，下一段 in=上一段 out+1，最后一段 out=工程末帧。`camera_check.csv` 记录每段首、中、末的机位、焦距、光圈和快门，对焦距离查看 `focus_m`。这张表含本次世界坐标，真实项目应保留在本地。
-- `eye` 和 `aim` 可给起、止两个三元组，也可以在中间再插一个控制点。三点时使用等时间间距的自然三次样条。`anchor` 只对 pass 有意义，缺省取片段中间的较早整数帧。`screen` 每项为 [画面宽度占比, 从上算的高度占比, 相对车基准的高度米]，`up_deg` 从世界 +X 逆时针量到画面上方。输入角度按度数。
-- 脚本在 span 或默认的可见区间使用 `g(u)=u−0.355·sin(2πu)/(2π)`，让起止还在运动。每个镜头有独立相机与整条运动曲线前后各最多 2 帧的延伸，避免硬切被跨机位插值。整个工程首尾没有额外车身动作。更高速的运动要检查子帧，必要时增加相机采样率。
-- 眼点与瞄点的距离加 `focus_offset_m` 得对焦距离。`--dof` 才启用景深。`--blur` 设置居中快门，把曝光时间作为帧周期的比例写到场景并阶梯切换。该比例必须大于 0 且小于 1，刹车开关放在相邻曝光之间。曝光毫秒 = `1000 × shutter/fps`。先确认渲染器支持相应效果。若已有场景级动画，请在干净副本中用无模糊预览，或保留旧场景并手动处理快门。
+- Start at in=1. Each next in equals the previous out+1 and the last out equals the final scene frame. `camera_check.csv` records camera, focal length, aperture and shutter at the start, middle and end of each interval. Check `focus_m` for focus distance. Keep this table private on real projects because it contains world coordinates.
+- `eye` and `aim` each accept start and end triplets with an optional middle control. Three points use a natural cubic spline with equal time spacing. `anchor` applies only to pass and defaults to the earlier middle integer frame. Each `screen` entry is [fraction across, fraction from top, meters above vehicle reference]. Measure `up_deg` counterclockwise from world +X to screen up. Enter angles in degrees.
+- Across span or the default visible interval, the script uses `g(u)=u−0.355·sin(2πu)/(2π)` to preserve motion at both ends. Each shot gets a camera and up to two extra frames on either side of its full motion curve to avoid interpolation across cuts. There is no extra vehicle motion beyond the project boundaries. Check subframes at higher speeds and increase camera sampling if necessary.
+- Focus distance equals eye-to-target distance plus `focus_offset_m`. Enable depth of field with `--dof`. Use `--blur` for centered exposure, setting shutter as a fraction of the frame period with stepped changes in the scene. Keep it above 0 and below 1. Place brake switches between adjoining exposures. Exposure in milliseconds is `1000 × shutter/fps`. Check renderer support first. For existing scene-level animation, preview a clean copy without blur or handle shutter manually in the original scene.
 
-### 不写脚本时的操作顺序
+### Set up cameras by hand
 
-1. 先在静帧摆位。新增 Camera，透视模式，Sensor Fit 设为 Horizontal，Sensor Width 为 36 mm。先定高度、相距和背景，再调镜头毫米数。检查 Near Clip 与前铲、轮拱的最近距离，Far Clip 覆盖最远的山。
-2. 车身固定机位将 Camera 置于 Sprung 下。需要瞄点时在同一参考系设 Empty，用 Track To 让 −Z 指向它、Y 作上方。路旁机位让眼点独立，只让目标跟车。垂直机位明确设定画面上方，避免朝下时跟踪约束翻转。
-3. 在时间线上到新镜头第一帧，添加标记，选中相机并用时间线的 Bind Camera to Markers 绑定。逐台相机单独打位置、旋转、焦距与对焦距离的关键帧。用相机视角看切点前一帧、当帧、后一帧。若前后相机在切换间飞越场地，检查是否把两套位置写到了同一台相机。
-4. 简化预演时，可在实体视图按材质颜色显示，关闭叠加层，用视口动画看节奏。最终灯光交给渲染器。先出 3–5 张静帧看尺度、遮挡、曝光，再出半秒动作段验证动态模糊。
+1. Compose a still first. Add a perspective Camera with Sensor Fit set to Horizontal and Sensor Width to 36 mm. Set height, distance and background before adjusting focal length. Check Near Clip against the closest splitter and wheel arch and set Far Clip beyond the farthest hill.
+2. For a body mount parent Camera to Sprung. If you need a target, add an Empty in the same frame and use Track To with −Z aiming at it and Y up. For a trackside shot leave the eye independent and have only the target follow the car. Set screen up explicitly in a vertical shot to prevent tracking flips.
+3. Go to the first frame of the new shot, add a marker, select the camera and use Bind Camera to Markers in the timeline. Key each camera's position, rotation, focal length and focus distance independently. Inspect the previous, current and following frames in camera view. If the view flies across the circuit at the cut, check whether both sets of keys landed on one camera.
+4. For a quick preview, use Solid mode with material colors and overlays disabled. Watch a viewport animation for rhythm. Leave final lighting to the renderer. Render 3–5 stills to check scale, occlusion and exposure before testing motion blur on a half-second sequence.
 
-## 先抽帧，再合成一条片
+## Sample frames first, then assemble the film
 
-以下命令接第 01 章的 `trial/director.blend`。先只出关键动作，检查切点和刹车灯。`//` 指相对当前 blend 所在的目录。外景试听会用 `cut_listener.csv` 替换练习的听点，重新计算分轨。私有工作中如需保留旧混音和旧听点，先换目录。
+Continue with `trial/director.blend` from Chapter 01. Render only key actions first to check cuts and brake lamps. `//` is relative to the current blend directory. The exterior audition replaces the exercise listener with `cut_listener.csv` and recomputes stems. For private work use another directory to preserve an earlier mix and listener.
 
 ```sh
 blender -b --factory-startup --disable-autoexec trial/director.blend -o "//proof/frame_####" -F PNG -f 55,56,96,132,144,157,158,176,191,216,244,245,288
@@ -235,18 +237,18 @@ python scripts/sound.py trial
 python scripts/check.py trial
 ```
 
-检查通过后再渲完整练习。默认 1280×720。真实项目可用低采样检查时序，样片要用最复杂的机位看阴影、反射、运动模糊和显存。用一次动画渲染连续输出，避免每帧重开 Blender。低采样下两次渲染允许出现细微噪声差异，核对机位时以相机变换、投影和构图为准。练习总共应有 288 张从 0001 开始的 PNG，无断号。
+After approval render the full exercise at the default 1280×720. For real projects use low samples to check timing, then test shadows, reflections, blur and VRAM on the most demanding angle. Run one continuous animation render to keep Blender open. Low-sample renders can differ slightly in noise. Compare camera transforms, projection and composition when verifying angles. The exercise should produce 288 consecutive PNGs starting at 0001.
 
 ```sh
 blender -b --factory-startup --disable-autoexec trial/director.blend -o "//frames/frame_####" -F PNG -a
 ffmpeg -n -framerate 24 -start_number 1 -i trial/frames/frame_%04d.png -i trial/audio/mix.wav -map_metadata -1 -map 0:v -map 1:a -c:v libx264 -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart trial/practice.mp4
 ```
 
-装有 PyAV 时，把分镜表一起交给检查程序。练习应有 288 帧、两声道各 576000 个有效样本。把下面命令里的 `trial/practice.mp4` 换成整包附带的 `assets/practice.mp4`，可以先验证检查流程。单页下载的练习源码只含脚本与配置，用自己输出的 MP4 运行。每次使用新的报告路径。
+With PyAV installed pass the shot plan to the checker. Expect 288 frames and 576000 valid samples per stereo channel. Replace `trial/practice.mp4` below with `assets/practice.mp4` from the full package to verify the procedure first. The practice source download from the page supplies scripts and configuration. Use your own MP4 for that version. Choose a fresh report path each time.
 
 ```sh
 python -m pip install av
 python scripts/audit_movie.py trial trial/practice.mp4 --plan assets/try-shots.json --size 1280 720 --out trial/movie.json
 ```
 
-`check_cameras.py` 会重新打开后按帧检查当前相机、镜头毫米数、是否跟车、俯拍投影与方向、听点距离和快门。它不能判断镜头好不好看。最后一遍关声看能否理解路线，再闭眼听制动和换挡，最后恢复正常速度看动作是否合拍。整条练习没有原声、实车或赛道模型。
+`check_cameras.py` reopens the file to inspect active camera, focal length, following behavior, overhead projection and orientation, listener distance and shutter frame by frame. It cannot judge composition. For the last pass, mute the sound and see whether the line is clear, close your eyes and listen to braking and shifts, then restore normal speed and check the timing together. The entire exercise runs without original audio, a real vehicle model or circuit assets.

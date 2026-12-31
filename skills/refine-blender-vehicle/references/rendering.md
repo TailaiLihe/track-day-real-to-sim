@@ -1,86 +1,88 @@
-# 第七秒的银漆为什么像实拍
+# Why the silver paint looks real at seven seconds
 
-最有用的判断来自画面右灯下的一小块漆。**先确定这块漆映到哪里，再决定要不要改材质。** 在两场赛道镜头中，灯下那条亮边有四个变量同时在变，包括反射方向、取景大小、光位和曝光期间的相对移动。
+[Chinese edition](rendering.zh-CN.md)
 
-![拉古纳塞卡第七秒排演白模](../assets/case/laguna-clay.png)
-![拉古纳塞卡第七秒彩色成片底片](../assets/case/laguna.png)
+A small patch below the screen-right headlamp gives the most useful clue. **Find out what the paint reflects before changing the material.** Four things change together between the two circuits, including reflection direction, image scale, light position and relative motion during exposure.
 
-*Laguna Seca · H1 · F1853 · 成片 7.000 s。640 × 360 白模排演与 1280 × 720 Cycles 底片沿用同一取景。环境、材质和运动效果随阶段改变。*
+![Laguna Seca clay rehearsal at seven seconds](../assets/case/laguna-clay.png)
+![Laguna Seca color render at seven seconds](../assets/case/laguna.png)
 
-![Sonoma 另一机位的同一台车](../assets/case/sonoma.png)
+*Laguna Seca · H1 · F1853 · 7.000 s in the edit. The 640 × 360 rehearsal and 1280 × 720 Cycles frame share framing. Environment, materials and motion effects vary by stage.*
 
-*Sonoma · A · F40。同样是前车回拍、55 mm，车头的方向和画面大小都变了。*
+![Same car from another camera at Sonoma](../assets/case/sonoma.png)
 
-## 先排除版本差异
+*Sonoma · A · F40. Both use a 55 mm camera looking back from ahead. The nose angle and size in frame change.*
 
-这两份镜头的 1436 个车辆网格逐件核对，原始点位、拓扑、面角法线、UV、平滑和面材质分配一致。258 个材质里 257 个一致，差异来自动态尾灯。拍摄时转向和轮胎形变可以不同。Sonoma 的 F40 图像沿用 V32 段落，工程核验依据是保留的 V33。后来的静态翼子板版本另有编织材质。把对象名、帧、配置和材质输出对上，再看图。
+## Rule out revision differences
 
-## 沿同一处漆追一次反射
+We compared 1436 vehicle meshes individually. Original vertices, topology, corner normals, UVs, smoothing and face material assignments agreed. Of 258 materials, 257 matched. Animated taillights account for the difference. Steering and tire deformation can differ in the shot. Sonoma F40 comes from the V32 sequence. The project verification used the retained V33. A later static fender uses a separate weave. Match object names, frames, configurations and material outputs before judging images.
 
-在 H1 灯下取一个 5 × 5 的网格，像素间隔 4，以画面左上角为原点。将取到的车辆局部点重投到另一机位。只有首个命中的物体一致、三维落点相差不到 2 mm 才计入分母。对每点用平滑面角法线追一次理想镜面反射。可用[反射探针](probe-tool.md)在自己的轻量检查场景中做单点试验。
+## Trace a reflection on the same paint
 
-| 指标 | Laguna H1 | Sonoma A |
+Sample a 5 × 5 grid at 4 px spacing below the H1 lamp, using the top left as origin. Reproject the sampled vehicle-local points into the second view. Count a point only if the first object matches and the 3D hits are less than 2 mm apart. Trace one ideal mirror reflection per point using smooth corner normals. Try a single point with the [reflection probe](probe-tool.md) in a light inspection scene.
+
+| Metric | Laguna H1 | Sonoma A |
 |---|---:|---:|
-| 同一小块漆的中心像素 | (722.5, 449.5) | (934.7, 400.9) |
-| 反射方向相对水平仰角 | +40.62° | −3.62° |
-| 反射线下一次相交 | 向上 1800 m 内无遮挡 | 7.72 m 外的路旁地面 |
-| 此帧向天空方向无遮挡 / 可核点 | 25 / 25 | 0 / 12，8 次命中树木，4 次命中地面 |
-| 前后各四帧合计 | 225 / 225 | 0 / 115 |
+| Center pixel of matched patch | (722.5, 449.5) | (934.7, 400.9) |
+| Reflection elevation above horizontal | +40.62° | −3.62° |
+| Next intersection | Clear upward for 1800 m | Ground beside road at 7.72 m |
+| Clear skyward rays / verifiable points this frame | 25 / 25 | 0 / 12, 8 tree hits and 4 ground hits |
+| Total including four frames on either side | 225 / 225 | 0 / 115 |
 
-没有在限定距离内击中网格，不足以判断天空亮度。这些比例只讲光路和遮挡，不能解读成反射率。左灯下两机位都能映到天空，细节依然有差异，下一步要看画面尺度和像移。
+A ray missing every mesh within range cannot tell us sky brightness. These fractions describe paths and occlusion only. Reflectance needs separate measurement. The left lamp sees sky in both shots and still looks different. Check scale and image motion next.
 
-## 相机追的是哪一个点
+## Which point is the camera following?
 
-| 共同水平画幅 36 mm，焦距 55 mm | H1 | Sonoma A |
+| Shared 36 mm horizontal sensor, 55 mm lens | H1 | Sonoma A |
 |---|---:|---:|
-| 正前方为零的水平方位 | +4.41° | −44.97° |
-| 到车心距离 | 8.45 m | 10.72 m |
-| 光圈 / 对焦距离 | f/3.6 · 8.391 m | f/3.2 · 9.784 m |
-| 相机与太阳在车心的夹角 | 100.85° | 48.16° |
-| 两灯下同名点的画面间距 | 344.53 px | 136.39 px |
-| 右灯下漆面曝光轨迹 | **1.65 px** | **9.55 px** |
-| 车标曝光轨迹 | 2.85 px | 11.87 px |
-| 前挡曝光轨迹 | 4.63 px | 4.66 px |
+| Horizontal angle from straight ahead | +4.41° | −44.97° |
+| Distance to car center | 8.45 m | 10.72 m |
+| Aperture / focus distance | f/3.6 · 8.391 m | f/3.2 · 9.784 m |
+| Camera to sun angle at car center | 100.85° | 48.16° |
+| Image separation of matched points under lamps | 344.53 px | 136.39 px |
+| Exposure path below right lamp | **1.65 px** | **9.55 px** |
+| Badge path during exposure | 2.85 px | 11.87 px |
+| Windshield path during exposure | 4.63 px | 4.66 px |
 
-两镜头都用 24 fps，居中快门 0.96 帧。`曝光秒数 = 快门帧数 / fps = 0.04 s`。在这个时段等距取 9 个子帧，把同一表面点投到 1280 × 720 的成片上，累加相邻投影间距离。H1 中近路面的一个点移了 84.04 px，右灯下只有 1.65 px。相机跟着车头，路面仍有速度感。表面点像移不能完全预测高光的移动，尤其在转向时。见 [Blender 运动模糊](https://docs.blender.org/manual/en/5.0/render/cycles/render_settings/motion_blur.html)。
+Both shots run at 24 fps with a centered 0.96-frame shutter. `exposure seconds = shutter frames / fps = 0.04 s`. Sample 9 equally spaced subframes in this interval. Project the same surface point into the 1280 × 720 frame and sum consecutive distances. In H1 a nearby road point moved 84.04 px while the patch under the right lamp moved only 1.65 px. Tracking the nose keeps the road fast. Surface motion alone cannot predict a moving highlight, especially while steering. See [Blender motion blur](https://docs.blender.org/manual/en/5.0/render/cycles/render_settings/motion_blur.html).
 
-拍自己的车时，先选一个关键识别点，让跟车相机的约束跟随车体基准，避免绑定正在旋转的轮胎。对焦落在要保住的细节所在深度。先关景深和运动模糊检查材质，然后分别恢复。若快门太长，优先改善跟随轨迹，再缩快门。换成两倍输出宽度，同样构图和相位下的像移也约翻倍。只换样本数不会消除真实运动轨迹。
+Choose an identifying detail and constrain the chase camera to a body reference clear of spinning tires. Focus at the depth of the detail. Disable depth of field and motion blur for material checks, then restore them individually. Improve tracking before shortening an excessive shutter. Doubling output width approximately doubles image displacement at the same framing and phase. More samples still render the same motion path.
 
-## 固定相机，做一组能解释因果的试片
+## Lock the camera for a controlled lighting test
 
-用早期 Sonoma V25 的 F28。A → B 旋转太阳并同步更新对应阴影与日照深度图，保持机位、天空、漆和路面。B → C 保留侧光，仅关闭局部磨耗。这是两组对照，不要直接把 A 和 C 当作单变量比较。
+Use F28 from the earlier Sonoma V25. From A to B rotate the sun and update its associated shadows and sunlight depth map. Keep view, sky, paint and road fixed. From B to C keep side light and disable only local wear. Compare adjacent pairs. A and C differ in two variables.
 
-| 同一画面区域，显示灰度中位数 | [A 偏前光](../assets/case/sun-front.png) | [B 侧光](../assets/case/sun-side.png) | [C 侧光关磨耗](../assets/case/sun-clean.png) |
+| Matched region, median display gray | [A · front-biased](../assets/case/sun-front.png) | [B · side](../assets/case/sun-side.png) | [C · side, wear off](../assets/case/sun-clean.png) |
 |---|---:|---:|---:|
-| 车标下亮带 | 221.4 | 152.6 | 152.6 |
-| 车鼻 | 175.8 | 147.0 | 147.0 |
-| 灯下包围 | 194.1 | 177.9 | 177.9 |
-| 车门凹面 | 83.4 | 138.2 | 138.2 |
-| 轮圈 | 62.1 | 113.3 | 113.3 |
-| 前铲端板 | 35.1 | 70.5 | 36.5 |
+| Stripe below badge | 221.4 | 152.6 | 152.6 |
+| Nose | 175.8 | 147.0 | 147.0 |
+| Bumper below lamp | 194.1 | 177.9 | 177.9 |
+| Door recess | 83.4 | 138.2 | 138.2 |
+| Rim | 62.1 | 113.3 | 113.3 |
+| Splitter endplate | 35.1 | 70.5 | 36.5 |
 
-侧光下车标亮带收暗、门板变亮，整体降曝光无法同时做到。端板在关磨耗后变暗，其他测区的中位数变化都不到 0.04。先摆光，再决定哪里值得加使用痕迹。用[光位复算脚本](light-tool.md)可从随包 16 位 PNG 复算 18 个数。这个表是 0–255 显示灰度，不能代替线性照明测量，也不能反推漆面粗糙度。
+Side light dims the badge stripe and lifts the door. Lowering exposure globally cannot do both. With wear disabled, the endplate darkens and all other medians move less than 0.04. Set lighting first and add wear where it helps. Reproduce all 18 readings from the supplied 16-bit PNGs using the [lighting script](light-tool.md). Display gray on a 0–255 scale cannot measure linear illumination or recover paint roughness.
 
-## 复用一套可解释的光
+## Build lighting you can explain
 
-1. 在干净车壳上布一条长亮边和一段暗环境。转相机找到能映出明暗边界的位置，先把灯下曲率、车门凹面和机盖的脊线读清。轮下要有接触阴影，近处和远处的方向阴影保持一致。再转天空和太阳，最后才调材料和曝光。
-2. H1 和 Sonoma 使用 [Sunflowers Pure Sky](https://polyhaven.com/a/sunflowers_puresky) 与 [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) 两张 4K HDR 天空，混合参数 0.25，World Strength 2.01。Sun 高度 29°，Strength 5.97，颜色线性 (1, 0.863, 0.732)，角直径 0.62°。项目以 +X 朝 +Y 计方位，H1 为 207°，Sonoma 为 259°。先复现相机与太阳的相对方向，再考虑这些世界角度。检查 HDRI 是否已带强太阳。
-3. 查车身能看见、相机看不见的地方。画外的路、护栏、树和坡顶也会决定车漆像什么。棚拍可用亮卡、暗旗快速找出需要补的倒影。换环境时统一检查世界贴图、太阳投影与方向遮罩，避免反射里有两个互相矛盾的太阳。
-4. 合成时车、路、建筑和远景用同一深度依据。H1 的线性 Mist 范围 0–560 m，最近约 6.1 m 保持通透，约 186 m 后逐渐增强，自定义远景系数约 1.63/km。这些是该场景的艺术设定，给新工程应按实际距离和能见度重估。
+1. Place a long bright edge and a dark region around clean bodywork. Rotate the camera to catch their boundary. Look for curvature under the light, the door scoop and hood ridge. Check contact shadow under each wheel and consistent directional shadows near and far. Rotate sky and sun before changing materials and exposure.
+2. H1 and Sonoma mix two 4K HDR skies, [Sunflowers Pure Sky](https://polyhaven.com/a/sunflowers_puresky) and [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), at 0.25 with World Strength 2.01. Sun elevation 29°, Strength 5.97, linear color (1, 0.863, 0.732) and angular diameter 0.62°. Measured from +X toward +Y, azimuth is 207° for H1 and 259° for Sonoma. Match the relative camera and sun directions before copying world angles. Check for a strong existing sun in the HDRI.
+3. Inspect what bodywork sees outside the camera. Offscreen road, barriers, trees and crests shape paint reflections. In studio work, bright cards and dark flags can locate missing reflections quickly. When changing environments, check the world map, sun projections and directional masks together to prevent conflicting suns.
+4. Use a common depth basis for the car, road, buildings and distance in compositing. H1 used linear Mist from 0–560 m. The first 6.1 m stayed clear. The effect grew gradually beyond about 186 m with a custom distance coefficient near 1.63/km. Re-estimate these artistic settings for the distances and visibility of a new project.
 
-## Cycles 记录卡
+## Cycles settings
 
-H1 使用 Blender 5.2.1 LTS。定稿脚本用 GPU 采样、CPU 执行 OIDN 降噪，启用 High Quality Normals 与 Persistent Data。表内像素滤宽读自 `cycles.filter_width`。通用试片用 CPU 即可。复现时先试关键帧小样，再逐项增加反弹次数，观察暗部和透射件是否仍在变化。
+H1 used Blender 5.2.1 LTS. The final script sampled on GPU and ran OIDN on CPU with High Quality Normals and Persistent Data enabled. Pixel filter width comes from `cycles.filter_width`. CPU is sufficient for generic coupons. Test small keyframe crops first, then raise bounce limits individually while watching shadows and transmission.
 
-| 设置 | Laguna H1 | Sonoma A |
+| Setting | Laguna H1 | Sonoma A |
 |---|---|---|
-| 采样 | 自适应，最少 24，最多 96，阈值 0.011，固定种子 159 | 同左 |
-| 反弹总数 / 光泽 / 透射 / 漫反射 / 透明 | 20 / 10 / 15 / 6 / 32 | 24 / 12 / 18 / 8 / 32 |
-| 光泽与降噪 | Filter Glossy 0.073，OpenImageDenoise High，Accurate，颜色 + 反照率 + 法线，跟随反射 | 同左 |
-| 像素过滤与钳位 | Blackman-Harris，宽约 0.974，直接 0，间接 21 | 另查本镜头 |
-| 色彩 | AgX · Medium High Contrast，曝光 +0.264，Gamma 1 | 同一变换，曝光 +0.278 |
-| 底片 | 1280 × 720，24 fps，RGB 16 位 PNG | 同左 |
+| Sampling | Adaptive, min 24, max 96, threshold 0.011, fixed seed 159 | Same |
+| Bounces, total / glossy / transmission / diffuse / transparent | 20 / 10 / 15 / 6 / 32 | 24 / 12 / 18 / 8 / 32 |
+| Gloss and denoising | Filter Glossy 0.073, OpenImageDenoise High, Accurate, color + albedo + normal, follow reflections | Same |
+| Pixel filter and clamp | Blackman-Harris, width about 0.974, direct 0, indirect 21 | Check this shot separately |
+| Color | AgX · Medium High Contrast, exposure +0.264, Gamma 1 | Same transform, exposure +0.278 |
+| Master frames | 1280 × 720, 24 fps, RGB 16-bit PNG | Same |
 
-先看无降噪小块与成图的细线差异，透明件变黑就查路径深度、法线、厚度和透明叠层。请把路径上的 Filter Glossy 与材质粗糙度分开调整。交给后期继续调光时，可另留场景线性 EXR，并写明显示变换。别对已经套用显示变换的 PNG 重复应用 AgX。参考 [Cycles 采样](https://docs.blender.org/manual/en/5.0/render/cycles/render_settings/sampling.html) 和 [Blender 色彩管理](https://docs.blender.org/manual/en/5.0/render/color_management/displays_views.html)。
+Compare fine lines in an undenoised crop and the result. If transparent parts turn black, check path depth, normals, thickness and stacked layers. Adjust path Filter Glossy separately from material roughness. For later grading retain scene-linear EXR and document the display transform. Avoid applying AgX twice to display-encoded PNGs. See [Cycles sampling](https://docs.blender.org/manual/en/5.0/render/cycles/render_settings/sampling.html) and [Blender color management](https://docs.blender.org/manual/en/5.0/render/color_management/displays_views.html).
 
-工作流、159 试片与记录 © Tailai Lihe · [署名、底模与环境来源](../NOTICE.md)
+Workflow, No. 159 tests and records © Tailai Lihe · [Credits, base and environment sources](../NOTICE.md)

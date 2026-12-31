@@ -1,38 +1,40 @@
-# 在另一台机器上也能把这张图做出来
+# Reproduce a render on another machine
 
-交付前准备三种彼此独立的内容。一种是本地制作工程，一种是给车主看的私用对照，一种是给公众的工作方法。三者的文件边界不同。先另存，不在正在渲染的文件上做资源清理。
+[Chinese edition](release.zh-CN.md)
 
-## 本地工程交接
+Prepare three separate deliverables before handoff. Keep the production project local, make a private comparison for the owner and publish a guide to the method. Each has its own file boundaries. Save a copy before cleaning up resources and leave the active render file alone.
 
-1. **保留基准。** 用连续的版本号或日期标记变更。在同一目录层级保持独立的模型、纹理、贴花、缓存和输出。命名要能区分赛道、布局、资料年、修订和天气。实拍相机锁定，另建一台可以飞行检查的相机。校验前和校验后用同一套 [audit_scene.py 参数](audit.md)。
-2. **记录能重现差异的信息。** 版本清单写 Blender 版本、单位、坐标和高程基准、布局分岔、方向、路线原点、相机适配、渲染设备、采样上限与自适应、降噪方式、快门、Look、曝光、纹理版号、时间映射、估计区段和复测图。不把确定值和推断混在一列。相机导航、正射定位、车主反馈使用同一个站号。
-3. **使依赖可迁移。** 能打包的资源用 File → External Data → Pack Resources，另存一次。把未打包的文件按相对路径复制，逐项查找链接库、UDIM、序列、字体、脚本、几何缓存、驱动器与外部颜色管理。检查[资源打包的范围](https://docs.blender.org/manual/en/3.6/files/blend/packed_data.html)，不要只凭打包图标判断。把可交付副本复制到原素材挂载点不可用的环境中复开，原目录保持不动。
-4. **复开再抽验。** 重新检查近地面、带桥与围网的逆光、带车辆反射的外拍、全景各一张，以及最容易闪的连续十几帧。核对相机路径、草根、胶痕方向、白线收尖、贴图缺失、异常洋红、视口与渲染可见性。报告失败与漏检范围，记录新的验收版本。只在新机器上选本机渲染设备。
-5. **给读者可以使用的导航。** 打开文件先显示一处能辨识的驾驶位。留一台固定正交相机，标出分岔、里程和局部坐标方向。写清默认天气、视口里为省内存隐藏的草木和试渲染步骤。另交[私用对照页](review.md)，避免每次反馈都得下载整场工程。
+## Hand off a local project
 
-## 把复核变成可判断的记录
+1. **Keep a baseline.** Use sequential versions or dates to identify changes. Keep models, textures, decals, caches and outputs in separate sibling folders. Include the circuit, layout, reference year, revision and weather in the names. Lock the onboard camera and add a separate one for inspection flights. Run [audit_scene.py with the same arguments](audit.md) before and after validation.
+2. **Record what could explain a difference.** List the Blender version, units, coordinate and elevation datums, layout forks, direction, station origin, camera fit, render device, sample limit and adaptive settings, denoising, shutter, Look, exposure, texture version, time mapping, estimated sections and verification frames. Use separate columns for measurements and estimates. Reference the same station numbers in camera navigation, orthoimagery and owner feedback.
+3. **Make dependencies portable.** Use File → External Data → Pack Resources where supported, then save again. Copy unpacked files with relative paths. Check linked libraries, UDIMs, image sequences, fonts, scripts, geometry caches, drivers and external color management individually. Check [which resources Blender can pack](https://docs.blender.org/manual/en/3.6/files/blend/packed_data.html) even when the packed icon is visible. Reopen a delivery copy somewhere that cannot access the original media mount. Leave the original directory intact.
+4. **Reopen and spot-check.** Render a ground-level view, a backlit bridge and fence, a shot with vehicle reflections, a panorama and a dozen consecutive frames from the section most prone to flicker. Check camera paths, grass roots, rubber direction, white line tapers, missing textures, unexpected magenta and viewport and render visibility. Log failures, coverage gaps and the new accepted version. Select the local render device on the destination machine.
+5. **Give readers a way around.** Open on a recognizable driver’s view. Include a fixed orthographic camera with branches, distances and local axes marked. Document the default weather, vegetation hidden in the viewport to save memory and the steps for a test render. Deliver a separate [private comparison page](review.md) so the owner can give feedback without downloading the entire scene every time.
 
-| 情况 | 证据与复核 | 什么时候停止 |
+## Make each review decision testable
+
+| Symptom | Evidence and checks | When to stop |
 |---|---|---|
-| 远山整体偏左 | 同画幅检查两处固定建筑、横滚和主点，再隐藏树看裸地形 | 独立视角里的固定点和山脊同时成立 |
-| 齿肩像平贴纸 | 关闭所有纹理，贴地横看，采样实际顶点相对支承面的高度 | 斜光下可数齿，俯视没有切掉白线 |
-| 积胶大而脏 | 固定曝光和输出尺寸，比较中位数、分位跨度和不同尺度残差 | 连续帧位置稳定，未把前车或阴影烘入 |
-| 一加细草就闪 | 关闭时变种子与运动模糊各试一次，检查像素尺寸、背光与切换距离 | 固定与移动镜头都稳定，近草有根，远坡有层次 |
-| 栏杆能看到但车漆没反射 | 从车身取样点往反射方向检查被剔除的物件和可见性 | 移动镜头高光能自然通过板件，无凭空消失 |
-| 到另一台机器变粉或变色 | 核对缺失依赖、非颜色数据、显示转换和灯光路径 | 新进程复开抽渲与已核对基准一致，差异可解释 |
+| Distant hills sit too far left | Check two stationary buildings, roll and principal point in the same framing. Hide trees to inspect bare terrain. | Landmarks and ridgelines agree from an independent viewpoint. |
+| A sawtooth kerb looks like a sticker | Disable textures, look across at ground level and sample actual vertex heights above the supporting surface. | Teeth are countable in raking light and the white line stays intact from above. |
+| Rubber deposits look oversized and dirty | Hold exposure and output size fixed. Compare median, quantile spread and residuals at several scales. | Deposits stay put across frames, with no baked-in cars or shadows. |
+| Fine grass flickers | Test with time-varying seeds and motion blur disabled separately. Check pixel scale, backlighting and switching distance. | Static and moving views stay stable. Near blades are rooted and distant slopes have depth. |
+| A visible barrier is missing from paint reflections | Trace the reflection direction from points on the car and check object culling and visibility. | Highlights move across panels without disappearing abruptly. |
+| A second machine renders pink or shifts colors | Check missing dependencies, non-color data, view transforms and light paths. | A fresh process reproduces the baseline spot checks within explainable differences. |
 
-## 开源前单独建干净目录
+## Stage a clean directory for publication
 
-只拣获准发布的教程、通用代码、合成样例、空白或虚构数据表、必要的二维图版。使用[来源登记表](../assets/templates/sources.csv)逐项筛查，保留原许可、修改说明和署名链接。只允许观察的底模、牌匾照片和私用贴花不能因为贴在工程里就自动进入开源包。未取得案例图公开范围的项目，用自己的演示图替换，并同步更正网页、脚本和说明。
+Select only approved tutorials, generic code, synthetic examples, blank or fictional tables and necessary 2D plates. Check each item against the [source register](../assets/templates/sources.csv). Keep original licenses, modification notes and attribution links. Reference-only base meshes, sign photos and private decals still require permission when embedded in a project. Replace any case images without public display rights with your own examples and update the site, scripts and documentation together.
 
-- 不把整个项目根目录或版本库历史打包。排除模型及备份、可还原几何的数表、GIS 数据、原始遥测、私用工程缩略图、控制点、点云、视频、全尺寸照片、未公开纹理、缓存、日志与符号链接。
-- 检查图像 EXIF、XMP、ICC、注释、缩略图，以及画面内车牌、人脸、家庭地址、玻璃倒影、设备序号、定位和计时叠字。导出为有权分享的二维图，复开肉眼检查。去元数据无法抹掉可见信息。网页、演示文档和 ZIP 内再扫一次内嵌资源。
-- 先列白名单再打包。核对文件名和哈希，把压缩包解到一个空目录，断开一切私用依赖后再试首页、图例、模板和命令。技能名与文件夹名一致，`SKILL.md` 在第一层。审片用的自包含网页可能藏着整圈私人截图，不能作为公开版默认附件。
-- 许可证在源码、配图和独立网页分别保留。使用本包时参阅[署名及配图范围](../NOTICE.md)。新项目自己决定原创部分的署名与授权，不能替第三方重新授权。仓库可见性、推送地址和实际发布由项目拥有者确认。
+- Keep the full project root and repository history out of the archive. Exclude models and backups, tables that can reconstruct geometry, GIS data, raw telemetry, private project thumbnails, control points, point clouds, video, full-size photos, unpublished textures, caches, logs and symlinks.
+- Inspect EXIF, XMP, ICC profiles, comments and thumbnails. Look for visible plates, faces, addresses, window reflections, serial numbers, location tags and timing overlays. Export only authorized 2D images and reopen them for visual inspection. Removing metadata leaves visible details intact. Scan embedded resources again in web pages, presentations and ZIPs.
+- Write an allowlist before packaging. Verify filenames and hashes. Extract the archive into an empty directory, disconnect all private dependencies and test the home page, plates, templates and commands. Match the skill name to its folder and keep `SKILL.md` at that folder’s root. A self-contained review page may include private images from an entire lap. Exclude it from the default public attachments.
+- Keep licenses with the source, illustrations and standalone pages. See [credits and image permissions](../NOTICE.md) for this package. Pick attribution and licensing for your own contributions and respect third-party terms. The project owner confirms repository visibility, push destination and publication.
 
-## 维护这套 Skill
+## Maintain this skill
 
-用技能的练习副本运行以下命令。后两条在该副本下生成和检查 `work/smoke`，打包时另用一份干净目录。可选图像依赖和 FFmpeg 缺失时部分测试会跳过，发布前读摘要。`tools/check_lab.py` 只验证本包默认参数产生的虚构弯道。自己的工程请改用审计脚本。
+Run the following commands in a practice copy. The last two create and check `work/smoke` there. Package a separate clean copy. Some tests skip when optional imaging dependencies or FFmpeg are missing, so read the summary before release. `tools/check_lab.py` validates only the fictional bend generated with the default settings. Use the audit script for your own circuit.
 
 ```sh
 python3 -B -m unittest discover -s tests
@@ -40,8 +42,8 @@ blender -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 --pyth
 blender -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 --python tools/check_lab.py -- work/smoke
 ```
 
-编辑教程时以 Markdown 为准，更新图版需要重做来源审查。维护者可用 [build_guide.py](../tools/build_guide.py) 从这些章节重建网页，再用 [pack.py](../tools/pack.py) 核对发布内容。命令及依赖见[仓库说明](../README.md)。
+Edit the Markdown sources and repeat the source review whenever plates change. Maintainers can rebuild the site from these chapters with [build_guide.py](../tools/build_guide.py) and check the release with [pack.py](../tools/pack.py). See the [repository guide](../README.md) for commands and dependencies.
 
-1. 将准备发布的文件按 `tools/release_files.py` 的 `FILES` 列表复制到干净目录。不要带练习输出、个人配置或私用图。排除规则只能辅助，额外目录即使被 Git 忽略也可能令检查失败。不要为了通过检查删除唯一的工作副本。
-2. 如果更换了图，先人工核对图中隐私、署名、授权和可展示范围。只对确实审核过的文件更新 `tools/plates.sha256` 里的相应行。例如用 `shasum -a 256 assets/lab/wide.webp` 核对一张图。新增或删除图时同时维护清单、替代文字、图版分组、数量与授权页。摘要值只能判断文件是否变过，无法替你确认展示权。
-3. 从干净目录重建网页。执行 `python3 -B tools/pack.py check --standalone ../build-blender-circuit.html`，同时检查目录版与独立单页。打包后解压到空目录，运行单元测试、默认弯道和示例审片板。断网打开独立页和目录页，尝试搜一个弯号、拉动对比线、下载一份模板。
+1. Copy the files listed in `FILES` in `tools/release_files.py` into a clean directory. Leave out exercise outputs, personal settings and private images. Exclusion patterns are a secondary check. Extra directories can fail validation even when Git ignores them. Preserve your only working copy.
+2. When replacing an image, review visible private details, credit, licensing and permitted display by hand. Update only the corresponding reviewed entries in `tools/plates.sha256`. For example, verify an image with `shasum -a 256 assets/lab/wide.webp`. When adding or removing an image, update the inventory, alt text, plate groups, counts and permissions page together. A digest detects changes but cannot establish display rights.
+3. Rebuild the site from a clean directory. Run `python3 -B tools/pack.py check --standalone ../build-blender-circuit.html` to check the directory and single-file versions. Extract the archive into an empty folder and run the unit tests, default bend and sample review board. Open both guides offline, search for a turn number, drag a comparison slider and download a template.

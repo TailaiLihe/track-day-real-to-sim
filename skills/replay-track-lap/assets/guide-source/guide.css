@@ -167,3 +167,12 @@ dialog form button{display:grid;place-items:center;background:#101717e6;border:1
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media print{.bar,.source,#practice,#workshop,.toc,.jump,.inside,.codelabel button,dialog,#shots,.skip{display:none!important}body,#manual,.book,.chapters{width:100%;display:block;background:white;color:#222}.chapters{font-size:10.5pt}.chapters article{break-before:page}.chapters pre{white-space:pre-wrap;overflow:visible}.chapters pre code{color:#202a27;overflow-wrap:anywhere}.chapters .table{overflow:visible}.chapters td{min-width:0}.chapters figure{break-inside:avoid}.chapters figure img{max-height:85mm;object-fit:contain}.chapters h2,.chapters h3,.chapters h4{break-after:avoid}.chapters pre,.codelabel{background:#eee;color:#222}.chapters a{color:#183b31}.chapters tr{break-inside:avoid}}
+
+.tools{display:flex;gap:16px;align-items:center}
+.locale{color:var(--a);font-size:13px;font-weight:600;white-space:nowrap}
+.locale:hover{text-decoration:underline}
+:lang(en) .chapters{overflow-wrap:anywhere}
+html[lang=en] .presets button{white-space:normal}
+@media(max-width:760px){.tools{gap:10px}.barin{column-gap:10px}.bar nav{gap:10px}}
+@media(max-width:650px){.barin{grid-template-columns:minmax(0,1fr) auto}.search span{display:none}.bar nav{gap:4px}}
+@media(max-width:460px){html[lang=en] #quick{grid-template-columns:repeat(2,1fr)}}

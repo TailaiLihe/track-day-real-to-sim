@@ -1,45 +1,45 @@
-# 用自己的车和赛道重建第一圈
+# Reconstruct a first lap with your car and circuit
 
-[首页](../index.html) · [项目说明](../README.md) · [回放接入手册](../skills/replay-track-lap/references/01-run.md)
+[简体中文](first-lap.zh-CN.md) · [Home](../index.html) · [Project overview](../README.md) · [Replay setup](../skills/replay-track-lap/references/01-run.md)
 
-第一次先选一段能看到固定地标的直道和一个制动弯，留出另一段做盲检。把输入保存在仓库外的私有目录，在工程副本上操作。确认车、路和时间能对应之后，再扩到最快有效圈。
+Start with a straight that has fixed landmarks and one braking zone into a corner. Reserve a separate section for a blind check. Keep inputs in a private directory outside the repository and work on a copy of the scene. Once the car, road and clock agree, extend the replay to your fastest valid lap.
 
-## 1. 判断手头的资料够做什么
+## 1. Decide what your data can support
 
-| 有哪些资料 | 适合先做 | 还缺什么 |
+| Available input | Start with | Still needed |
 | --- | --- | --- |
-| 只有前摄 | 找参考机位、路肩、桥和刹车标志，建立沿圈画面对照 | 比例尺、相机安装位、车身运动与被遮挡区域只能另外核对 |
-| 前摄与日志 | 查有效圈、取时间戳、核对通道，做二维车线与事件标注 | 要从车外看同一圈，需要车辆、可行驶道路和坐标标定 |
-| 有车模和赛道 | 检查比例、方向、四轮分件、道路表面和相机 | 仍要提供时间对应关系和独立地标 |
-| 有照片和地理资料 | 可分别调用车辆、赛道 Skill 补建场景 | 确认模型和素材的来源、使用范围及年份 |
+| Forward camera only | Identify viewpoints, kerbs, bridges and braking markers. Build a lap contact sheet. | Check scale, camera mount, body motion and occluded areas independently. |
+| Forward camera and log | Identify valid laps, extract timestamps, check channels and draw a 2D line with event markers. | Exterior views need a vehicle, drivable surfaces and calibrated coordinates. |
+| Car and circuit models | Check scale, orientation, separate wheels, road surface and cameras. | Time mapping and independent landmarks. |
+| Photos and geographic references | Use the vehicle and circuit skills to complete each part of the scene. | Verify provenance, rights and year for all assets. |
 
-各项目的参考图片和测量值只适用于对应案例。示例脚本的阈值、方向比、车轮半径和悬架幅度要按自己的车重新填写。
+Reference images and measurements belong to their individual cases. Set thresholds, steering ratio, rolling radius and suspension travel for your own car.
 
-## 2. 车模和路面如何交接
+## 2. Connect the vehicle and road
 
-**车辆。** [车辆手册](../skills/refine-blender-vehicle/index.html)负责外观、尺寸和装配。把车辆集合追加到赛道副本前检查单位。车体本地坐标为 +X 向前、+Y 向左、+Z 向上，每单位一米。记录轴距、前后轮距、胎宽、有效滚动半径、方向比和前摄相对车身的位置。
+**Vehicle.** The [vehicle guide](../skills/refine-blender-vehicle/index.html) covers appearance, dimensions and assembly. Check units before appending the vehicle collection to a copy of the track. Use +X forward, +Y left and +Z up in vehicle space, with one meter per unit. Record wheelbase, front and rear track widths, tire width, effective rolling radius, steering ratio and the forward camera’s location relative to the body.
 
-回放绑定使用下列控制器。保持控制器初始旋转为 0、缩放为 1、父级逆矩阵为单位阵，车型特有的外倾和前束留给子层。
+Use the following replay controls. Start with zero rotation, unit scale and an identity parent inverse. Keep model-specific camber and toe on child objects.
 
 ```text
-LapRoot                     前后轴中点在地面的投影
-├── Sprung                  车身、固定前摄与簧上运动
-│   └── Handwheel           可选方向盘
-├── Hub_FL ── Spin_FL       左前轮
-├── Hub_FR ── Spin_FR       右前轮
-├── Hub_RL ── Spin_RL       左后轮
-└── Hub_RR ── Spin_RR       右后轮
+LapRoot                     Ground projection of the midpoint between axles
+├── Sprung                  Body, fixed onboard camera and sprung motion
+│   └── Handwheel           Optional steering wheel
+├── Hub_FL ── Spin_FL       Front left
+├── Hub_FR ── Spin_FR       Front right
+├── Hub_RL ── Spin_RL       Rear left
+└── Hub_RR ── Spin_RR       Rear right
 ```
 
-把卡钳挂在 Hub，轮辋和刹车盘挂在 Spin。静止时测试直行、左打、右打、制动点头和悬挂压缩。转向与压缩叠加时检查子帧穿插。详见[四轮绑定](../skills/replay-track-lap/references/05-rig.md)与[行程检查](../skills/refine-blender-vehicle/references/suspension.md)。
+Parent calipers to Hub and rims and brake discs to Spin. With the car stationary, test straight ahead, left and right lock, brake dive and compression. Inspect subframes for intersections when steering and compression combine. See the [four-wheel rig](../skills/replay-track-lap/references/05-rig.md) and [travel checks](../skills/refine-blender-vehicle/references/suspension.md).
 
-**赛道。** [赛道手册](../skills/build-blender-circuit/index.html)中的路面断面表 `sections.csv` 与回放可选的 `road.csv` 共用七列。先确认同一局部米制坐标系、沿行车方向递增、左右为正的半宽，再把自己赛道的表复制给回放工具。
+**Track.** The [circuit guide](../skills/build-blender-circuit/index.html) uses a `sections.csv` cross-section table that shares seven columns with the optional replay `road.csv`. Confirm a common local metric frame, increasing distance in the direction of travel and positive half-widths on both sides. Then copy your circuit table to the replay tools.
 
 ```csv
 x_m,y_m,z_m,left_m,right_m,bank_pct,crown_m
 ```
 
-该表用于平面道路约束。Blender 还需要可求值的路面网格来确认四轮高度和路肩接触。把用于接触测试的表面与看台、栏杆、桥顶、车和树分开。根据场景里的真实对象名编写 `surfaces.json`。下面的齿距只表示数据格式。
+This table constrains the line in plan view. Blender also needs an evaluated road mesh to check all four wheel heights and kerb contact. Separate contact surfaces from stands, barriers, bridge decks above the road, vehicles and trees. Populate `surfaces.json` with actual scene object names. The tooth pitch below illustrates the format only.
 
 ```json
 {
@@ -50,55 +50,55 @@ x_m,y_m,z_m,left_m,right_m,bank_pct,crown_m
 }
 ```
 
-路肩是平带、凸起还是锯齿，要对照当年实拍。齿距与红白漆块长度分开量。立交、分岔和重叠路段需分段检查。随包虚构弯道与回放测试段各有坐标，不能直接把一套练习的弯道替换到另一套。
+Use footage from the relevant year to distinguish flat, raised and sawtooth kerbs. Measure tooth pitch separately from the length of each red or white block. Check grade-separated crossings, forks and overlapping routes section by section. The fictional bend and replay exercise each use their own coordinate frame. Transform them before combining them.
 
-## 3. 同步车载录像与遥测
+## 3. Synchronize footage and telemetry
 
-1. **取同一段。** 从计时边界选择有效圈，排除进出站和重置。记录器的第一行未必是计时起点。原片优先保留每一帧的显示时间戳 PTS。若有旧仪表合成片，另查其叠字与原片是否错位。
-2. **统一通道。** 规范表 `lap.csv` 的第一列为圈内秒。位置用同一局部坐标的米值，速度和四轮等效线速用 m/s，压力用 bar，加速度用 g，角速度用度/秒。向左打方向为正。车载速度、GPS 位置和轮速分列保留。改过轮径时，先检查稳速直道的比例偏差。详见[输入通道和采样条件](../skills/replay-track-lap/references/01-run.md)。
-3. **对时。** 选片头、中间和末尾多个能独立识别的共同事件，拟合 `pts = a × t + b`。`b` 是偏移，`a` 反映时钟比例。不要仅按文件名或显示帧率对齐。Blender 从第 1 帧开始，`t = (frame − 1) / fps`。声音用 `round(t × sample_rate)`，换镜头时保持原来的圈内时间。
-4. **拟合、留出。** 标记固定地标，分开拟合点和独立检查点。先看相机内参与安装位，再比较原始和拟合后的沿程、横向误差。若只有车载日志，保留轨迹的不确定性。见[时钟与标点](../skills/replay-track-lap/references/02-time.md)、[轨迹求解](../skills/replay-track-lap/references/03-path.md)。
-5. **验证动作。** 对照方向盘、横摆、横向加速度和轮速判断反打候选。保留突发动作，核对传感器有效更新率。先用原始信号作基线，比较滤波前后的峰值和相位。镜头支架振动、车身运动和路面高低分别处理。见[车身动态](../skills/replay-track-lap/references/04-dynamics.md)。
+1. **Choose the same interval.** Use timing boundaries to select a valid lap, excluding pit entry, pit exit and resets. The first log row may precede the start. Preserve the presentation timestamp (PTS) of every source frame. If you also have a video with a dashboard overlay, check the overlay timing against the original.
+2. **Normalize the channels.** The first column in `lap.csv` is lap time in seconds. Use meters in the common local frame for positions, m/s for vehicle speed and equivalent linear wheel speeds, bar for pressure, g for acceleration and degrees per second for angular rates. Steering left is positive. Preserve separate channels for vehicle speed, GPS position and wheel speeds. If tire diameter changed, check the scale error on a steady-speed straight. See [input channels and sample rates](../skills/replay-track-lap/references/01-run.md).
+3. **Align the clocks.** Identify shared events independently near the beginning, middle and end. Fit `pts = a × t + b`. The offset is `b` and the clock scale is `a`. File names and nominal frame rates alone cannot establish alignment. Blender starts at frame 1, so `t = (frame − 1) / fps`. Use `round(t × sample_rate)` for audio. Keep the lap clock running through camera changes.
+4. **Fit and hold out.** Mark fixed landmarks and reserve independent checks outside the fit. Check camera intrinsics and mounting first. Compare along-track and lateral errors before and after fitting. If you have only the logger data, keep the uncertainty visible. See [clocks and annotations](../skills/replay-track-lap/references/02-time.md) and [trajectory fitting](../skills/replay-track-lap/references/03-path.md).
+5. **Verify motion.** Compare steering, yaw rate, lateral acceleration and wheel speeds to flag possible countersteer. Preserve abrupt changes and check each sensor’s effective update rate. Use raw signals as a baseline and compare peaks and phase after filtering. Treat mount vibration, body motion and road elevation separately. See [body dynamics](../skills/replay-track-lap/references/04-dynamics.md).
 
-## 4. 交付前的最小检查
+## 4. Minimum checks before delivery
 
-| 检查项 | 可查看的证据 |
+| Check | Evidence |
 | --- | --- |
-| 起、中、末三处的机位与时间 | `frame_map.csv`、实拍与同视角白模，路肩或桥下经过的时点 |
-| 车线是否改善 | `report.json` 的独立检查点误差，检查点从未参与拟合 |
-| 车与地面 | `contacts.csv`、侧视和轮拱近景，逐轮核对落点与穿模 |
-| 刹车和声音 | 制动开关或压力阈值、尾灯、挡位和转速变化，合成分轨各自试听 |
-| 多机位出片 | 连续帧、切点、镜头听点与片长，片头和片尾声画处在同一时钟 |
+| Camera and timing at the start, middle and end | `frame_map.csv`, onboard and matched clay views, timing of kerb and bridge crossings |
+| Trajectory improvement | Independent checkpoint errors in `report.json`. Exclude these points from fitting. |
+| Ground contact | `contacts.csv`, side views and close-ups of each wheel arch. Check landing positions and intersections wheel by wheel. |
+| Braking and sound | Brake switch or pressure threshold, brake lights, gear and RPM changes. Listen to synthesized stems individually. |
+| Multicamera output | Consecutive frames, cuts, listener position and duration. Check that picture and sound share one clock at both ends. |
 
-先做前摄白模，再布置导演镜头。真实工程不要给 `blender_lap.py` 加 `--demo`。按[第 01 章](../skills/replay-track-lap/references/01-run.md)准备配置，按[第 06 章](../skills/replay-track-lap/references/06-audio.md)合成声音，按[第 09 章](../skills/replay-track-lap/references/09-director.md)输出影片。
+Start with an onboard clay preview, then set up the director cameras. Omit `--demo` when running `blender_lap.py` on a real project. Use [Chapter 01](../skills/replay-track-lap/references/01-run.md) for configuration, [Chapter 06](../skills/replay-track-lap/references/06-audio.md) for sound and [Chapter 09](../skills/replay-track-lap/references/09-director.md) for movie export.
 
-这些步骤用于视觉复盘和镜头制作。请把传感器原值、拟合结果和人为设计的灯光、声音、镜头分开标记。
+These steps support visual review and filmmaking. Label raw sensor data, fitted results and artistic decisions about lighting, sound and cameras separately.
 
-## 5. 用同一时刻检查两个机位
+## 5. Check two cameras at the same instant
 
-1. **先对齐前摄。** 打开 [Laguna Seca 的 VP 桥](../index.html#ls-1074-front)，用拉帘看桥洞、护栏和右侧路肩。远处的桥梁大致重合，近处右侧路缘仍有偏差。换到自己的材料时，分别核对镜头焦距、安装高度、车线和时间偏移，别仅凭一个地标判断整圈精度。
-2. **锁住圈内时间。** 第 1074 帧对应 `(1074 − 1) / 24 ≈ 44.708` 秒。切换到[车尾追拍](../index.html#ls-1074-rig)，固定车辆姿态和四轮自转，只换相机。实拍仍取同一个前摄帧。此时可检视模型中的右轮与路缘，真实轮胎落点仍需别的证据核实。
-3. **为问题选角度。** [T2 轮边](../index.html#ls-0345-rig)适合看出弯时轮胎与红白带的关系，[Corkscrew 俯拍](../index.html#ls-1468-rig)展示被坡顶挡住的路线。[Sonoma 的 Carousel 追拍](../index.html#so-1019-rig)让后翼与路缘同框，便于检查车辆朝向。要判断是否发生修正，还得看前后的方向盘角度和横摆角速度。
+1. **Align the onboard views first.** Open the [Laguna Seca VP Bridge](../index.html#ls-1074-front) and use the wipe to inspect the opening, guardrail and right kerb. The bridge aligns fairly well in the distance, but the right road edge still differs nearby. With your own footage, check lens, mount height, trajectory and timing separately. A single landmark cannot establish full-lap accuracy.
+2. **Lock lap time.** Frame 1074 corresponds to `(1074 − 1) / 24 ≈ 44.708` seconds. Switch to [rear chase](../index.html#ls-1074-rig). Hold body pose and wheel spin fixed and change only the camera. The same onboard frame remains visible. Check the right tires against the modeled road edge. Actual contact positions need independent evidence.
+3. **Choose an angle for the question.** The [T2 wheel view](../index.html#ls-0345-rig) shows the tire and paint on exit. The [overhead Corkscrew view](../index.html#ls-1468-rig) reveals the route hidden by the crest. The [Sonoma Carousel chase](../index.html#so-1019-rig) frames the wing and track edge together to show heading. To evaluate a correction, check steering and yaw rate on either side of that instant.
 
-**看动作是否连贯。** 打开 [Laguna Seca 同步回放](../index.html#sync-vp)，点「过桥」后切到「车外」。用左右键前进几帧，比对桥影经过机盖和车顶的先后顺序。再看 [Sonoma 同步回放](../index.html#sync-carousel)，点「出弯」切到车尾，比较相邻帧的车身朝向。看朝向时一并留意机位变化，跨切点的画面差异不代表车辆突然转向。
+**Check continuity.** In the [Laguna Seca replay](../index.html#sync-vp), select “Bridge” and switch to “Exterior”. Step a few frames with the arrow keys. Watch the bridge shadow cross the hood and then the roof. In the [Sonoma replay](../index.html#sync-carousel), select “Exit” and switch to the chase view. Compare heading across neighboring frames. Account for camera motion and cuts before interpreting a sudden change in direction.
 
-在自己的工程里，分别输出实拍参考帧、同机位白模和最终渲染，保留原始画幅和帧号。镜头、曝光或场景版本发生变化时，在图注里写清楚。[完整图集](gallery.md)提供了另外几种机位安排。
+In your own project, export recorded references, clay passes and final renders with their original framing and frame numbers. Note changes in lens, exposure or scene version in the caption. Browse the [full gallery](gallery.md) for more setups.
 
-## 6. 把自己的三幅画面排在一起
+## 6. Make a three-panel comparison
 
-先按[审片步骤](../skills/replay-track-lap/references/07-review.md)完成时钟和前摄检查。以下示例从仓库根目录运行，假设资料都在相邻的 `my-lap/` 目录里。应用前请替换视频名、帧号、路径和实际分辨率。示例数字取自随包练习，与两条赛道的案例帧号相互独立。
+Follow the [review procedure](../skills/replay-track-lap/references/07-review.md) to check clocks and forward cameras first. Run this example from the repository root with your material in a sibling `my-lap/` folder. Replace names, frames, paths and dimensions with yours. The example frame numbers belong to the fictional exercise and are independent of the two real circuit examples.
 
-1. 把 `camera.json`、`replay.json`、`pts.csv` 和 `frame_map.csv` 放在同一个回放目录。原片与前摄渲染应在相同的去畸变坐标和分辨率下。渲染序列从 `frame_0001.png` 开始，至少包含选定的帧。
-2. 用随包脚本检查原片显示时间戳，再把实拍和同机位渲染并排输出。需要 PyAV 和 OpenCV，示例假定已安装开发依赖，且 `check/` 尚不存在。
+1. Place `camera.json`, `replay.json`, `pts.csv` and `frame_map.csv` in one replay directory. Use the same undistorted coordinates and resolution for the recording and virtual forward camera. Start the render sequence at `frame_0001.png` and include at least the selected frames.
+2. Check source presentation times with the bundled script, then export side-by-side frames from the recording and matching render. This uses PyAV and OpenCV. The example assumes development dependencies are installed and `check/` does not yet exist.
 
 ```sh
 python3 skills/replay-track-lap/scripts/pair.py ../my-lap ../my-lap/onboard.mp4 ../my-lap/front_render ../my-lap/check --frames 157 158 --verify-pts
 ```
 
-3. 打开 `check/pairs.csv`，查看源帧号和 `delta_ms`。若目标时刻落在录像缺口，先检查原片。`pair_0157.png` 的左半是实拍，右半是前摄渲染。保留实拍半幅，按帧号插入同一虚拟机位的白模。下面的 FFmpeg 示例按 1280 × 720 的前摄、白模与渲染编写。使用自己的文件时要改成实际尺寸。输出为新的三联图。
+3. Open `check/pairs.csv` and inspect source frame indices and `delta_ms`. If a requested time falls inside a video gap, check the recording first. The left half of `pair_0157.png` is the recording and the right half is the forward render. Keep the recording and insert a matching clay pass by frame number. This FFmpeg example assumes 1280 × 720 for all three sources. Adjust for your actual dimensions. The result is a new triptych.
 
 ```sh
 ffmpeg -n -i ../my-lap/check/pair_0157.png -i ../my-lap/front_clay/frame_0157.png -filter_complex "[0:v]split=2[a][b];[a]crop=1280:720:0:0[real];[b]crop=1280:720:1280:0[final];[real][1:v][final]hstack=inputs=3[out]" -map "[out]" -frames:v 1 -map_metadata -1 ../my-lap/check/trio_0157.png
 ```
 
-车外版本沿用同一张实拍左半幅，把中间和右边改成那一帧的车外白模与渲染，并标注虚拟机位。若画幅不同，先按比例缩放并补边。不要单独拉伸、重排某一列来追求重合。审片结果先保留在工作目录，公开前逐帧核对授权、车牌和个人信息。
+For an exterior version, keep the same recorded left panel. Replace the middle and right panels with the exterior clay and render at that frame and label the virtual camera. Scale proportionally and pad when aspect ratios differ. Preserve each panel’s timing and geometry even if they disagree. Keep results in your private workspace until you have reviewed permissions, plates and personal information frame by frame.

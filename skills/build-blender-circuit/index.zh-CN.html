@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f6f5f0">
+<title>Blender 赛道精细建模 · Tailai Lihe</title>
+<style>:root{--ink:#191c1b;--text:#303532;--muted:#626863;--paper:#f6f5f0;--faint:#e9e8e1;--line:#d3d4ca;--hot:#d93a1d;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--zh:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;--top:74px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,var(--zh);background:var(--paper);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-wrap:anywhere}
+main{min-height:80vh}
+main:focus{outline:0}
+.skip{position:fixed;top:-100px;left:5vw;z-index:9;background:white;padding:10px}.skip:focus{top:4px}
+::selection{background:#ffd3bb;color:var(--ink)}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;background:none;cursor:pointer}
+button:hover,a:hover{color:var(--hot)}
+:focus-visible{outline:3px solid #ff7144;outline-offset:3px}
+h1,h2,h3,h4,p,figure{margin:0}
+img,svg{display:block}
+img{height:auto;max-width:100%}
+b,strong,h1,h2,h3,h4{font-weight:690}
+button:hover img{outline:2px solid var(--hot);outline-offset:-2px}
+.bound{width:min(91vw,1510px);margin-inline:auto}
+header{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);z-index:7}
+.head,.brand,nav,header button{display:flex;align-items:center}
+.head{height:var(--top);gap:clamp(18px,3.5vw,64px)}
+.brand{gap:8px}.brand svg{color:var(--hot);width:38px}
+.brand b{font:950 italic 30px/1 Arial,sans-serif;letter-spacing:-2px}
+.brand i,.by i{height:20px;border-right:1px solid #b6b9b1;margin:0 10px}
+.brand span{font-size:15px;font-weight:690;letter-spacing:.06em}
+nav{gap:clamp(18px,2.8vw,50px);margin-left:auto;height:100%;font-size:14px}
+nav a{height:100%;display:flex;align-items:center;color:var(--muted);white-space:nowrap;border-block:2px solid transparent}
+nav [aria-current=page]{color:var(--ink);border-bottom-color:var(--hot);font-weight:680}
+header button{gap:8px;color:#444744;font-size:14px}
+kbd{background:#ecece5;min-width:20px;border:1px solid var(--line);font:12px/21px var(--mono);border-radius:4px}
+#line{height:2px;position:absolute;bottom:-1px;left:0;background:var(--hot);width:0}
+.heroGrid{display:grid;grid-template-columns:.78fr 1.49fr;align-items:center;gap:4.2%;margin:clamp(25px,3.2vw,63px) 0 clamp(38px,4.2vw,68px)}
+.intro{padding:0 0 10px}
+.index,.stripe,.by,.cap,.heroleft,.footnote,.tag,.titlebar small,.library span,aside small,.note,.calcap span{font:500 12px/1.5 var(--mono),var(--zh)}
+.index,.by,.stripe,.cap,.heroleft,.footnote,.actions,.titlebar,.titlebar h2,.endnote,.calcap,.lighttop,.lightnote,.lightacts,.herocaption,.pager,.pageTools,.filters{display:flex;align-items:center}
+.index{gap:11px;font-size:12px;letter-spacing:.095em;color:#545b55;font-weight:630}
+.index i,.stripe i{display:inline-block;width:10px;height:10px;background:var(--hot)}
+.stripe i{height:7px;width:7px;vertical-align:1px}
+.intro h1{font-family:var(--zh);font-size:clamp(44px,4.75vw,80px);letter-spacing:-.042em;line-height:1.17;margin:clamp(26px,2.2vw,40px) 0 20px;font-weight:800}
+.intro h1 em{font:normal 760 1.26em/.99 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.059em}
+.intro>p,.lead p{color:#535953;line-height:1.9;font-size:clamp(15px,1.17vw,20px);max-width:23em}
+.actions{gap:25px;margin:30px 0;flex-wrap:wrap;font-size:15px;font-weight:650}
+.go{display:inline-flex;align-items:center;justify-content:space-between;gap:22px;background:var(--ink);color:#fff;padding:13px 21px;border-radius:3px;font-weight:635}
+.go b,.actions span{font:500 20px/1 var(--mono)}
+.actions span{color:var(--hot);margin-left:4px;font-size:15px}
+.go:hover{color:white;background:#c4381e}
+.by{gap:4px;color:var(--muted);font-size:12px;margin-top:clamp(27px,3vw,55px)}
+.by i{height:11px}
+#hero{min-width:0}
+.stripe{justify-content:space-between;margin-bottom:11px;letter-spacing:.06em;font-size:11.5px}
+.stripe span:first-child{font-weight:640}
+.stripe span+span{color:#585b56;letter-spacing:.025em}
+.wipe{position:relative;aspect-ratio:var(--ar,16/9);user-select:none;-webkit-user-select:none;isolation:isolate;overflow:hidden;background:#d2d1c9;border-radius:4px}
+.wipe img{position:absolute;width:100%;height:100%;inset:0;object-fit:contain}
+.over{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.wipe input{position:absolute;width:100%;inset:0;opacity:0;height:100%;cursor:ew-resize;appearance:none;margin:0;touch-action:pan-y}
+.wipe input::-webkit-slider-thumb{appearance:none;width:2px;height:100%}
+.wipe input::-moz-range-thumb{width:2px;height:100%;border:0}
+.wipe i{position:absolute;top:0;bottom:0;left:var(--pos);width:2px;transform:translateX(-50%);box-shadow:0 0 5px #0003;background:white;pointer-events:none}
+.wipe i b{position:absolute;top:50%;left:1px;border-radius:50%;width:40px;height:40px;transform:translate(-50%,-50%);background:white;color:#191c1b;box-shadow:0 2px 12px #0003;display:grid;place-items:center}
+.wipe:hover i b,.wipe:focus-within i b{background:#ff542f;color:white}
+.tag,.zoom{position:absolute;top:14px;left:14px;color:white;font-size:11.5px;padding:4px 9px;background:#151b19ca;border-radius:3px;pointer-events:none}
+.tag.r{right:14px;left:auto}
+.herocaption{justify-content:space-between;padding-top:12px;gap:8px}
+.heroleft{font:525 14px/1.4 var(--zh);gap:18px}
+.heroleft b{font:640 14px/1.4 var(--mono);color:var(--hot)}
+.heroleft small{font:500 12px/1.4 var(--mono);color:var(--muted)}
+.traverse{display:flex;gap:6px}.traverse button{border:1px solid var(--line);border-radius:3px;font:18px/1.4 var(--mono);width:36px;height:31px}
+.traverse button:hover{background:var(--ink);color:white}
+.titlebar{justify-content:space-between;border-top:1px solid #969b93;margin:0 0 22px;padding-top:22px}
+.titlebar h2{gap:18px;font-size:24px;letter-spacing:-.03em}
+.titlebar small{color:var(--hot);font-size:13px;letter-spacing:.045em}
+.titlebar a,.pageTools,.pager{font-size:14px}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.7vw,28px);margin-bottom:60px}
+.pick button{display:block;text-align:left}
+.pick button>div{position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:3px;background:var(--faint)}
+.pick button img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.pick button:hover img{transform:scale(1.033)}
+.pick .tag,.pairs .tag{top:9px;left:9px}
+.pick .tag.r{left:auto;right:9px}
+.pick strong{display:flex;margin:13px 0 3px;justify-content:space-between;align-items:baseline;gap:10px;line-height:1.5;font-size:clamp(15px,1.17vw,19px)}
+.pick i{font:16px var(--mono);color:var(--hot)}
+.pick small,.library small{color:var(--muted);font-size:13px}
+.library>div{display:grid;grid-template-columns:1fr 3fr;gap:30px;padding:16px 0;border-top:1px solid var(--line)}
+.library h3{font-size:20px;line-height:2.6}
+.library a{display:grid;grid-template-columns:38px minmax(155px,30%) 1fr 20px;align-items:center;padding:13px 1px;gap:12px}
+.library a+a{border-top:1px solid #deded7}
+.library span{color:var(--hot);font-weight:640}
+.library b{color:#96958f}
+.library small{font-size:15px}
+.endnote{border-top:1px solid var(--line);padding:32px 0;gap:26px;font-size:14px}
+.endnote :last-child{margin-left:auto}
+footer{margin-top:3rem;border-top:1px solid var(--line)}
+footer .bound{min-height:78px;display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:15px;color:var(--muted)}
+footer a,.note a,.endnote a:not(.go){text-decoration:underline;text-underline-offset:4px}
+.minor{max-width:1200px}
+.lead{padding:55px 0 40px}
+.lead h1,.prose h1{letter-spacing:-.03em;font-size:clamp(32px,3vw,50px);line-height:1.26;margin:20px 0 15px;text-wrap:balance}
+.lead p{max-width:45em}
+.filters{gap:7px;flex-wrap:wrap;padding:0 0 27px}
+.filters button,.lightacts button,.searchhead button,.lighttop button{border-radius:3px;border:1px solid var(--line);padding:7px 13px;font-size:14px}
+.filters [aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.gallery{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:35px}
+.read{display:grid;grid-template-columns:178px minmax(0,850px) 165px;gap:clamp(26px,4.5vw,82px);justify-content:center;align-items:start}
+aside,#toc{position:sticky;top:calc(30px + var(--top));display:flex;flex-direction:column;gap:1px;max-height:calc(100vh - 130px);overflow:auto;margin-top:38px;font-size:14px;color:#555b55}
+aside a,aside .menuTop{padding:6px 9px 6px 8px;line-height:1.63}
+aside a[aria-current=page]{background:#e9e7df;color:var(--ink);font-weight:680;border-radius:3px}
+aside small{margin-right:8px;color:#767970}
+aside a[aria-current=page] small{color:var(--hot)}
+.menuTop{display:flex;align-items:center;justify-content:space-between;font-weight:650;color:var(--ink);margin-bottom:11px}
+.rule{border-top:1px solid var(--line);margin-top:15px;padding-top:15px}
+#toc{gap:10px;font-size:13px;margin-top:53px}
+#toc h3{color:var(--ink);margin-bottom:8px;font-size:14px}
+#toc a{border-left:2px solid var(--line);padding-left:12px;line-height:1.65}
+#toc a.now{border-color:var(--hot);color:var(--ink);font-weight:650}
+#toc button{justify-content:flex-start;margin-top:15px}
+.prose{min-width:0;padding:50px 0 12px;font-size:16.5px;line-height:1.95;color:var(--text)}
+.prose h1,.prose h2,.prose h3,.prose strong{color:var(--ink)}
+.prose h2,.minor h2{font-size:clamp(23px,1.85vw,31px);line-height:1.4;letter-spacing:-.02em;margin:2em 0 .72em;padding-top:23px;border-top:1px solid var(--line);scroll-margin-top:calc(var(--top) + 10px)}
+.prose h3{font-size:20px;line-height:1.6;margin:1.65em 0 .55em}
+.prose p,.prose blockquote,.prose ul,.prose ol,.prose pre{margin:1.05em 0}
+.prose ul,.prose ol{padding-left:1.5em}
+li::marker{font-weight:bold;color:#bb331b}
+li{padding-left:5px;margin-bottom:12px}
+blockquote{border-left:3px solid var(--hot);background:var(--faint);padding:5px 22px}
+.prose a{color:#9e331f;text-underline-offset:4px;text-decoration:underline;text-decoration-color:#d2ae9c}
+.prose a:hover{color:var(--hot)}
+.pageTools{justify-content:space-between;gap:18px;display:none;color:var(--muted)}
+.prose .pager{border-top:1px solid var(--line);padding:25px 0;justify-content:space-between;margin-top:36px}
+.prose .pager a{text-decoration:none;font-weight:660}
+code,.prose pre{font:500 .885em/1.66 var(--mono),var(--zh)}
+code{padding:3px 4px;background:#eae9e1;border-radius:3px;color:#6d3320}
+pre code{background:transparent;display:block;max-width:100%;overflow:auto;color:inherit;font-size:.94em;padding:0 0 8px;tab-size:4;white-space:pre-wrap;word-break:normal}
+pre{position:relative;color:#f3f2ed;padding:20px 68px 16px 21px;border-radius:4px;background:#1e2322}
+pre.copyright{white-space:pre-wrap;padding:24px}
+.copy{position:absolute;right:10px;top:10px;padding:3px 8px;border:1px solid #ffffff42;color:#d2d7cf;font:13px var(--zh);border-radius:3px}
+.copy:hover{color:white;border-color:currentColor}
+.tablebox{max-width:100%;overflow-x:auto;margin:1.5em 0}
+table{width:100%;font-size:14.5px;border-collapse:collapse;line-height:1.7;text-align:left}
+th{font-weight:640;color:#373a36;background:#eaeae4;white-space:nowrap}
+td,th{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;min-width:70px;word-break:normal}
+td:first-child{color:var(--ink);min-width:94px}
+td code{overflow-wrap:normal}
+.examples{margin:26px 0}
+.cap{justify-content:space-between;margin-bottom:10px;line-height:1.4;gap:8px}
+.cap span{font-size:13px;color:#5a605b}
+.look{font:600 14px var(--zh);color:#af371f;margin-left:auto}
+.pairs{display:grid;gap:9px;grid-template-columns:repeat(2,1fr)}
+.p3{grid-template-columns:repeat(3,1fr)}
+.pairs button,.one button{display:block;position:relative;overflow:hidden;background:#deded5;color:var(--ink);width:100%;border-radius:3px}
+.pairs img,.one img{width:100%;height:auto}
+.pairs .tag{font-size:11px}
+.zoom{left:auto;top:auto;bottom:9px;right:9px;opacity:0}
+.pairs button:hover .zoom,.one button:hover .zoom{opacity:1}
+figcaption{display:block;font-size:13px;line-height:1.75;color:#60665e;margin-top:10px}
+.prose figcaption a{text-decoration:none;color:#71756f;font-size:12px;margin-left:10px}
+.note{font-size:14px;line-height:1.9;color:var(--muted)}
+.filelist{border-top:1px solid var(--line);margin-top:18px}
+.filelist>div{display:grid;grid-template-columns:minmax(210px,1fr) 1fr 100px;gap:15px;padding:15px 0;border-bottom:1px solid var(--line)}
+.download{font:600 15px var(--mono);align-self:center;color:#a3331e}
+.filelist a+a{justify-self:end}
+.instrument{padding:24px 26px;margin:28px 0 36px;border:1px solid var(--line);background:#efefe9;border-radius:5px;line-height:1.5}
+.instrument small{color:#5b6159;font-size:13px}
+.calcap{justify-content:space-between;margin-bottom:20px;gap:14px}
+.calcap span{color:#60655f}
+.fields,.toothfields{display:grid;gap:16px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.toothfields{grid-template-columns:.7fr 1fr 1fr 1fr}
+.instrument label{font-size:13px;font-weight:500}
+.instrument input,.instrument select{display:block;width:100%;font:500 16px var(--mono);margin-top:6px;accent-color:var(--hot)}
+.instrument input[type=number],.instrument select{border:1px solid #b7b9b0;border-radius:3px;background:#fff;padding:9px 7px}
+.instrument input[type=range]{height:29px}
+.toothfields b{color:#a2371c;font:600 13px/18px var(--mono)}
+.instrument svg{width:100%;margin-top:17px}
+.instrument output{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:17px;font-size:14px}
+.instrument output b{color:var(--ink);font:600 17px/1.45 var(--mono)}
+.instrument output strong{margin-left:auto;color:#a2371c}
+.bars{width:100%;display:grid;gap:3px;margin:12px 0}
+.bars i{height:4px;background:#444842}
+.bars i+i{background:var(--hot)}
+.toothlab small{display:block;margin-top:10px}
+
+dialog{max-height:94dvh;max-width:95vw;width:min(1640px,95vw);border:0;box-shadow:0 14px 80px #0004;padding:0;border-radius:7px}
+dialog::backdrop{background:#080f0ed9}
+html:has(dialog[open]){overflow:hidden}
+#light{color:#f4f4eb;background:#161918;--line:#545853;--hot:#ff8767;padding:16px 24px}
+.lighttop,.lightacts,.lightnote,.footnote{justify-content:space-between;gap:12px}
+.lighttop{padding-bottom:14px;border-bottom:1px solid #454945}
+#lighttitle{display:flex;gap:18px;align-items:center}
+#lighttitle strong{font-size:18px}
+#lighttitle span,.footnote{font:12px/1.65 var(--mono),var(--zh);color:#bec4bc}
+.lightacts{padding:13px 0;flex-wrap:wrap}
+.lightacts>div{display:flex;gap:6px;flex-wrap:wrap}
+.lightacts button,.lighttop button{font-size:13px;padding:4px 11px;color:#d7dbce}
+.lightacts button[aria-pressed=true]{color:var(--ink);background:var(--paper);border-color:var(--paper)}
+.lightacts button:hover,.lighttop button:hover{color:white;border-color:white;background:#544b46}
+.lightstage{background:#0c0e0d;max-height:62dvh;min-height:16vh;overflow:auto;border-radius:4px;position:relative}
+.lightstage.mode-pairs{display:flex;gap:8px;align-items:center;padding:15px 0;background:none}
+.cell{flex:1;min-width:0;display:block;text-align:left;color:white}
+.cell img{width:100%;max-height:53dvh;object-fit:contain}
+.cell span{margin-top:9px;font-size:14px;display:block}
+.lightstage .wipe{width:min(100%, 61dvh * var(--ar));margin:0 auto}
+.lightstage img.lab{background:#d6d5cc}
+.solo{max-width:100%;max-height:62dvh;width:auto;height:auto;margin:0 auto;user-select:none;-webkit-user-drag:none}
+.big{cursor:grab;overscroll-behavior:contain}.big:active{cursor:grabbing}
+.lightnote{padding-top:12px;font-size:14px}
+.lightnote a{color:#ff8767;flex-shrink:0}
+.footnote{margin-top:10px}
+#searchbox{background:var(--paper);max-height:80dvh;width:min(610px,93vw);margin-top:min(14dvh,160px);padding:0 20px}
+.searchhead{display:flex;align-items:center;gap:16px;padding:14px 0;background:var(--paper);position:sticky;top:0;border-bottom:1px solid var(--line)}
+.searchhead input{min-width:0;flex:1;padding:9px 12px;font-size:16px;border:1px solid var(--line);border-radius:4px;background:white}
+#results a{display:block;border-bottom:1px solid var(--line);padding:14px 3px}
+#results small{display:block;color:var(--muted);margin-top:4px;line-height:1.7}
+#results p{padding-block:24px}
+#msg{position:fixed;bottom:6vh;left:50%;transform:translateX(-50%);background:#202623;color:white;padding:10px 20px;border-radius:4px;opacity:0;pointer-events:none;z-index:20}
+#msg.on{opacity:1}
+@media(min-width:1750px){
+ .bound{max-width:1610px}.minor{max-width:1240px}.prose{font-size:18px}.read{grid-template-columns:200px minmax(0,920px) 192px}
+}
+@media(max-width:1300px){
+ .read{grid-template-columns:160px minmax(0,900px);gap:5.4%}#toc{display:none}
+ .pageTools{display:flex}.stripe{font-size:10.7px}
+ .heroGrid{gap:3.45%}.actions{gap:16px}.intro>p{font-size:16px}
+ .by{font-size:11px;margin-top:25px}.intro{padding:0}
+}
+@media(max-width:1050px){
+ .bound{width:92vw}.heroGrid{grid-template-columns:.88fr 1.41fr;gap:3.6%}
+ .intro h1{font-size:5.16vw;margin:19px 0 14px}.intro>p{font-size:14px;line-height:1.78}
+ .by{font-size:10.5px;flex-wrap:wrap;margin-top:10px}.actions{margin:19px 0;gap:13px;font-size:14px}
+ .go{padding:11px 15px;gap:10px}
+ .pick{grid-template-columns:repeat(2,1fr);gap:24px}
+ .heroleft{font-size:13px;gap:10px}.stripe{font-size:10px}
+ .library>div{grid-template-columns:1fr 4fr}
+ .index{font-size:11px}
+ :root{--top:64px}
+}
+@media(max-width:850px){
+ .read{display:block;max-width:760px}aside{display:none}
+ .heroGrid{grid-template-columns:1fr;gap:24px}
+ .intro{position:relative}
+ .intro h1{font-size:clamp(32px,6.6vw,52px);letter-spacing:-.05em}
+ .intro h1 br{display:none}
+ .intro h1 em{font-style:normal;font-size:1.12em;margin-right:.19em}
+ .intro>p{max-width:37em;font-size:16px}
+ .by{display:none}
+ .actions{margin:20px 0 0;gap:22px}
+ .heroGrid{margin-top:28px;margin-bottom:30px}
+ .head{gap:25px}.brand span,.brand i,header button span,kbd{display:none}
+ nav{gap:24px}
+ .prose{padding-top:28px}.prose h1{font-size:32px}.prose p{font-size:16px}
+ .library>div{grid-template-columns:1fr;gap:2px}.library h3{line-height:1.5;font-size:17px;color:#565e56}
+ .library a{grid-template-columns:28px 135px 1fr 18px;gap:8px}
+ .library small{font-size:14px}
+ .endnote{flex-wrap:wrap;gap:12px}
+ .lead{padding-top:32px;padding-bottom:19px}
+ .head{justify-content:space-between}nav{margin:0}
+ .prose ol,.prose ul{padding-left:1.17em}
+ .instrument{padding:18px}
+ #light{padding:12px 14px}
+ #lighttitle{display:block}#lighttitle span{display:block}
+ #lighttitle strong{font-size:15px}
+ .lighttop button{white-space:nowrap}
+ .lightacts{gap:7px}.lightacts button{padding:5px 9px;font-size:12px}.lightacts>div{gap:4px}
+ .lightstage.mode-pairs{display:block;max-height:none;padding:0}#light .lighttop{position:sticky;top:-12px;z-index:3;background:#161918;padding:9px 0}.cell{width:100%;margin-bottom:12px}.cell span{margin-top:4px}
+ .lightstage{min-height:0}
+ .pick{gap:20px}
+}
+@media(max-width:600px){
+ :root{--top:55px}.bound{width:91vw}
+ .head{gap:8px}.brand b{font-size:22px;letter-spacing:-1px}.brand svg{width:24px}.brand{gap:5px}
+ nav{gap:clamp(12px,4vw,19px);font-size:13px}
+ .intro>p{font-size:14px;line-height:1.82}
+ .index{font-size:10.5px}.intro h1{font-size:8.5vw;margin:19px 0 12px}
+ .intro h1 br{display:block}.intro h1 em{font-size:1.33em}.intro h1{line-height:1.25}
+ .heroleft span{font-size:12px}.heroleft b{display:none}
+ .herocaption{padding-top:9px}.traverse button{width:31px;height:28px}
+ .wipe i b{width:30px;height:30px}.tag,.pairs .tag{font-size:10px;padding:3px 7px;top:7px;left:7px}
+ .tag.r{left:auto;right:7px}
+ .stripe{margin-bottom:7px;font-size:9.5px}.titlebar h2{font-size:19px;gap:10px}.titlebar small{display:none}
+ .titlebar{padding-top:15px;margin-bottom:14px}.titlebar a{font-size:13px}
+ .pick{gap:17px 11px;margin-bottom:35px}
+ .pick strong{font-size:14px;line-height:1.4;margin:9px 0 3px;gap:4px}
+ .pick i{font-size:12px}.pick small{font-size:11px;line-height:1.35;display:block}
+ .gallery{grid-template-columns:1fr}.gallery strong{font-size:16px}.gallery small{font-size:13px}
+ .filters{padding-bottom:16px;gap:5px}.filters button{font-size:12px;padding:6px 9px}
+ .library a{grid-template-columns:23px 1fr 20px;gap:2px 10px;padding-block:11px}
+ .library small{grid-row:2;grid-column:2;font-size:13px}
+ .library b{grid-column:3;grid-row:1/3}
+ .library h3{font-size:14px;margin-bottom:6px}
+ .endnote{align-items:flex-start;flex-direction:column;gap:8px;padding-bottom:8px}
+ .endnote :last-child{margin-left:0}
+ footer{margin-top:18px}footer .bound{align-items:flex-start;flex-direction:column;padding:18px 0;font-size:12px;gap:7px}
+ .prose h1{font-size:27px}.prose h2{font-size:21px}.lead h1{font-size:30px}.lead p{font-size:14px}
+ .prose h3{font-size:18px}.prose,.prose p{font-size:15.5px;line-height:1.86}
+ .pairs{grid-template-columns:1fr;gap:6px}.pairs img{max-height:50vh;object-fit:contain}
+ .cap span,.look{font-size:12px}.prose pre{font-size:13px;padding:44px 14px 9px}
+ .prose .pageTools{font-size:13px}
+ table{font-size:13px;min-width:450px}.tablebox{background:linear-gradient(to right,#fff0,#0000000a)}
+ .filelist>div{grid-template-columns:1fr auto;gap:7px}
+ .filelist a:last-child{grid-column:2;grid-row:1/3;align-self:center;font-size:13px}
+ .filelist span{grid-column:1;font-size:14px}.download{font-size:14px}
+ .fields,.toothfields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+ .instrument{padding:16px}.instrument small{font-size:12px}
+ .instrument output{font-size:13px;gap:7px 12px}.instrument output strong{margin:0}
+ .instrument output b{font-size:15px}.calcap span{font-size:11px}
+ .lightnote{align-items:flex-start;flex-direction:column;gap:6px;font-size:13px}
+ .footnote{font-size:10px;gap:4px}.lightstage:not(.mode-pairs){max-height:55dvh}
+ .solo{max-height:55dvh;object-fit:contain}
+ .lighttop{gap:6px;padding-bottom:10px}
+ .lightacts{padding:10px 0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{
+ :root{--ink:#111;--paper:#fff;--top:0}
+ header,.actions,.pager,.pageTools,aside,#toc,.copy,.look,.traverse,.zoom,dialog,.filters{display:none!important}
+ .read,.heroGrid{display:block}.bound{width:100%}.prose{font-size:10.5pt}.prose h1{font-size:24pt}.prose h2{font-size:16pt}
+ .prose h2,.prose h3,.prose h1{break-after:avoid}.prose figure,.prose pre,tr{break-inside:avoid}.examples{margin:12px 0}.tablebox{overflow:visible}
+ table{font-size:9.5pt}td code{overflow-wrap:anywhere}
+ .prose pre{background:#fff;color:#151916;border:1px solid #aaa;padding:15px;font-size:8.7pt}
+ .pairs{grid-template-columns:repeat(2,1fr)}.p3{grid-template-columns:repeat(3,1fr)}
+ img{max-height:75mm;object-fit:contain}
+}
+
+[hidden]{display:none!important}
+.pickup{margin:28px 0 36px;line-height:1.55}
+.pickup small{font-size:13px;line-height:1.6;color:var(--muted)}
+.boxbuttons,.shotdesk{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:9px}
+.boxbuttons button,.shotdesk button{border:1px solid #aaada4;border-radius:3px;font-size:14px;padding:7px 11px;background:var(--paper)}
+.boxbuttons button:hover,.shotdesk button:hover{border-color:currentColor}
+.boxbuttons [data-share],.boxbuttons [data-cone]{color:white;background:var(--ink);border-color:var(--ink)}
+.boxbuttons [data-share]:hover,.boxbuttons [data-cone]:hover{background:var(--hot);border-color:var(--hot)}
+.boxbuttons strong{font:600 13px var(--mono),var(--zh);margin-left:auto;color:var(--ink)}
+.pickup button:disabled{opacity:.48;cursor:default}
+.asks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:1em 0}
+.asks label{cursor:pointer;padding:15px 15px 12px;display:flex;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:4px;background:#ffffff59;font-size:15px;}
+.asks label:hover{border-color:#91958b}
+.asks label:has(:checked){border-color:#cd8a74;background:#fff0e7}
+.asks small{display:block;margin-top:.3em}
+.asks input{flex-shrink:0;accent-color:#b72c13;width:16px;height:16px;margin:4px 0 0}
+.shotdesk label{flex:1;display:flex;align-items:center;gap:12px;min-width:min(320px,100%);font-size:14px}
+.shotdesk input,.pickup textarea{flex:1;min-width:0;display:block;padding:8px 10px;border:1px solid var(--line);background:white;border-radius:3px;font:16px/1.5 var(--zh)}
+.pickup textarea{width:100%;resize:vertical}
+.measure{margin:0 0 20px}
+.roiInfo{font:500 14px/1.5 var(--mono),var(--zh);color:#8f341e;margin-top:10px}
+.roimap{touch-action:none;user-select:none;-webkit-user-select:none;position:relative;width:fit-content;max-width:100%;margin:8px 0;cursor:crosshair;overflow:hidden;background:#303230}
+.roimap img{display:block;width:auto;height:auto;max-width:100%;max-height:52dvh;pointer-events:none}
+.roimap div{position:absolute;outline:1px solid white;box-shadow:0 0 0 2px #df3921,0 0 0 400vmax #18201a69;pointer-events:none}
+#sheet{display:none}
+@media(max-width:680px){.asks{grid-template-columns:1fr;gap:7px}.asks label{padding:11px}.boxbuttons button,.shotdesk button{padding:7px 9px;font-size:13px}.shotdesk label{display:block;flex-basis:100%}.shotdesk input{width:100%;margin:6px 0}.pickup .calcap span{display:none}}
+@media print{
+ .pickup,.measure{display:none}
+ body:has(#sheet)>:not(#sheet){display:none!important}
+ #sheet{display:block;font:10pt/1.5 var(--zh);color:#333}
+ #sheet p{white-space:pre-wrap;line-height:1.9;font-size:11pt}
+ #sheet p::first-line{font-size:16pt;font-weight:700;line-height:3}
+}
+.crossfields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.crossfields b{color:#9a321b;font:600 14px/20px var(--mono);white-space:nowrap}.crosslab svg{display:block;width:100%;max-width:850px;margin:17px auto 22px}.crosslab small{display:block;margin-top:13px}.boxbuttons button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}@media(max-width:650px){.crossfields{grid-template-columns:1fr;gap:6px}.crosslab .calcap{flex-wrap:wrap;gap:7px}.crosslab svg{margin:12px 0}}
+
+/* Shader branch diagrams */
+.wiring{background:#efefe9;border:1px solid var(--line);border-radius:5px;line-height:1.55;margin:17px 0 29px;padding:20px 22px;container-type:inline-size}
+.wirehead{display:flex;align-items:baseline;gap:3px 8px;flex-wrap:wrap;justify-content:space-between}
+.wirehead small{font:500 12px var(--mono),var(--zh);color:#5a605b}
+.wirectrl{margin:15px 0 18px;display:flex;gap:6px;flex-wrap:wrap}
+.wirectrl button{padding:6px 12px;background:var(--paper);border:1px solid #b1b4ad;border-radius:3px;font-size:14px}
+.wirectrl button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+.wirechain{--wire:#9e6719;display:grid;grid-template-columns:minmax(0,1fr) 4% minmax(0,1fr) 4% minmax(0,1fr);align-items:stretch;color:var(--wire);gap:0}
+.wirechain.t-v{--wire:#546069}.wirechain.t-n{--wire:#5555a3}.wirechain.t-h{--wire:#93411a}.wirechain.t-s,.wirechain.t-w{--wire:#236854}
+.wirechain svg{align-self:center;width:100%}
+.wirenode{border:1px solid #ced0c6;background:#fafaf7;border-radius:4px;color:#202521;font-size:14px;display:flex;flex-direction:column;position:relative}
+.wirenode>div{padding:7px 12px 6px;background:#242926;color:white;font-family:var(--mono),var(--zh);border-radius:4px 4px 0 0}
+.wirenode span{padding:11px 12px 1px}
+.wirenode em{padding:4px 12px 11px;margin-top:auto;color:var(--wire);font-style:normal;font-weight:650}
+.wirenode:not(:first-child):before,.wirenode:not(:last-child):after{content:"";position:absolute;height:8px;width:8px;border:1px solid #fff;border-radius:100%;background:var(--wire);top:calc(50% - 5px)}
+.wirenode:not(:first-child):before{left:0}.wirenode:not(:last-child):after{right:0}
+.testwire{font-size:14px;line-height:1.78;margin-top:17px}
+.testwire>div{display:grid;grid-template-columns:2.6em auto;gap:4px;margin-top:6px}
+.testwire>div+div b{color:#983118}
+@container(max-width:570px){
+ .wirechain{grid-template-columns:1fr;text-align:left}
+ .wirechain svg{justify-self:center;transform:rotate(90deg);height:22px;width:22px}
+ .wirenode{font-size:13px;display:grid;grid-template-columns:1fr 1fr}
+ .wirenode>div{grid-column:1/-1;padding:6px 10px}
+ .wirenode span,.wirenode em{padding:7px 9px;align-self:center;margin:0}
+ .wirenode em{text-align:right}
+ .wirenode:not(:first-child):before,.wirenode:not(:last-child):after{left:calc(50% - 5px)}
+ .wirenode:not(:first-child):before{top:-5px}.wirenode:not(:last-child):after{top:auto;bottom:-5px}
+ .wirectrl button{font-size:13px;padding:6px 9px}
+ .testwire{font-size:13px}
+}
+@media(max-width:650px){.wiring{padding:14px 15px}}
+@media print{.wiring{break-inside:avoid}.wirectrl button[aria-pressed=false]{display:none}.wirenode>div{color:black;background:white;border-bottom:1px solid #888}}
+
+
+.bendexport{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-top:16px;margin-top:17px;border-top:1px solid #d7d8ce}
+.bendexport [data-bend]{display:inline-block;cursor:pointer;text-decoration:none;border-radius:3px;color:#fff;background:#222623;padding:10px 13px;font-size:14px;font-weight:600}
+.bendexport [aria-disabled=true]{opacity:.56;cursor:default}
+.bendexport [data-bend][href]:hover{background:#a52e1b;color:white}
+.bendexport small{margin:0;flex:1 1 180px}
+.bendrun{margin-top:15px;min-width:0}
+.bendrun summary{cursor:pointer;font-size:14px;font-weight:600}
+.bendrun pre{position:relative;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#1a1e1d;color:white;padding:44px 15px 15px;line-height:1.6;border-radius:4px;margin:12px 0}
+.bendrun pre code{font:13px/1.65 var(--mono);overflow-wrap:anywhere}
+.bendrun pre .copy{top:6px;right:8px}
+.bendrun a{text-decoration:underline}
+@media print{.bendexport,.bendrun{display:none}}
+
+.lang{font-size:14px;font-weight:650;white-space:nowrap;color:var(--hot)}
+.lang:hover{text-decoration:underline}
+html:lang(en) .intro h1{font-size:clamp(38px,3.9vw,70px);line-height:1.07}
+html:lang(en) .intro h1 em{font-size:1.22em}
+html:lang(en) .intro>p{line-height:1.55}
+html:lang(en) .by{white-space:normal;line-height:1.5}
+html:lang(en) .actions{flex-wrap:wrap}
+html:lang(en) .prose,html:lang(en) .instrument{overflow-wrap:anywhere}
+html:lang(en) .prose p,html:lang(en) .prose li{line-height:1.65}
+@media(max-width:1020px){.head{gap:18px}.brand i,.brand span,header button span,kbd{display:none}}
+@media(max-width:850px){html:lang(en) .intro h1{font-size:clamp(32px,6vw,50px)}}
+@media(max-width:710px){.head{gap:10px}nav{gap:13px}.head nav [data-nav=home]{display:none}.lang{font-size:13px}}
+@media(max-width:550px){.head nav{gap:10px;font-size:12px}.head nav [data-nav=notice]{display:none}.head{gap:8px}.brand{gap:2px}.brand svg{display:none}}
+@media(max-width:380px){.head{gap:5px}.head nav{gap:8px}.lang{font-size:12px}.head button{padding-inline:3px}.head nav{font-size:11px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">转到正文</a>
+<header><div class="bound head">
+  <a class="brand" href="#home" aria-label="返回手册首页"><svg viewBox="0 0 50 30" width="46" height="29" aria-hidden="true"><path fill="currentColor" d="M13 2H23L11 28H1ZM26 2H36L24 28H14ZM39 2H49L37 28H27Z"/></svg><b>159</b><i></i><span>赛道建模手册</span></a>
+  <nav aria-label="主导航">
+    <a href="#home" data-nav="home">首页</a><a href="#contents" data-nav="contents">目录</a>
+    <a href="#gallery" data-nav="gallery">图版</a><a href="#tools" data-nav="tools">工具</a>
+    <a href="#notice" data-nav="notice">署名</a>
+  </nav>
+  <a class="lang" href="index.html" lang="en" hreflang="en">English</a>
+  <button id="find" title="按 / 搜索" aria-label="搜索全书"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.75"/><path d="m16 16 5 5"/></svg><span>搜索</span><kbd>/</kbd></button>
+</div><div id="line"></div></header>
+<main tabindex="-1" id="main"></main>
+<noscript>请在本地浏览器启用 JavaScript，或直接打开技能包的 README.zh-CN.md 阅读 Markdown 章节。</noscript>
+<footer><div class="bound"><span>© 2026 Tailai Lihe</span><span>教程与代码 <a href="#license">MIT</a>　·　案例图<a href="#notice">仅随教程展示</a></span><a href="#home">回到首页 ↗</a></div></footer>
+<dialog id="searchbox" aria-label="搜索章节"><div class="searchhead"><input type="search" aria-label="输入关键词" placeholder="搜索路肩、曝光、T11、GPS…" autocomplete="off"><button data-close>关闭</button></div><div id="results"></div></dialog>
+<dialog id="light" aria-label="查看图版"><div class="lighttop"><div id="lighttitle"></div><button data-close>关闭　×</button></div><div id="lightbody"></div></dialog>
+<div id="msg" role="status" aria-live="polite"></div>
+<script type="application/json" id="book">{"chapters":[["route","路线与底模","年份、分支和可用的公开模型","fork-wide"],["capture","照片与车载","选原片，按显示时间取证，估算像素","cones-ref"],["registration","米制配准","从正射影像到高程与横断面","fork"],["pose","单帧定位","用已知三维地标反求相机","roadside"],["workshop","弯道实验","生成可编辑的 80 米练习弯","corner-color"],["curbs","路肩与白线","分辨齿距、凸脊、收束和底座越线","teeth-sonoma"],["asphalt","柏油与胶痕","复算亮粒，拆开骨料与积胶","asphalt-new"],["landscape","地形与植被","校正坡形、冠层和草叶背光","ridge-after"],["buildings","建筑与围网","从屋檐、桥底到牌面和墙脚","pit-new"],["air","天空与空气","匹配云层、投影和空气透视","ridge-sun"],["vehicle","车辆与地面","用轮胎接触和银漆倒影验收","sonoma-color"],["cycles","相机与渲染","把采样噪声和成像问题分开","hood-color"],["review","沿圈审片","生成自己的实拍与渲染对照板","yellow-ref"],["audit","工程审计","对比两次保存后的道路、机位和外链","laguna-clay"],["release","交付与开源","带走可复用的流程，保护原始资产","contact-color"]],"groups":[[0,"现场与资料"],[4,"几何与路面"],[7,"地景与光照"],[10,"摄影与成像"],[12,"检查与交付"]],"docs":{"route":["第一件事，选对这条路","\n\u003cp>在 Thunderhill 东场，两个车手说的「五号弯」可能经过两条不同的路。把旧地图和一圈实拍叠在一起，起伏、制动点和出口全错，有时只因一开始选了另一条支路。用一个弯定方向，比先给整条路贴图省时。\u003c/p>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"overview\">\u003c/div>\u003c/div>\n\u003cp>这三张均为 Thunderhill East Bypass 的 Blender 渲染。先看\u003ca href=\"https://www.thunderhill.com/track-info/track-maps\" rel=\"noopener noreferrer\" target=\"_blank\">官方路线图\u003c/a>，再从本次车载找同一段连续的进弯、越顶、出弯。车走左支，右侧的 Cyclone 仍要从入口看得见。保留支路到视线自然消失的位置，在范围说明里写清哪些路线只承担远景。\u003c/p>\n\u003ch2 id=\"route-s1\">用一页资料决定做什么\u003c/h2>\n\u003cp>给每条路线单开工作区。放一份只读原始资料索引、一份可替换的参考、带版本号的工程和输出、最后一份验收记录。参考区和交付区分开。不要让两个 Blender 进程往同一个 \u003ccode>//textures\u003c/code> 或 \u003ccode>//frames\u003c/code> 写。\u003c/p>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>需要锁定\u003c/th>\n\u003cth>最合适的证据\u003c/th>\n\u003cth>一开始就该排除\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>场地、布局、方向\u003c/td>\n\u003ctd>官方图、活动说明、连续车载、过分岔的轨迹\u003c/td>\n\u003ctd>只按地图标题或公布的圈长来选\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>年代与常设设施\u003c/td>\n\u003ctd>当年航片、改建前后车载、官方翻修记录\u003c/td>\n\u003ctd>旧广告、临时制动牌、历史缓冲区都当永久物件\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>坐标、纵坡、横坡\u003c/td>\n\u003ctd>投影航片、地面分类点、标明基准的测量控制\u003c/td>\n\u003ctd>用车顶 GNSS 高度填路面 Z，用航片测齿高\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>路面、山草、灯光\u003c/td>\n\u003ctd>当季车载、带尺寸的细节近照、不同方向的环境\u003c/td>\n\u003ctd>把雨后色、车窗偏色或阴影固化到底色里\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>成片用途\u003c/td>\n\u003ctd>近到几米、最大分辨率、车载或长焦、天气、可否出现品牌\u003c/td>\n\u003ctd>给所有对象统一上最高面数和 8K\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003cp>\u003cstrong>Sonoma Long 的判据。\u003c/strong> 先看 T6 是否绕 Carousel，再看 T7、原 T9 和 T11。把 GPS 与所有候选路线在同一米制坐标中按路段匹配，锁定行驶方向和分支次序。项目里 Long 与本圈轨迹的最大偏离约 8 m，另外四个候选约 52、56、74、162 m。最大值会受坏点影响，回看偏离最大的连续片段，别用一个值自动投票。实际驾驶线约 3,978 m，几何中线的三维长度约 4,045 m。两者统计对象和长度口径都不同，按比例拉伸模型会把桥和墙也拖走。翻修时间可对照\u003ca href=\"https://www.sonomaraceway.com/fans/repave/\" rel=\"noopener noreferrer\" target=\"_blank\">赛道方的记录\u003c/a>。\u003c/p>\n\u003cp>\u003cstrong>Laguna Seca 的取舍。\u003c/strong> 对照\u003ca href=\"https://weathertechraceway.com/pages/track-information\" rel=\"noopener noreferrer\" target=\"_blank\">场地资料\u003c/a>和 2025 年前摄，2018 年地面激光可用来查山脊和大坡，2024 年 0.6 m 航片可用来定路缘。旧地图上的砂石、广告和路肩都要重查。T5 外侧那片灰地最终按车主纠正和近帧判为延续过桥的柏油。把「浅灰」写成观察，把「材质」写成待证假设，能省掉一轮错误重做。\u003c/p>\n\u003ch2 id=\"route-s2\">已有公开模型时\u003c/h2>\n\u003col>\n\u003cli>\u003cstrong>找原作者。\u003c/strong> 先找有版本史、实物图和许可文件的来源。比如 \u003ca href=\"https://www.overtake.gg/downloads/laguna-seca.10675/\" rel=\"noopener noreferrer\" target=\"_blank\">OverTake 上的 Laguna Seca\u003c/a> 与\u003ca href=\"https://www.overtake.gg/downloads/laguna-seca.10675/history\" rel=\"noopener noreferrer\" target=\"_blank\">历史版本\u003c/a>。有的页面需要登录。记录原作者、原网址、日期、压缩包版本、附带说明、素材来源与可用范围。不要只留一个转存下载地址。照片、视频和模型分别填写 \u003ca download=\"sources.zh-CN.csv\" href=\"assets/templates/sources.zh-CN.csv\">sources.csv\u003c/a>。\u003c/li>\n\u003cli>\u003cstrong>决定用途。\u003c/strong> 原作明确许可所需改动时，在独立副本中修改，按条款保留署名和改动记录。仅允许观察、无法确定来源或没有可读交换文件时，在许可的查看器看形状、物体关系和候选路线，再用独立资料重建。没有可用模型时直接转到下一节。无须为等下载链接停工。\u003c/li>\n\u003cli>\u003cstrong>隔离导入。\u003c/strong> 可信 .blend 用 File → Append 取需要的集合，需持续跟随原库时用 Link，留意\u003ca href=\"https://docs.blender.org/manual/en/5.0/files/linked_libraries/link_append.html\" rel=\"noopener noreferrer\" target=\"_blank\">本地副本和外链的差异\u003c/a>。可信通用交换格式用对应导入器。先关闭自动运行脚本，保留原件。按路面、路肩、地形、植被、结构、赛车线、碰撞体、不同细节级别分别归类，排除叠着的低模、广告影子平面与重复路面。遇到受保护或不支持的专有资产，使用作者提供的开放格式或只做视觉比对。\u003c/li>\n\u003cli>\u003cstrong>先做一个变换。\u003c/strong> 用根空物体承接来源轴、比例和平移，记录单位、向前轴、向上轴、坐标手性和枢轴。看独立已知长度与至少三个分散地标。检查一处左右不对称物排除镜像，侧面确认高程朝上。保留层级、实例与 UV，再把根变换应用到可编辑副本。负尺度或翻轴后检查面朝向和切线。每次迁移都比较导入前后地标和胶痕方向。\u003c/li>\n\u003cli>\u003cstrong>分层替换。\u003c/strong> 在同一正交相机下把参考显示成线框，和正射、实拍逐段核对。把可留、需重建、年代冲突、待确认分别标色。以近景主路、驾驶引导物与山体轮廓优先。待交付前隐藏并移除不用的外链、参考集合和未授权数据。旧文件只在本地留档。\u003c/li>\n\u003c/ol>\n\u003ch2 id=\"route-s3\">从零起步时\u003c/h2>\n\u003cp>在 GIS 中把航片、高程和路线转到同一投影。沿实际两侧路缘描线，在弯心、分岔、收尖处落控制点。先保留左右边界的对应关系。用中线法向截两边，检查每一根截线只穿过目标道路一次，分道岛和进站线各自切开。遇到发夹中线向内折返，先缩小搜索区间再拟合。压掉小于测量噪声的锯齿，保留具有驾驶意义的宽度变化和纵坡。给每个断面写中心高度、两侧半宽、横坡及路拱，按\u003ca href=\"#registration\">配准方法\u003c/a>复核。\u003c/p>\n\u003ch2 id=\"route-s4\">用一段白模决定下一步\u003c/h2>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"tier\">\u003c/div>\u003c/div>\n\u003cp>SO17 的白模刻意保留边线和漆块提示。先看左墙、护网转折、路肩末端和对面谷底在画面里的相对位置。按同一视角看前后几帧，记一个具体偏差，例如「入弯左侧白线已出现，齿肩还没结束」。修完一个问题再切渲染。这里的早晚两版同时改了几何、植被、光照与材质，只能看综合效果。独立判断数据密度是否够用时，另做同光照对照。\u003c/p>\n\u003cp>第一轮交一段俯视定位、一张横切、同一时刻的实拍和白模、一组材质对照、一个带问题编号的短动态。用户审的是驾驶线和路缘时，优先把镜头放到驾驶位。用户审的是车漆时，再补一个长焦跟拍。\u003c/p>"],"capture":["拿到一圈车载后，哪些证据还得补","\n\u003cp>先写一句能被画面验证的话，例如「还原翻修后 Laguna Seca 从 T5 出弯到 B4 桥下，驾驶位能不能一直看到右侧柏油」。这样就能决定找哪一圈、哪侧的照片、哪个角度，以及旧模型的哪些部分可以保留。相同地点的广告、隔离墩、胶痕和草色会随年份、赛事及天气变化。\u003c/p>\n\u003ch2 id=\"capture-s1\">先找，再按缺口要原片\u003c/h2>\n\u003col>\n\u003cli>\u003cstrong>定路和日期。\u003c/strong> 查赛道官方平面图、改建公告、当次活动路线和主办方照片。记录赛道、布局、方向、拍摄日期、目标季节和最终机位。Thunderhill East 要分清 Bypass 和 Cyclone。Sonoma Long 看车是否真的走了 Carousel。比对从分叉前到汇合后的连续画面，别用一个弯的近照猜布局。上传日期与拍摄日期分列。\u003c/li>\n\u003cli>\u003cstrong>找可用的几何起点。\u003c/strong> 将英文地名、别名和布局分别搭配 \u003ccode>track map\u003c/code>、\u003ccode>onboard\u003c/code>、\u003ccode>repave\u003c/code>、\u003ccode>3D model\u003c/code>、\u003ccode>Blender\u003c/code> 搜索。查公开的模拟赛道资料、作者仓库或社区页面，例如\u003ca href=\"https://www.overtake.gg/downloads/laguna-seca.10675/history\" rel=\"noopener noreferrer\" target=\"_blank\">作者发布的 Laguna Seca 版本史\u003c/a>。保存作者、版本、来源页、获取日期、许可和用途。免费下载、允许修改、允许随成品分发要分别记录。只做观察的资料留在参考区。来源不清的网格不要混进交付集合。找不到合适模型就从投影航片描两侧边界，用高程和控制点定三维断面，见\u003ca href=\"#registration\">米制配准\u003c/a>。\u003c/li>\n\u003cli>\u003cstrong>找同年代的连续视角。\u003c/strong> 首选用户本车未剪辑前摄，次选公开的同布局整圈，例如地名加 \u003ccode>full lap\u003c/code>、年份、弯号或具体活动名。另找一圈不同走线或光线做留出检查。公开播放器可记链接和时间点。下面的工具只读有权处理的本地文件。把图片用于贴图、教程插图或公开素材包之前，逐项确认来源和用途。\u003c/li>\n\u003cli>\u003cstrong>带着问题索取。\u003c/strong> 先交代已有证据，再提出最小补充需求。比如「能看出 T7 右岛红白交界，但锥桶挡住了岛尖。请给同一布局另一圈入弯前到出弯后各多两秒的原片，能看到白线和锥桶底座就够。若有场边侧照，请保留原尺寸。」没有补图时给该段标估计，保留两个可切换的候选断面，继续做已能确认的部位。\u003c/li>\n\u003c/ol>\n\u003ch2 id=\"capture-s2\">哪些角度最值钱\u003c/h2>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>对象\u003c/th>\n\u003cth>优先收集\u003c/th>\n\u003cth>用来判断\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>全圈与相机\u003c/td>\n\u003ctd>原分辨率连续前摄、相机安装照、安装高度和左右偏移、视角与防抖设置，能提供再加仪表或遥测\u003c/td>\n\u003ctd>消失点、机盖遮挡、俯仰、速度变化、视频和仪表的时差\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>路肩与分道\u003c/td>\n\u003ctd>进弯、贴边、驶离各一帧，加沿路低角度侧照和近乎垂直的俯视。保留白线两边\u003c/td>\n\u003ctd>齿距、沿程起伏还是横向凸脊、端头、内外缘和铺装交界\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>柏油、白漆与土\u003c/td>\n\u003ctd>同一块地面的近垂直漫射光原片、低角度侧光、带尺度的中景。能同时看到干净区与积胶区更好\u003c/td>\n\u003ctd>颜色、颗粒尺度、法线方向、压痕连续性。只看一个亮斑很容易误读材料\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>墙、楼梯、桥牌、看台\u003c/td>\n\u003ctd>正视全幅四角、两侧斜视、檐口与墙脚、无遮挡细字各一张\u003c/td>\n\u003ctd>校透视、判前后层次、找接地点、测楼梯朝向和牌面端头\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>草坡、山脊和树\u003c/td>\n\u003ctd>不同站位、相近焦距的轮廓照，加同月份坡脚到坡顶和近处草根\u003c/td>\n\u003ctd>远近坡重叠、树冠高度、坡面裸土和季节分区\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>车辆与活动布置\u003c/td>\n\u003ctd>同日侧面全车、车头安装位置、分道锥桶、临时标志和前后圈对照\u003c/td>\n\u003ctd>车高影响视点，尾翼、号码与围场布置可帮助核对素材年代\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003cp>优先原片，别把社交平台小图再放大作为源图。保留文件原件与拍摄参数，裁切、方向校正和去畸变另存。让同一平面内的已知长度入镜。标尺照片用于定尺度，另留无标尺照片做表面。近摄只用允许到达的静态区域，行驶中依靠固定摄像头。以 159 号 GR Supra 为例，驾驶员眼位、前挡固定相机和场外长焦各有不同的透视。换避震或安装位置后要重新量镜头离地高度。车贴能帮助分组，单靠号码无法判定年份。\u003c/p>\n\u003cp>\u003cstrong>随身带一张清单。\u003c/strong> 把\u003ca download=\"shots.zh-CN.csv\" href=\"assets/templates/shots.zh-CN.csv\">补拍清单\u003c/a>复制一份，按已有证据先划掉能验证的项目。现场版只需写明站号、弯号与方向、建议的取景和未解问题。看手册时可点「工具 → 补拍清单」，选缺少的几项直接复制给拍摄者。拍摄前先确认活动方允许到达的位置，优先从已在手的车载与场边照片找证据。\u003c/p>\n\u003cp>在公开播放器找车载时，试试 \u003ccode>\"Thunderhill East\" \"Bypass\" \"onboard\" 2025\u003c/code> 或 \u003ccode>\"Sonoma Raceway\" \"Carousel\" repave full lap\u003c/code>。用赛道名、年份、活动、弯号再加 \u003ccode>pit building\u003c/code>、\u003ccode>track walk\u003c/code>、\u003ccode>T7 apex\u003c/code>、\u003ccode>exit curb\u003c/code> 或 \u003ccode>kerb\u003c/code> 查图。记录原页面与时间码。选图先看前后帧，地面破损、垫块、牌子和季节要能对上。照片只在原作者允许的范围内本地处理，其他资料保留观察记录。\u003c/p>\n\u003ch2 id=\"capture-s3\">按原始显示时间选帧\u003c/h2>\n\u003cp>在本技能根目录运行 \u003ca download=\"evidence.py\" href=\"scripts/evidence.py\">evidence.py\u003c/a>。用 Python 3.10 以上版本。视频需要带 \u003ccode>showinfo\u003c/code>、\u003ccode>select\u003c/code>、\u003ccode>scale\u003c/code> 滤镜及 JPEG 编码器的 FFmpeg，推荐 6 或更新版本。找不到命令时在末尾加 \u003ccode>--ffmpeg \"/path/to/ffmpeg\"\u003c/code> 或设置 \u003ccode>FFMPEG\u003c/code>。无需 ffprobe、联网或上传。下面的数字是示例，换成你原片的时段，输出目录必须尚不存在。\u003c/p>\n\u003cpre>\u003ccode class=\"language-sh\">python3 scripts/evidence.py video lap.mov work/evidence \\\n  --start 10 --end 80 --every 2.5 \\\n  --window 23 27 0.25 --window 52 54 0.1 --at 57.8 --width 1280\n\u003c/code>\u003c/pre>\n\u003cul>\n\u003cli>所有输入时间从第一张显示帧起算，单位秒。省略起止可扫全片。窗口三项依次为起点、终点、间隔，允许重复添加。工具纳入两个端点，每次找时间最近的帧，等距取前帧，重合只导一次。边界选中的帧可能稍早或稍晚。窗口和指定时刻需在取样范围内，末帧时间常小于播放器显示的总时长。\u003c/li>\n\u003cli>\u003ccode>frames.csv\u003c/code> 列出整段原片的每一帧，\u003ccode>frame\u003c/code> 从零开始，按解码后的显示顺序编号。原时间为 \u003ccode>pts × time_base\u003c/code>，相对秒为 \u003ccode>(pts − first_pts) × time_base\u003c/code>。看 \u003ccode>next_gap_s\u003c/code> 可发现丢帧或变帧率，末帧留空。不要用平均帧率乘秒数替代。不同设备的时间零点另做同步。\u003c/li>\n\u003cli>\u003ccode>index.csv\u003c/code> 列选中帧、选中原因、图片相对路径和校验值。用 \u003ccode>frames/F000123.jpg\u003c/code> 回查原片第 123 号显示帧。预览默认最大宽度 1280，不向上放大。需要纹理时回到原始尺寸帧，预览经过缩放和 JPEG 重编码。\u003ccode>summary.json\u003c/code> 留有源文件 SHA-256、时基、两次解码核对后的帧数、取样参数和最大间隔。\u003c/li>\n\u003cli>工具对本地 MOV、MP4、M4V、MKV、WebM、AVI、TS、MTS、M2TS 的第一条非封面视频流顺序解码两遍。第一遍取整帧时间表，第二遍按编号导出并回查各帧 PTS。只截一小段仍会读全片。PTS 采用 FFmpeg 交给滤镜的显示时间，不能证明硬件曝光时刻。遇到重复、回退、画幅改变或两遍不一致会停下。先检查分段、设备时钟和解码日志，避免悄悄重写时间轴。HDR、变形宽银幕或电子防抖片段另查色彩、像素宽高比和动态裁切。\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>从浏览进入测量。\u003c/strong> 2.5 秒只适合全圈巡看。时速 144 km/h 时，2.5 秒已过 100 m，一个短路肩可能完全跳过。先读全圈，按桥脚、坡顶、弯心、分叉口加密，临界处回原片逐帧确认。Laguna 的一次复核合并并去重后保留了 84 个机位，最大间隔仍达 2.5031 秒。用多个分散地标核对仪表时间偏移及漂移，保留原 GPS。不同步时先调整检查相机或时间映射，再判断该不该移动道路。\u003c/p>\n\u003ch2 id=\"capture-s4\">数清楚一个物件究竟有多少可用像素\u003c/h2>\n\u003cp>先从目标相机最终输出量出该物件最靠近镜头时的屏幕宽高，再量照片里对应的物件。照片四周再宽也不会让物件多出像素。高度或宽度任一方向吃紧都会影响细线。\u003c/p>\n\u003cpre>\u003ccode class=\"language-sh\">python3 scripts/evidence.py budget --source 1317 256 --target 1920 360 --size-m 18 3.5\n\u003c/code>\u003c/pre>\n\u003cp>这是一个假定宽 18 m、高 3.5 m 的正面牌面算例。源横向每像素覆盖约 13.67 mm，目标约 9.38 mm。目标宽除以源宽为 1.46，垂直方向为 1.41，最吃紧方向的 \u003ccode>max_stretch\u003c/code> 约 1.46。先找更近的原片。默认把目标宽高各乘 1.25 留给裁边和透视校正，建议至少 2400 × 450 个\u003cstrong>物件像素\u003c/strong>。可用 \u003ccode>--margin 1\u003c/code> 去掉余量，没有可信尺寸就省略 \u003ccode>--size-m\u003c/code>。斜视、弧面、遮挡时将最窄处和最靠近画面边缘的字拆开算，整体包围框只能给出粗估。\u003c/p>\n\u003cp>\u003cstrong>桥牌实战。\u003c/strong> Laguna B4 牌面先从另一处更清楚的同款实拍取字，按面板比例校正，再单独重排近景字形。按相同构图估算，在 4K 里最吃紧的边缘，每个纹理像素覆盖的画面像素从 4.03 降到 1.89，再降到 0.38。这个值来自投影检查，包含封口边，仍须回到成片看可见区域。把同一张糊图插值放大也能让数字好看，却找不回缺失的笔画。\u003c/p>\n\u003cp>安装 Pillow 后可直接检查局部。用随附的 Sonoma 实拍预览练习，左边最近一个锥桶的底座压在哪两条线之间，能从这张图看清。要把锥桶反光带作为特写贴图，仍需更近的原片。\u003c/p>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"image:cones-ref\">\u003c/div>\u003c/div>\n\u003cpre>\u003ccode class=\"language-sh\">python3 scripts/evidence.py budget --photo assets/case/cones-ref.webp \\\n  --roi 458 485 52 71 --target 72 96\n\u003c/code>\u003c/pre>\n\u003cp>在离线手册点「试量车载锥桶」即可复现这个选框。或选本地照片，在图上拖出矩形，工具按浏览器解码并转正的像素填写源宽高。若超大图片在浏览器内被缩小，请用上述命令复核。只计算本页当前选区，换页后需重新选图。\u003c/p>\n\u003cp>选区按 EXIF 方向校正后从左上角起算，依次填写 X、Y、宽、高，省略时用全图。示例框有 52 × 71 像素，包含背景，锥桶实际更小。脚本支持 JPEG、PNG、WebP、TIFF、BMP 的常用 8 位图。HEIC 或高位深素材先在本地导出一张等尺寸的 8 位 RGB 副本。保留原片。\u003c/p>\n\u003cp>读 \u003ccode>near_black_pct\u003c/code> 和 \u003ccode>near_white_pct\u003c/code>，8 位灰度落在 0–5 或 250–255 的占比达到 5% 会提醒复查。再看 \u003ccode>delta_1px\u003c/code> 与 \u003ccode>delta_4px\u003c/code>，它们是水平和垂直像素间隔 1 与 4 的平均绝对灰度差。前者低于后者的 35% 会提示检查失焦。白漆、平滑天空、锐化和压缩噪声都可能干扰判断。这两个阈值只用于筛图。比较相同物件、相近构图的邻帧，放大原像素读字边和磨损纹理再决定。\u003c/p>\n\u003ch2 id=\"capture-s5\">交给建模者\u003c/h2>\n\u003cp>每次记录一项可复核的结论。例如「T5 右侧浅灰区在 B4 桥下仍连续，三处视角均能跟到铺装边缘，材质由车主确认是柏油，具体边界宽度待测」。把布局、拍摄日期、证据帧、位置与左右、支持证据、冲突、估计值、复核机位和可用范围写在同一条里。路肩接着按\u003ca href=\"#curbs\">断面检查\u003c/a>处理，车型和镜头按\u003ca href=\"#vehicle\">车辆检查\u003c/a>核对。只交付允许分享的示意与结果，原片、预览、轨迹和车主信息保留在项目私有区。\u003c/p>"],"registration":["从参考路网到 Blender 的米制场景","\n\u003cp>先解决一个可以复验的问题。把参考路网中的三个或更多固定点放到地图上，再检查没参与计算的桥脚、护墙和分叉口能否自己落到应在的位置。整圈方向、尺度、分支与高程都对了，再做局部重铺和路肩。\u003c/p>\n\u003cp>\u003ca download=\"fit_grid.py\" href=\"scripts/fit_grid.py\">配准工具\u003c/a>只做\u003cstrong>水平保向相似变换\u003c/strong>，允许统一缩放、旋转和平移。它不读取地理数据库，不转换经纬度，不修正垂向基准，也不生成三维网格。先用 GIS 工具把参考真值变成同一个米制投影平面的东坐标 E 和北坐标 N。工具本身只用 Python 3.10 及以上版本的标准库。\u003c/p>\n\u003ch2 id=\"registration-s1\">五分钟跑完一次教学示例\u003c/h2>\n\u003cp>在技能目录执行以下命令。演示数据完全虚构。每次输出都使用新目录或新文件名，已有内容不会被覆盖。\u003c/p>\n\u003cpre>\u003ccode class=\"language-sh\">python3 scripts/fit_grid.py demo --out-dir demo-grid\npython3 scripts/fit_grid.py fit demo-grid/controls.csv --origin 10000 20000 --crs FICTIONAL_GRID_M --source-unit unit --max-error-m 0.12 --out-dir fitted\npython3 scripts/fit_grid.py apply fitted/transform.json demo-grid/points.csv --out local.csv\npython3 scripts/fit_grid.py apply fitted/transform.json local.csv --inverse --out roundtrip.csv\n\u003c/code>\u003c/pre>\n\u003cp>先打开 \u003ccode>fitted/transform.json\u003c/code>。每个源单位变成 1.3 m，源 X 正向从格网东向逆时针转约 22.62°。源点 (0, 0) 映到局部 (35, −12) m，加回工程原点，得到投影平面 (10035, 19988) m。示例专门给三个留出点加了小偏差。四个拟合点误差接近零，留出点中位误差 0.05 m，最大 0.10 m，最大误差点是 K2。打开 \u003ccode>roundtrip.csv\u003c/code>，检查还原的 x、y 和原始路网点一致，容许浮点尾差。\u003c/p>\n\u003cp>把第二条命令的 \u003ccode>--max-error-m\u003c/code> 改成 \u003ccode>0.08\u003c/code>，同时把输出目录改成 \u003ccode>rejected\u003c/code>。工具会保留诊断报告，返回状态码 3，并拒绝将这份超限变换用于批量转换。这个练习能揭示只看拟合误差的盲点。0.12 m 与 0.08 m 仅供演示，项目容差应在挑点前根据影像分辨率、定位误差和用途确定。\u003c/p>\n\u003ch2 id=\"registration-s2\">准备真实资料\u003c/h2>\n\u003ch3>选布局和地图基准\u003c/h3>\n\u003cul>\n\u003cli>同一赛道可能有几条能闭合的线路。按当次车载检查分叉、跨桥、发夹、维修区出入口及会合点，逐段叠上轨迹。看最错的那一段，不能只看平均距离。车手会切弯，驾驶线长度也会小于几何中线长度。别为了凑圈长伸缩地图。\u003c/li>\n\u003cli>按资料日期列出正射影像、道路边界、DEM、点云、车载轨迹和旧模型。旧点云能说明当时的山脊和路基，未必包含新铺装。给桥面和桥下路面分层，避免相同平面坐标落到错误的层。\u003c/li>\n\u003cli>为每个数据源保存水平坐标系、原始单位、轴顺序、采集日期、基准历元、垂向基准和转换记录。挑覆盖全场、以米为单位的投影坐标系。若原始经纬度来自 GNSS，先确认是经度在前还是纬度在前。在 pyproj 中可以按\u003ca href=\"https://pyproj4.github.io/pyproj/stable/api/transformer.html\" rel=\"noopener noreferrer\" target=\"_blank\">坐标转换器文档\u003c/a>显式指定 \u003ccode>always_xy=True\u003c/code> 并验证一个已知点。该选项决定输入输出的传统 GIS 轴顺序，不能代替基准转换。\u003c/li>\n\u003cli>Blender 设置 1 单位等于 1 m，X 指格网东，Y 指格网北，Z 向上。取场地附近的整米坐标为原点，所有工程共用。格网北与真北可能有夹角，使用真实太阳方位或真北航向时另记子午线收敛角及符号约定。道路、地景和车辆不能各自居中。\u003c/li>\n\u003c/ul>\n\u003ch3>查半个像素的偏移\u003c/h3>\n\u003cp>从正射影像读坐标时，先确认接口返回的是像素角点还是中心。按 \u003ca href=\"https://gdal.org/en/stable/tutorials/geotransforms_tut.html\" rel=\"noopener noreferrer\" target=\"_blank\">GDAL 仿射变换约定\u003c/a>，左上角像素的左上角为 (0, 0)，中心为 (0.5, 0.5)。对从零开始的整列 c 和整行 r，像素中心可按下式求取。\u003c/p>\n\u003cpre>\u003ccode class=\"language-text\">u = c + 0.5\nv = r + 0.5\nE = GT[0] + u × GT[1] + v × GT[2]\nN = GT[3] + u × GT[4] + v × GT[5]\n\u003c/code>\u003c/pre>\n\u003cp>北向上的常规栅格常有负的 \u003ccode>GT[5]\u003c/code>。若分辨率为 0.6 m，混淆角点与中心会让两个轴分别错 0.3 m。若读取接口已经给出中心，勿再加半像素。旋转栅格要保留交叉项。反采 DEM 时先逆变换到连续行列号，再按所用接口的中心约定做插值。遇到无数据像元应标记缺口，不能把缺失值当作海拔零。\u003c/p>\n\u003ch2 id=\"registration-s3\">选控制点并拟合\u003c/h2>\n\u003cp>用 UTF-8 逗号分隔表。第一行是列名。下面仅示意字段，完整教学表由 \u003ccode>demo\u003c/code> 生成。\u003c/p>\n\u003cpre>\u003ccode class=\"language-csv\">id,role,x,y,e_m,n_m\nA,fit,0,0,10035,19988\nB,fit,180,10,10246,20090\nC,fit,160,110,10172,20200\nD,fit,0,100,9985,20108\nK1,check,70,15,10111.53,20041.04\n\u003c/code>\u003c/pre>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>字段或参数\u003c/th>\n\u003cth>约定\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>\u003ccode>id\u003c/code>\u003c/td>\n\u003ctd>唯一、稳定的站位编号。证据照片和外业描述另存，写明地面角点或柱脚的哪一侧\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>role\u003c/code>\u003c/td>\n\u003ctd>\u003ccode>fit\u003c/code> 参与最小二乘，\u003ccode>check\u003c/code> 只在拟合结束后计算残差\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>x,y\u003c/code>\u003c/td>\n\u003ctd>同一参考平面的横纵坐标，必须同尺度。可用米、英尺或任意一致的模型单位\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>e_m,n_m\u003c/code>\u003c/td>\n\u003ctd>与该点对应的目标格网东、北坐标，单位米，尚未减原点\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>--origin\u003c/code>\u003c/td>\n\u003ctd>先 E₀ 后 N₀，使用目标格网的完整米制坐标\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>--crs\u003c/code>、\u003ccode>--source-unit\u003c/code>\u003c/td>\n\u003ctd>只作记录。工具会拦截少数常见经纬度标签，无法校验任意 CRS 或自动转换单位\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003cp>选地面上稳定、两份资料都能认出的角点。屋顶和屋脚受视差影响，不能混为一个点。避免前后移过的锥桶、广告牌边缘、车手轨迹和每场不同的计时线。至少三个不共线的拟合点和一个留出点，实际尽量覆盖场地四周、最高最低处、不同朝向的弯及有争议的分支。留出整片区域比在同一堵墙上紧挨着挑点更能暴露局部形变。两个数据集若源于同一批测量，留出检查只能说明内部吻合程度。\u003c/p>\n\u003cpre>\u003ccode class=\"language-text\">X = a × x − b × y + tx\nY = b × x + a × y + ty\nE = X + E₀\nN = Y + N₀\n\u003c/code>\u003c/pre>\n\u003cp>脚本先对两组拟合点分别去中心，解统一比例和旋转，再求局部平移 tx、ty。比例是 \u003ccode>sqrt(a²+b²)\u003c/code>，旋转角是 \u003ccode>atan2(b,a)\u003c/code>。矩阵行列式恒为正。坐标表有重复站位、空值、非有限数、近乎共线的拟合点或镜像解更优时会报错。若原图像素行向下、模型使用 XZ 平面或不同手性，先查源轴定义，把有依据的翻轴或换轴记录在预处理步骤里，再对控制点和整条路网做相同处理。不要为了降低残差盲目翻图。\u003c/p>\n\u003ch3>判读误差，复用参数\u003c/h3>\n\u003cp>\u003ccode>residuals.csv\u003c/code> 中 \u003ccode>de_m\u003c/code> 和 \u003ccode>dn_m\u003c/code> 是预测值减目标值，\u003ccode>error_m\u003c/code> 是两者的欧氏长度。把残差箭头画回地图，按弯号复查。报告按 fit 和 check 分别给出分量均值、平面 RMSE、中位数、最近秩 P95、最大值和点号。点很少时 P95 可能就是最大值。特别关注留出集，拟合集的平均分量会因平移拟合而接近零。\u003c/p>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>残差或外观\u003c/th>\n\u003cth>优先排查\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>某个角点远大于邻点\u003c/td>\n\u003ctd>配对错误、点到了屋檐、翻修前后地物变化。逐项核实后另存控制表，保留旧结果\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>一端误差越来越大\u003c/td>\n\u003ctd>拟合点挤在直道上、单位混用、影像被非等比拉伸。查 \u003ccode>fit_spread_ratio\u003c/code>，接近零表示分布细长\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>只有特定弯偏离\u003c/td>\n\u003ctd>路线分支、旧模型局部变形、重铺年代。优先重建局部边界，保留已验证的全局变换\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>道路吻合但车辆整体偏\u003c/td>\n\u003ctd>GNSS 天线到相机的偏置、时钟漂移、格网北与真北、重复减原点\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003cp>指定误差上限时，两组的任一点超限都使状态变成 \u003ccode>fail\u003c/code>，另留浮点舍入余量。未给上限时状态为 \u003ccode>unrated\u003c/code>，允许转换供复核，不代表已通过。工具不自动丢点。若根据留出结果反复调参，另选一批没看过的点作最终检查。\u003c/p>\n\u003cp>批量输入只需 \u003ccode>id,x,y\u003c/code>，按行驶顺序排列，闭环重合端点使用不同编号。输出为 \u003ccode>id,x,y,local_x_m,local_y_m,e_m,n_m\u003c/code>。建模使用局部两列，GIS 叠加使用最后两列。逆变换可直接读正向输出，或只给 \u003ccode>id,local_x_m,local_y_m\u003c/code>。它恢复源平面坐标，无法逆转未记录的投影或预处理。\u003c/p>\n\u003cp>用三点复查左右。令 u、v 分别为沿行驶方向的前后两条相邻弦。量 \u003ccode>u.x × v.y − u.y × v.x\u003c/code>，在东、北平面向上看时，正值左转，负值右转。示例 P0→P1→P2 左转，P1→P2→P3 右转。保向变换前后同一序列应保持符号。若符号翻转，查点序和轴向。直道上数值接近零时改用明确的弯心。\u003c/p>\n\u003ch2 id=\"registration-s4\">补高程和横坡\u003c/h2>\n\u003col>\n\u003cli>\u003cstrong>分清高程类型。\u003c/strong> 核对每块 DEM 的元数据与点云资料。不同产品的投影、分辨率和垂向基准可查 \u003ca href=\"https://www.usgs.gov/faqs/what-projection-horizontal-datum-vertical-datum-and-resolution-a-usgs-digital-elevation-model\" rel=\"noopener noreferrer\" target=\"_blank\">USGS 的 DEM 说明\u003c/a>。椭球高 h、正高 H 和相容的大地水准面起伏 Nᵍ 满足 H = h − Nᵍ。只有基准、历元和高程模型相容时才能这样换算。无法确认的车载高度单独保留，不拿来强制贴地。确定统一正高后，用 Z = H − H₀，H₀ 和水平原点一起归档。\u003c/li>\n\u003cli>\u003cstrong>恢复路基。\u003c/strong> 按三维弧长或平面弧长选一种站距口径，明确写入记录。先用平面弧长每约 0.5–1 m 放一站，急弯和坡顶加密。以 DEM 给出大尺度坡形，将 LiDAR 点按站位归入窄条，检查地面分类，排除车辆、桥梁上层和路外边坡。坡顶附近要缩短窗口，不能让直线拟合抹平竖曲线。\u003c/li>\n\u003cli>\u003cstrong>计算横坡。\u003c/strong> 沿程单位切向为 (tx, ty)，向左单位向量为 (−ty, tx)。向左的横距 d 为正，前进里程增量 ds 为正。对每个站位的可靠路面点拟合 \u003ccode>H = Hc + g × ds + q × d\u003c/code>，把纵坡 g 和横坡 q 分开。若横向为单平面，q 也可近似取左右缘高差除以水平宽度。例如左缘比右缘高 0.24 m，水平宽 12 m，q 为 +2%。路拱两边反坡时，分段拟合并保留拱顶。别拿路肩、排水槽或砂地参与柏油面的横坡拟合。\u003c/li>\n\u003cli>\u003cstrong>按断面验收。\u003c/strong> 在坡顶、谷底、弯心和变坡段画原始点、拟合面及左右边缘。检查沿程坡度、横坡符号、离群点和闭环接缝。用留出的地面点报告高差中位数、P95 和最差站位，注明地面点与 DEM 是否同源。米级高程栅格无法证明厘米级齿形，另按\u003ca href=\"#curbs\">路肩与白线\u003c/a>处理。保存后复开，选三个固定物反算回格网，再接入车辆轨迹。\u003c/li>\n\u003c/ol>\n\u003cp>从技能目录运行 \u003ccode>python3 tests/test_fit_grid.py\u003c/code> 可复核正逆变换、左右弯、超限拦截、镜像拒绝、异常输入和文件保护。\u003c/p>\n\u003ch2 id=\"registration-s5\">把定位点变成可建模的断面\u003c/h2>\n\u003cp>\u003ccode>fit_grid.py apply\u003c/code> 写出的 \u003ccode>local.csv\u003c/code> 是点位表。道路还需要同一断面的宽度、高度、横坡和路拱。先确认点按前进顺序排列且代表中线。另做一张\u003ca download=\"sections_by_id.csv\" href=\"assets/templates/sections_by_id.csv\">按点号登记的实测表\u003c/a>。继续本章的虚构例子。\u003c/p>\n\u003cpre>\u003ccode class=\"language-sh\">python3 scripts/circuit.py join local.csv assets/templates/sections_by_id.csv --h0 150 --out-dir work/joined\npython3 scripts/circuit.py check work/joined\nblender -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 --python scripts/corner_lab.py -- --source work/joined --out-dir work/outline --view plan --verge 0 --save\n\u003c/code>\u003c/pre>\n\u003cp>工具严格按 \u003ccode>id\u003c/code> 配对，输出顺序跟随 \u003ccode>local.csv\u003c/code>，有重号或缺项时停止。P0 的 \u003ccode>local_x_m,local_y_m\u003c/code> 为 35 和 −12，正高 \u003ccode>h_m\u003c/code> 为 150.25 m。减去 \u003ccode>--h0 150\u003c/code>，局部 Z 为 0.25 m。左右半宽取 3.8 和 3.9 m，横坡斜率 +0.015 写成 \u003ccode>bank_pct=1.5\u003c/code>，路拱下落 0.02 m。写入 \u003ccode>sections.csv\u003c/code> 的首行数据是 \u003ccode>35,-12,0.25,3.8,3.9,1.5,0.02\u003c/code>。四点平面里程共 39 m。\u003ccode>layout.json\u003c/code> 默认不加路肩和锥桶，真正闭环时才加 \u003ccode>--closed\u003c/code>。\u003c/p>\n\u003cp>这四点只用于验证表格衔接，转角未做竖曲线和水平缓和。真路网须先加密、量取法向两侧边界，按中线 XY 里程标路肩起止。若输入本来就是同一米制格网，只要减去同一原点并按\u003ca href=\"#workshop\">断面格式\u003c/a>直接生成 \u003ccode>sections.csv\u003c/code>，保留单独的 ID 对照表。不需要再拟合一次平面变换。\u003c/p>"],"pose":["没有遥测，怎样找回这一帧的机位","\n\u003cp>先找一帧能同时看见近处墙脚、远处桥角和高处标牌的画面。假如知道这些点在赛道上的三维位置，也知道这帧的镜头内参，就可以拿它们在图里的位置反求相机。比如先用墙角和标牌定位，再问「没参加定位的桥脚，按这个机位渲染，会落在实拍的哪一边？」\u003c/p>\n\u003cp>这一步解出一个时刻的光心和朝向。相机装在车顶还是挡风玻璃后面，车轴在哪里，不能从这组结果直接推出。没有标定或米制地标时，先看本页末尾的做法。\u003c/p>\n\u003ch2 id=\"pose-s1\">先用合成数据试一次\u003c/h2>\n\u003cp>在技能根目录运行 \u003ca download=\"solve_camera.py\" href=\"scripts/solve_camera.py\">solve_camera.py\u003c/a>。用独立 Python 环境，装有 NumPy 和带 \u003ccode>solvePnPRefineLM\u003c/code> 的 OpenCV 即可。若环境里已有 \u003ccode>cv2\u003c/code>，无需再装另一种 OpenCV 包。\u003c/p>\n\u003cpre>\u003ccode class=\"language-bash\">python3 -m pip install numpy opencv-python-headless\npython3 scripts/solve_camera.py demo --out-dir work/camera\npython3 scripts/solve_camera.py fit work/camera/controls.csv \\\n  --size 1920 1080 --intrinsics 1280 1280 943.5 527.5 \\\n  --max-check-px 3 --out-dir work/camera-fit\n\u003c/code>\u003c/pre>\n\u003cp>演示会生成一份合成点表和一份解算结果。第二条脚本命令从点表独立复算。每次都要给一个\u003cstrong>不存在的输出目录\u003c/strong>。复算后打开 \u003ccode>work/camera-fit/pose.json\u003c/code> 和 \u003ccode>residuals.csv\u003c/code>。\u003c/p>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>核查项\u003c/th>\n\u003cth>本例应看到的结果\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>光心和朝向\u003c/td>\n\u003ctd>\u003ccode>matrix_world\u003c/code> 最右列前三项约为 (2, −3, 1.6) m，镜头朝世界 +Y\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>镜头\u003c/td>\n\u003ctd>虚拟传感器宽 36 mm，焦距 24 mm，水平位移约 0.008333，垂直位移 −0.00625\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>参与定位的点\u003c/td>\n\u003ctd>13 个候选点里，M 故意标偏 100 px，被剔除。其余 12 点接近零误差\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>事先留出的点\u003c/td>\n\u003ctd>P1、P2、P3 分别偏约 0.5、1.25、2.5 px，均方根约 1.64 px\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003cp>试把 \u003ccode>--max-check-px\u003c/code> 调到 2，换个输出目录再跑一次。相机不动，P3 超出要求，脚本仍写出两份诊断并以状态码 3 退出。这样可以区分「能求出机位」和「这个机位能否满足镜头要求」。\u003c/p>\n\u003ch2 id=\"pose-s2\">把自己的车载帧做成点表\u003c/h2>\n\u003col>\n\u003cli>\u003cstrong>固定一帧。\u003c/strong> 记下\u003ca href=\"#capture\">显示时间戳\u003c/a>、分辨率、裁切和防抖设置。用同一成像模式的标定数据去畸变，记录校正后图像的像素宽高及新内参 \u003ccode>fx fy cx cy\u003c/code>，依次为两个方向的焦距和主点横纵坐标，全部以像素为单位。脚本只读点表，无需上传原片。不要把原始鱼眼图的标记混进来。\u003c/li>\n\u003cli>\u003cstrong>统一像素。\u003c/strong> 工具限定零斜切、方像素的理想透视投影，要求 \u003ccode>fx = fy\u003c/code>。两者不同时，在\u003ca href=\"https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html\" rel=\"noopener noreferrer\" target=\"_blank\">去畸变和重映射\u003c/a>时指定等焦距的新相机矩阵，用输出图重新取点。只改两个数字会改变光线方向。裁掉左边 80 px、上边 20 px，主点和标记也都要减去 (80, 20)。电子防抖逐帧改裁切时，要逐帧确认内参。\u003c/li>\n\u003cli>\u003cstrong>量三维位置。\u003c/strong> 沿用\u003ca href=\"#registration\">局部米制坐标\u003c/a>和统一高程，Blender 中 1 个场景单位对应 1 m。平面配准只能给出 X、Y。桥栏顶部、墙角和路面高度另测。选角点时说清哪一面、哪一端，避开反光、影子、前车、机盖和可能移动的锥桶。\u003c/li>\n\u003cli>\u003cstrong>先划分，再求解。\u003c/strong> 争取标 10 到 20 个 \u003ccode>fit\u003c/code>，再把近、中、远至少各一处留作 \u003ccode>check\u003c/code>。两侧都有点，地面之外也有点。比如把桥梁整组留出，比把同一根柱子的相邻像素拆到两组更有说服力。用桥脚调整过模型或镜头后，另找一组没用过的点复查。\u003c/li>\n\u003c/ol>\n\u003cp>复制演示的 \u003ccode>controls.csv\u003c/code> 作模板，换掉所有数据。每行一个可见的固定点。下例只展示格式。\u003c/p>\n\u003cpre>\u003ccode class=\"language-csv\">id,role,x_m,y_m,z_m,u_px,v_px\nA,fit,-3,5,0,143.5,783.5\nP3,check,9,47,2,1124.7,518.76\n\u003c/code>\u003c/pre>\n\u003cp>左上角第一个像素的\u003cstrong>中心\u003c/strong>为 (0, 0)，向右是 u，向下是 v。编号、三维位置和像素位置都不能重复。完整表至少有 6 个分散且不共面的定位点，另有 1 个独立留出点。把命令中的点表路径、尺寸、四个内参和输出目录换成自己的。3 px 只是这道练习的限值。实际应按成片分辨率、点选重复性和允许的轮廓偏移定。\u003c/p>\n\u003ch2 id=\"pose-s3\">读懂误差再导入\u003c/h2>\n\u003cp>\u003ca href=\"https://docs.opencv.org/4.x/d5/d1f/calib3d_solvePnP.html\" rel=\"noopener noreferrer\" target=\"_blank\">OpenCV 的 PnP\u003c/a>把世界坐标变换到相机坐标。脚本先用 \u003ccode>solvePnPRansac\u003c/code> 找彼此一致的定位点，再用 \u003ccode>solvePnPRefineLM\u003c/code> 精调位姿。精调后超过 \u003ccode>--ransac-px\u003c/code> 的点会被移出并重算，默认 3 px。留出点始终不参与这两步。\u003c/p>\n\u003cul>\n\u003cli>\u003ccode>fit\u003c/code> 统计所有候选点，\u003ccode>inliers\u003c/code> 只统计最终采用的点，\u003ccode>check\u003c/code> 统计所有留出点。各组都报数量、均方根、中位数、P95、最大误差和最差点编号。小样本的 P95 常常就是最大值。\u003c/li>\n\u003cli>\u003ccode>residuals.csv\u003c/code> 用预测像素减去实测像素。正的 \u003ccode>du_px\u003c/code> 表示预测偏右，正的 \u003ccode>dv_px\u003c/code> 表示偏下。\u003ccode>depth_m\u003c/code> 是沿光轴的深度。留出点接近边缘才偏得明显，先复查畸变。近点比远点偏得多，先复查光心平移和近点的位置。\u003c/li>\n\u003cli>\u003ccode>--max-check-px\u003c/code> 只评判留出组的\u003cstrong>最大\u003c/strong>误差。未指定时标 \u003ccode>unrated\u003c/code>。即使是 \u003ccode>pass\u003c/code> 也要逐个查 \u003ccode>rejected_fit_ids\u003c/code>。如果一侧护墙全被剔除，回看墙面几何、点位对应关系和拍摄年份。像素误差不能直接当成车身定位的米制精度。\u003c/li>\n\u003c/ul>\n\u003cp>若初始点或保留下来的定位点少于 6 个、接近共面、在画面中挤成一团或一线，工具会拒绝解算。具体用中心化三维点最小与最大奇异值之比 0.001，以及按宽高归一化后图像点沿短主轴的均方根跨度 0.02 作下限。这是本练习的筛选条件。遇到这种画面，往前后选帧，补拍更高或更近的固定物，不要给地面点虚构高差。若有点落到相机背后，也要回查坐标轴、点号和帧号。\u003c/p>\n\u003ch2 id=\"pose-s4\">在 Blender 里建一台新相机\u003c/h2>\n\u003cp>在工程副本里先核对坐标原点。下面假设副本和 \u003ccode>work\u003c/code> 文件夹位于同一目录。也可把第二行的文件路径换成自己的绝对路径。读过报告、核对留出点后，在 Blender 的 Python 控制台逐行执行。它会新建相机、切换场景的活动相机、设置输出画幅并关闭区域渲染。原相机保留，文件不会自动保存。\u003c/p>\n\u003cpre>\u003ccode class=\"language-python\">import bpy, json, pathlib, mathutils\npath = pathlib.Path(bpy.path.abspath(\"//work/camera-fit/pose.json\"))\np = json.loads(path.read_text(encoding=\"utf-8\"))\ns, c = bpy.context.scene, p[\"camera\"]\nd = bpy.data.cameras.new(\"Frame check\")\nd.sensor_fit, d.sensor_width, d.lens = c[\"sensor_fit\"], c[\"sensor_width\"], c[\"lens\"]\nd.shift_x, d.shift_y = c[\"shift_x\"], c[\"shift_y\"]\nobj = bpy.data.objects.new(\"Frame check\", d)\ns.collection.objects.link(obj)\nobj.matrix_world = mathutils.Matrix(p[\"matrix_world\"])\ns.camera = obj\nr = s.render\nr.resolution_x, r.resolution_y = p[\"size_px\"]\nr.resolution_percentage = 100\nr.pixel_aspect_x = r.pixel_aspect_y = 1\nr.use_border = False\n\u003c/code>\u003c/pre>\n\u003cp>矩阵按行读取，已经把 OpenCV 的右、下、前转成 Blender 的右、上、后。相机沿局部 −Z 看，无需再转 180°。采用\u003ca href=\"https://docs.blender.org/manual/en/latest/render/cameras.html\" rel=\"noopener noreferrer\" target=\"_blank\">水平传感器适配\u003c/a>，两方向位移都除以图像宽度 W。令图高为 H，则 \u003ccode>shift_x = ((W−1)/2 − cx) / W\u003c/code>，\u003ccode>shift_y = (cy − (H−1)/2) / W\u003c/code>。默认的 36 mm 是虚拟传感器宽度。改用 \u003ccode>--sensor-width-mm\u003c/code> 时焦距随之按比例改变，投影保持一致。\u003c/p>\n\u003cp>按小键盘 0 看相机视图，检查近远裁切面。把同一张去畸变帧作为背景，或用无运动模糊的白模按原尺寸叠看。要逐点复核时，用 \u003ca href=\"https://docs.blender.org/api/5.2/bpy_extras.object_utils.html\" rel=\"noopener noreferrer\" target=\"_blank\">world_to_camera_view\u003c/a> 得到归一化坐标 (x, y)，转回 \u003ccode>u = W × x − 0.5\u003c/code>、\u003ccode>v = H × (1 − y) − 0.5\u003c/code>，与表中的预测列比较。\u003c/p>\n\u003ch2 id=\"pose-s5\">没有标定或已知三维点时\u003c/h2>\n\u003cp>只有一张单目照片，先标消失方向、路缘转折和遮挡顺序。可以试几档视场做构图对照，把焦距、机高和尺度记为假设。仅有地面矩形时，平面上对得齐也不能证明桥高和远处坡度正确。\u003c/p>\n\u003cp>有一段视频时，找有明显视差的两帧，沿静止地物做 \u003ca href=\"https://docs.blender.org/manual/en/5.0/movie_clip/tracking/clip/editing/track.html\" rel=\"noopener noreferrer\" target=\"_blank\">Blender 相机运动跟踪\u003c/a>。排掉车身和移动物上的轨迹。用两个已知间距的地标\u003ca href=\"https://docs.blender.org/manual/en/5.0/movie_clip/tracking/clip/editing/reconstruction.html\" rel=\"noopener noreferrer\" target=\"_blank\">固定尺度\u003c/a>，用第二段实测距离交叉检查。原点、竖直方向和朝向另用有坐标的地标或实测基准确定。缺少实测尺度时，只交相对轨迹。若画面基本只有旋转，补一段有横向视差的素材。\u003c/p>\n\u003cp>最后固定模型，在关键帧前后各独立解一帧，检查留出点是否连续、相机高度和朝向是否突跳。若误差随画面行高变化，检查滚动快门和防抖。再换一圈，在同一地标附近按当圈的走线和机位复测。相同墙角若在不同角度都偏向同一侧，再决定是否改几何。机位站得住后，再做\u003ca href=\"#cycles\">车载渲染与成像检查\u003c/a>。\u003c/p>"],"workshop":["把第一个弯做出来","\n\u003cp>没有车载也可以跟做。本章从一张中线横断面表生成 \u003cstrong>80 m 的虚构右弯\u003c/strong>。先认准白线外缘，观察齿尖、长坡和锥桶落点。然后把参数改错一次，看看哪些问题能被脚本发现。所有几何均在读者本机生成。\u003c/p>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"cut\">\u003c/div>\u003c/div>\n\u003ch2 id=\"workshop-s1\">第一次运行\u003c/h2>\n\u003cp>用 Python 3.10 或更新版本。以下命令均从技能根目录运行，输出目录用新名字。装好桌面版 Blender 后，可把命令中的 \u003ccode>blender\u003c/code> 换成可执行文件的完整路径。macOS 常用 \u003ccode>/Applications/Blender.app/Contents/MacOS/Blender\u003c/code>，Windows PowerShell 在带空格的带引号路径前加调用运算符 \u003ccode>&amp;\u003c/code>。本章用 Blender 5.2.1 LTS 实测，其他版本先跑这一段。\u003c/p>\n\u003cpre>\u003ccode class=\"language-sh\">python3 scripts/circuit.py demo --out-dir work/bend\npython3 scripts/circuit.py check work/bend --report work/geometry.json\nblender -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 --python scripts/corner_lab.py -- --source work/bend --out-dir work/v01 --width 1440 --samples 24 --save\n\u003c/code>\u003c/pre>\n\u003col>\n\u003cli>打开 \u003ccode>work/bend/sections.csv\u003c/code> 和 \u003ccode>layout.json\u003c/code>。第一条命令只写这两份输入。没有 Blender 也能运行前两条命令和单元测试。\u003c/li>\n\u003cli>检查 \u003ccode>geometry.json\u003c/code>。预置例有 161 个站位，沿 XY 投影约 80 m，建成 8,090 个上表面四边面，统计不含路肩底面、裙边、草带、锥桶和修改器。右侧 29 个红白漆块共 29 齿，下一段黄色脊峰高 0.10 m。左侧平带高 9 mm，后面 28 个漆块共 140 齿。四个底座与含白线的道路投影重叠均为 0。\u003c/li>\n\u003cli>查看 \u003ccode>work/v01/clay.png\u003c/code>、\u003ccode>color.png\u003c/code>、\u003ccode>report.json\u003c/code>，再打开 \u003ccode>study.blend\u003c/code>。渲染用 Cycles CPU，同机位、同随机种子，材质覆盖只用于第一张。默认 960 像素宽、12 采样。透明区展示了实验切片的边界。去掉 \u003ccode>--save\u003c/code> 就只出图和报告。只需工程时配合 \u003ccode>--save --no-render\u003c/code>。\u003c/li>\n\u003cli>在 Blender 选中 \u003ccode>01 • Road\u003c/code>，Tab 进入编辑模式。打开叠加层的面朝向，在顶部检查是否有翻面。UV 编辑器里 \u003ccode>Metres\u003c/code> 横向为带符号的横距，纵向为平面里程，数值超出 0–1 很正常。选路肩时，UV 起点是各自分段的路侧和段首。切到 Shader Editor 看 \u003ccode>01 | asphalt\u003c/code>。改变 \u003ccode>Wear\u003c/code> 的混合量只应影响胶痕。练习用程序噪声和两条示意车辙，实景制作另见\u003ca href=\"#asphalt\">路面\u003c/a>。\u003c/li>\n\u003cli>切换数字键盘 0 查看相机。想自由走动，在 3D 视图按 F3 搜索 \u003ccode>Fly Navigation\u003c/code>，WASD 移动，Esc 取消。换机位请复制 \u003ccode>Lab\u003c/code> 相机，保留验证用的原相机。无数字键盘可从视图菜单进入相机视图。\u003c/li>\n\u003c/ol>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"profile\">\u003c/div>\u003c/div>\n\u003cp>把上面第三条命令的 \u003ccode>--out-dir\u003c/code> 换成新文件夹，再加 \u003ccode>--view profile --station 13.75\u003c/code>、\u003ccode>--view detail --station 45 --side L\u003c/code> 或 \u003ccode>--view wide --station 14 --verge 2.5\u003c/code>，依次得到三种观察角度。\u003ccode>--view plan\u003c/code> 为北向上正射，便于找越线、断口或重叠。自定义数据长得不同时，检查 \u003ccode>--station\u003c/code> 所在里程真的有路肩。相机按近地短弯设计，大尺度地形须重新构图。\u003c/p>\n\u003ch2 id=\"workshop-s2\">输入表与算法\u003c/h2>\n\u003cp>\u003ccode>sections.csv\u003c/code> 用米制局部坐标。每行对应一个断面，按前进顺序排列。默认开口。设 \u003ccode>closed\u003c/code> 为 \u003ccode>true\u003c/code> 时，横断面表的末端自动连回第一行，若最后一行与首行完全相同只用一次。重复一行但横坡不同会拒绝。顶点重用的同时最后一圈 UV 写到终点里程，闭环的贴图仍须检查周期。\u003c/p>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>列\u003c/th>\n\u003cth>填什么\u003c/th>\n\u003cth>最容易犯的错\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>\u003ccode>x_m, y_m, z_m\u003c/code>\u003c/td>\n\u003ctd>断面中心的东、北和路面高度\u003c/td>\n\u003ctd>填了纬度经度，或把车的走线当道路中心\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>left_m, right_m\u003c/code>\u003c/td>\n\u003ctd>到左右铺装边界的正数宽度，含白线\u003c/td>\n\u003ctd>把两侧都写成全宽，或把外侧草带算进路面\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>bank_pct\u003c/code>\u003c/td>\n\u003ctd>横坡百分数，正值为左高，填写 3 表示 3%\u003c/td>\n\u003ctd>填角度或写成 0.03\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>crown_m\u003c/code>\u003c/td>\n\u003ctd>相对横坡平面，两侧边缘额外下落量\u003c/td>\n\u003ctd>又把路拱加到已含路拱的中心高度上\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003cp>取相邻平面单位切向的平均方向并归一化，得到 T。左法向 L = (−Ty, Tx)。偏距 u 左正右负，半宽 w 取所在侧。横断面点的水平位置为中心加 uL，高程为 \u003ccode>z_m + u × bank_pct / 100 − crown_m × (u/w)²\u003c/code>。边线是道路最外一列面，默认 0.14 m。外侧支承面接着横坡延伸，路拱项保持在路缘值。每个主路断面横向六等分每侧内带，再各加一列白线。扭曲很大的断面要加密并复查两条对角线。\u003c/p>\n\u003cp>\u003ccode>layout.json\u003c/code> 的 \u003ccode>curbs\u003c/code> 列表决定路肩。\u003ccode>start_m/end_m\u003c/code> 沿中线平面里程，\u003ccode>side\u003c/code> 用 L 或 R。\u003ccode>kind\u003c/code> 选 \u003ccode>flat\u003c/code> 宽平、\u003ccode>raised\u003c/code> 凸脊、\u003ccode>saw\u003c/code> 锯齿。\u003ccode>width_m/height_m\u003c/code> 取横向宽度与相对支承面的名义峰高。\u003ccode>taper_m\u003c/code> 仅控制两端渐低。\u003ccode>first\u003c/code> 指首块 Red、White 或整段 Yellow。\u003ccode>rise\u003c/code> 是每齿短升坡的比例。铺装边界的三维弧长除以 \u003ccode>pitch_m × teeth_per_paint\u003c/code>，四舍五入为完整漆块数，再反算实际齿距。对平带和凸脊，\u003ccode>pitch_m\u003c/code> 只定漆块或细分长度。一整圈跨过零点的路肩要先把接缝移到该段之外，避免两个端头在中间落地。\u003c/p>\n\u003ch2 id=\"workshop-s3\">三个可复验的练习\u003c/h2>\n\u003cp>每项都从原始 \u003ccode>bend\u003c/code> 文件夹各复制一份。修改后运行 \u003ccode>python3 scripts/circuit.py check work/bend-test\u003c/code>，用副本名替换 \u003ccode>bend-test\u003c/code>。先不带 \u003ccode>--report\u003c/code>，或每次给报告一个新文件名。退出码 2 表示输入、参数或写入有问题。查看 \u003ccode>clear\u003c/code> 之前先看 \u003ccode>marker_count\u003c/code>，数量为零时没有可检验的底座。\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>锥桶看似在外。\u003c/strong> 复制输入，把首个 \u003ccode>markers\u003c/code> 的 \u003ccode>outside_m\u003c/code> 从 0.53 改成 0.10。锥桶中心仍在路外，但 0.36 m 方底座压进 8 cm。重跑 \u003ccode>check\u003c/code> 得 \u003ccode>overlap_m2 = 0.0288\u003c/code> 和退出码 3。恢复原值后通过。检查对每个断面四边形做平面裁剪，计算方形底座的投影面积。实验底座沿世界 Z 轴竖直挤出。换用倾斜、倒角或有修改器的成品时，要重取求值后的世界顶点，对 XY 凸包做保守检查，再按三角面复测。它会把白线算在道路内，不判断其他路肩、静物、立交层或车身净空。\u003c/li>\n\u003cli>\u003cstrong>漆色一样，过肩完全不同。\u003c/strong> 把右侧第一段 \u003ccode>pitch_m\u003c/code> 改成 0.158，\u003ccode>teeth_per_paint\u003c/code> 改成 5。漆块仍是 29 块，齿数变成 145。固定低机位看白模，数一格的齿影。换回去再试把 \u003ccode>rise\u003c/code> 调到 0.30。\u003c/li>\n\u003cli>\u003cstrong>区分位置和材质。\u003c/strong> 把 \u003ccode>line_m\u003c/code> 改为 0.20，右黄肩的峰高与外缘位置不应变，白漆只往道路内侧扩宽。若要整条边界外移，改半宽并复测锥桶。若只想沥青深一些，保留几何与相机，重新检查\u003ca href=\"#audit\">几何基线\u003c/a>。\u003c/li>\n\u003c/ul>\n\u003ch3>黄肩的三个独立尺寸\u003c/h3>\n\u003cp>如果想复现 \u003ca href=\"#curbs\">Sonoma T5\u003c/a> 的横向关系，给 \u003ccode>layout.json\u003c/code> 顶层写 \u003ccode>\"line_m\": 0.13, \"inset_m\": 0.085\u003c/code>，然后在右侧 \u003ccode>raised\u003c/code> 段内写 \u003ccode>\"width_m\": 1.16, \"gap_m\": 0.009, \"height_m\": 0.10, \"height_base\": \"edge\"\u003c/code>。白线外沿距铺装边界向路内 85 mm，凸肩向草地留 9 mm，峰值相对同里程路缘 100 mm。\u003ccode>height_base\u003c/code> 默认为 \u003ccode>support\u003c/code>，使用延伸的横坡。两者在有横坡的路段会给出不同的峰顶 Z。练习脚本的通用凸脊在全宽的 70% 处最高，T5 图解约在 60%。要改变峰顶位置，在 \u003ccode>raised\u003c/code> 段里添加下列 \u003ccode>profile\u003c/code> 字段。每一对数字是全宽的比例和对应峰高的比例。横向坐标从 0 严格增至 1，第一点高度为 0，最高处为 1。允许 3–65 对非负采样点。报告的 \u003ccode>first_peak_offset_m\u003c/code> 是中段第一个名义峰顶到铺装边缘的水平偏距，本例为 \u003ccode>0.009 + 1.16 × 0.60 = 0.705 m\u003c/code>。\u003c/p>\n\u003cpre>\u003ccode class=\"language-json\">{\"profile\": [[0,0], [0.07,0.13], [0.32,0.63], [0.6,1], [0.85,0.8], [0.96,0.32], [1,0]]}\n\u003c/code>\u003c/pre>\n\u003cp>只取对象中的字段，合入已有的凸脊参数。换一个输出目录，加 \u003ccode>--view detail --station 37.2\u003c/code> 观察中段。练习的白线退距应用于全段两侧，实际工程还须做局部接头、草侧坡脚与实测横断面的渐变。\u003c/p>\n\u003ch3>用图文手册导出自己的练习\u003c/h3>\n\u003cp>在工具页或\u003ca href=\"#curbs\">路肩章节\u003c/a>先调锯齿，再调横断面。点「下载练习参数」得到 \u003ccode>guide-bend.json\u003c/code>，放在练习副本的技能根目录。它把上图的两种断面放在虚构弯道右侧，保留左侧 4 个锥桶，与默认实验的四段路肩不同。为避免生成侵入主路的样本，负偏距或零峰高时按钮不可用。展开图下的「把这两种路肩放进 Blender」可复制完整命令。\u003c/p>\n\u003cpre>\u003ccode class=\"language-sh\">python3 scripts/circuit.py demo --layout guide-bend.json --out-dir work/guide\npython3 scripts/circuit.py check work/guide\nblender -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 --python scripts/corner_lab.py -- --source work/guide --out-dir work/view-yellow --view detail --station 37.2 --save\n\u003c/code>\u003c/pre>\n\u003cp>\u003ccode>--layout\u003c/code> 读取整张布置表，不向旧工程写入。检查时看 \u003ccode>curbs\u003c/code> 的 \u003ccode>teeth\u003c/code>、\u003ccode>pitch_m\u003c/code>、\u003ccode>highest_above_reference_m\u003c/code> 和 \u003ccode>first_peak_offset_m\u003c/code>。图中锯齿是目标齿距，实际值按完整漆块数回算。换到低机位复查齿数及脚边的白漆，例图中的高度经过放大。本地选择的照片和真实路段坐标均不参与生成。\u003c/p>\n\u003ch3>识别底边悬空\u003c/h3>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"backing\">\u003c/div>\u003c/div>\n\u003cp>两图来自练习弯道的右侧，取 37.2 m 机位，960 × 540、12 采样。把分界线拖过左上方的黄肩外沿。那里最先暴露出底面没有接到草坡的问题。画幅右上的空白处是短弯切片的边界。\u003c/p>\n\u003cp>\u003cstrong>沿 Z 方向封边。\u003c/strong> 右侧向下的横坡为 4.9% 时，1.16 m 宽、偏距 9 mm 的凸肩外侧下方，支承面比主路缘低约 57 mm。只给顶面加 22 mm 厚度会在坡脚留缝。练习脚本把每个底点的 XY 保持不变，Z 取支承面和上表面的较低者再减 40 mm，沿外轮廓缝合侧面。上表面负责高度检查，闭合网格负责投影检查。实际场地还要沿草地边界查埋深与遮挡。\u003c/p>\n\u003cp>导入时会将离采样站不足 0.01 mm 的路肩端点吸附到该站，避免极短的面在写入单精度网格后塌缩。该容差只为数值处理服务。\u003c/p>\n\u003cp>实际赛道先取有边界实证的 30–100 m 做一段。实验工具检查局部翻折和同侧区间重叠，无法证明整条路没有自交、远处的断面没有重叠，也不处理分岔、跨线桥、非对称多峰拱和复杂收尖。草带默认各宽 7.5 m，在小半径处可用 \u003ccode>--verge 0\u003c/code> 隔离主路问题，再按实测地形接边。草带及其材质只作结构底色。实景另做地形和草叶，按路线几何检查清单复核。\u003c/p>"],"curbs":["路肩、白线与缓冲区怎样接在一起","\n\u003cp>Sonoma T10 入弯左侧和弯心右侧都刷了红白漆。左边沿行驶方向接连起伏，右边沿宽度方向隆起。把两段都铺成一条圆拱，远看颜色很像，镜头一贴地，第一段的齿影和第二段的高点就都错了。\u003c/p>\n\u003cp>先画出铺装边界，再沿边界记录白线、路肩和路外地带的断面。\u003cstrong>漆块长度、齿距和横向形状各自取证。\u003c/strong> 下文尺寸来自车主描述、前摄影像拟合和模型复测，没有现场尺寸测量。用途限于视觉重建和动画检查。\u003c/p>\n\u003ch2 id=\"curbs-s1\">沿一圈找错\u003c/h2>\n\u003col>\n\u003cli>按行驶方向标左右，给每段写下弯号、入弯或弯心或出弯、起止里程、第一块颜色、末块颜色、外侧材质、证据帧和把握程度。先每两三秒看一站，再回到视频，向前后逐帧找到首尾。弯心被车头遮住时，回看车辆接近前的画面和前一圈。\u003c/li>\n\u003cli>在 Blender 里保留实拍对应相机，再复制一台做检查。用护墙转角和路边固定物核对镜头。若同一侧的墙、白线、路肩全偏，先查时间、横滚和镜头畸变。若墙和白线都对，只有黄肩横跨了白线，就查黄肩的横向定位。\u003c/li>\n\u003cli>把去畸变画面里的漆缝、首尾和锥桶底角沿相机射线投到局部路面，比较相邻帧得到的落点。坡顶用实际三角面。远端几乎平行于地面的射线对俯仰误差很敏感，优先取同一目标进入中近景后的帧。不要把凸脊顶点投到平地上反推宽度。\u003c/li>\n\u003cli>在同一段生成三张检查图。俯视图画出主路多边形、白线两沿和路肩投影。沿路低机位看一排齿坡能否读出来。横切图标出路缘、齿谷、峰顶和草地的高度。最后回到驾驶视角，检查白线收束和转折出现的先后顺序。\u003c/li>\n\u003c/ol>\n\u003ch2 id=\"curbs-s2\">逐弯选断面\u003c/h2>\n\u003cp>下表均为 Sonoma Long。宽度取模型主段，收尾处可更窄。峰高是在保存后复开的网格上，沿世界竖直方向减去同一平面位置支承面高度，再取最大值。数值取整到毫米，精度只描述模型。下节 T5 黄肩另有指定基准。\u003c/p>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>位置\u003c/th>\n\u003cth>横断面和沿程变化\u003c/th>\n\u003cth>宽度\u003c/th>\n\u003cth>模型峰高\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>T2 弯心右\u003c/td>\n\u003ctd>很宽、近乎平，磨损重。左侧入弯和出弯另建\u003c/td>\n\u003ctd>1.51 m\u003c/td>\n\u003ctd>11 mm\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>T3a 弯心右\u003c/td>\n\u003ctd>脊顶偏草侧，末段约 5.6 m 内收至 0.14 m，最后 2.8 m 降低\u003c/td>\n\u003ctd>0.86 m\u003c/td>\n\u003ctd>80 mm\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>T4 入弯左、出弯左\u003c/td>\n\u003ctd>两段锯齿，齿距约 0.22、0.23 m\u003c/td>\n\u003ctd>0.95、0.91 m\u003c/td>\n\u003ctd>44、43 mm\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>T4 弯心右\u003c/td>\n\u003ctd>连续小凸脊\u003c/td>\n\u003ctd>0.92 m\u003c/td>\n\u003ctd>69 mm\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>T6 出弯右\u003c/td>\n\u003ctd>锯齿，轮迹跨过多块漆面\u003c/td>\n\u003ctd>0.96 m\u003c/td>\n\u003ctd>45 mm\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>T7 第一弯心右、右岛\u003c/td>\n\u003ctd>两段凸脊，岛尖与对面分道分别建\u003c/td>\n\u003ctd>0.96、约 0.95 m\u003c/td>\n\u003ctd>81、104 mm\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>T8a 左弯心、T9 右弯心\u003c/td>\n\u003ctd>连续弯的高凸脊，各自渐入渐出\u003c/td>\n\u003ctd>0.86、约 0.98 m\u003c/td>\n\u003ctd>87、90 mm\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>T10 入弯左、弯心右、出弯左\u003c/td>\n\u003ctd>锯齿、凸脊、锯齿\u003c/td>\n\u003ctd>0.99、1.01、约 0.94 m\u003c/td>\n\u003ctd>43、95、43 mm\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003cp>\u003cstrong>分开记录齿高和总高。\u003c/strong> 例如 T4 入弯左的完整齿从谷底升起约 36 mm，底层另有 4 mm，整条带相对支承面又抬了 4.3 mm，峰顶共约 44.3 mm。T2 的平带只给了 4 mm 起伏参数，叠加底层和偏置后仍有约 11 mm。复核时务必写明是峰谷差、相对路面高度，还是相对路缘高度。\u003c/p>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"teeth\">\u003c/div>\u003c/div>\n\u003ch3>同样一格漆，能有几个齿\u003c/h3>\n\u003cp>\u003cstrong>Laguna Seca 的五段样例每色一齿。\u003c/strong> 沿距路缘约 0.36 m 的三维边带量弧长 L，用估计齿距 p 求整数齿数 n，先取 L/p 四舍五入，再按首尾颜色检查奇偶。用 L/n 重算实际齿距，避免最后剩半齿。B1 右、T7 右、T8A 右、T10 左和 T11 入弯右分别做了 101、86、33、67、103 齿。齿距约 0.77–0.80 m，齿面高差参数约 43–52 mm。旁边的黄色凸块单独处理。\u003c/p>\n\u003cp>沿一齿把距离归一到 0–1。在 0 处留谷底，约 0.10 处到峰顶，长坡回到 1 处的下一道谷底。横向用 12 列，车道一侧低、外缘高。先求每列的实际地表高程，再加基座和齿面。把齿面起伏乘以横向权重和首尾渐变，段首尾各约 0.69 m 过渡。\u003c/p>\n\u003cp>\u003cstrong>Sonoma 的锯齿段每色约五齿。\u003c/strong> 例如 T10 入弯左，83 个漆块共 415 齿，每齿约 0.22 m。短升坡约占齿距的 17%。在坡脚和峰顶加密采样，陡面与缓坡断开平滑法线。漆色随整块切换，每齿高差由网格承担。胶痕另用沿程连续的米制 UV，跨颜色和接缝走。关掉贴图后，斜光下仍应读出短升坡、长降坡和齿谷。\u003c/p>\n\u003ch2 id=\"curbs-s3\">跟做一次 Sonoma T5 右黄肩修复\u003c/h2>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"yellow\">\u003c/div>\u003c/div>\n\u003cp>在图文手册中切换「修订断面」和「模拟越线」。右路缘为 0，向草地为正。白线外沿在 −85 mm，黄肩从 +9 mm 起坡，因此间隔为 94 mm。将起坡拖到 −40 mm，黄肩和白线之间还有 45 mm 空隙，黄肩却已侵入主路 40 mm。这个例子说明只查白线能不能看见会漏检。模拟值用于练习，旧模型侵入量见第 5 步。想把两张图的参数带进 Blender，可在手册中下载虚构弯道的参数，按\u003ca href=\"#workshop\">练习步骤\u003c/a>复现。\u003c/p>\n\u003col>\n\u003cli>\u003cstrong>锁定底图。\u003c/strong> 另存工程，锁住主路、地理锚点和相机。隐藏旧黄肩、绕行白线和折返接头。只留主路、草地及前后正确的两截白线。实拍能确定黄肩在右白线的草侧。车主给出约 10 cm 的高度，本例保留旧模型 1.16 m 的宽度。\u003c/li>\n\u003cli>\u003cstrong>建立局部尺。\u003c/strong> 每个里程取右路缘 R 与同断面中点 C。把 R 减 C 的水平分量归一化得到指向草地的单位向量 D。横向偏移 d 的平面点为 \u003ccode>R.xy + d × D\u003c/code>。在至少三个断面画出 D，确认正值朝外。急弯加密断面，防止相邻断面交叉。\u003c/li>\n\u003cli>\u003cstrong>先接白线。\u003c/strong> 本例中心取 d = −0.15 m，宽 0.13 m，两边分别在 −0.215 和 −0.085 m。逐点吸附实际柏油面，给漆面最小可见偏置以避免闪烁。两端约 2 m 渐变到旧线，首尾顶点精确对接。检查线宽和切向，不能只把两端坐标焊上。\u003c/li>\n\u003cli>\u003cstrong>从草侧起坡。\u003c/strong> 本例黄肩内缘从 d = +0.009 m 起，整段约 52 m。横向从路缘往外，在带宽的 7%、32%、60%、85% 处，可先取相对同里程右路缘约 13、63、100、80 mm 的高度，再细分倒角，两侧裙边压入相邻地面。每个断面都重取路缘 Z。若一直相对草地抬高 10 cm，地势下陷处的峰值会跟着下沉。\u003c/li>\n\u003cli>\u003cstrong>收尾并重测。\u003c/strong> 两端各用 1.55 m 收坡。把距最近端头的距离除以 1.55 m 并限制在 0–1，得到 t，以 \u003ccode>t² × (3 − 2t)\u003c/code> 缩放高差，端部略埋入。复开后将黄肩网格俯投与主路求交。旧版最深侵入约 1.11 m，相交约 55.61 m²。修后相交为零，最近间隔约 9 mm，两处白线接头转角约 0.13° 和 0.12°。这是本例复测结果，换赛道要重定尺寸和容差。\u003c/li>\n\u003c/ol>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"yellow-low\">\u003c/div>\u003c/div>\n\u003ch3>怎样在 Blender 里复测\u003c/h3>\n\u003cp>把新路肩和白线各自放进独立对象。切到正交俯视，打开线框叠加，用测量工具吸附顶点，先查最容易漏掉的首尾、最窄处和坡顶。再切到实体视图，开启面朝向显示。如果上表面有局部反向，检查左右两侧生成面时的顶点绕序，尤其留意收尖位置两行顶点是否交叉。\u003c/p>\n\u003cp>批量验收时，读取应用修改器后的网格，把坐标统一变换到世界空间。将每个面拆成三角形，取平面投影的并集再和主路多边形求交。只查顶点会漏掉跨线的大面。高度检查单独执行。把作为基准的路面单独建成 BVH 空间索引，从上方竖直投射，避免先撞上路肩自身或天桥。对本例 T5，射线落点要选同断面的柏油右缘。把未命中、反面、重叠、极小面积和峰高异常的位置列成清单，附对应里程及近景图。若首尾开裂，先修接缝，再看材质。\u003c/p>\n\u003ch2 id=\"curbs-s4\">Sonoma T11 的锥桶为什么还要单独查\u003c/h2>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"cones\">\u003c/div>\u003c/div>\n\u003cp>旧版按校准轨迹回放没有碰到锥桶，但六个底座全都侵入了主路。取相邻三个清楚视角，按墙端、双白线和第一只带白环的锥桶配准。车辆靠近时，远处重叠的锥桶逐渐分开，能辨出当次活动的排列为 1＋1＋2＋2＋2。把双线和八只锥桶放在单独的活动集合里，下次赛事可独立更换。\u003c/p>\n\u003cp>分两次验收。先把每只锥桶的全部底角变换到世界坐标，求平面凸包，检查是否完整落在通道内、是否与主路相交。修后最近底座距主路约 0.30 m。再分别用原始 GPS 轨迹和校准轨迹回放，插值车身位置与姿态，用略放大的车身包围盒检测穿插。原始轨迹中出现接触的锥桶从六只降至零。插值只会加密检查时刻，无法增加原始轨迹的定位精度。\u003c/p>\n\u003ch2 id=\"curbs-s5\">别让缓冲区和白漆在远处突然消失\u003c/h2>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"narrow\">\u003c/div>\u003c/div>\n\u003cp>Laguna Seca T11 的车手用右白带收细的位置判断转向时机。先定位末块红漆，再沿弯道逐断面画白带两边。本例核了 97 个断面，宽度从约 1.09 m 收到 0.154 m。锁定俯视图复查真实宽度变化，再播放驾驶视角，排除纯透视造成的假收束。出口红标还要核对遮挡，红色落在靠车道的短胎墙端头，后排长墙保持黑色。\u003c/p>\n\u003cp>Laguna Seca T5 右侧重铺后的浅灰缓冲区，前摄显示出弯前已经开始，穿过 B4 桥后才逐渐收窄。按前、中、后三个视角追踪边界，沿用主路柏油的颗粒尺度，外侧减胶、加少量积尘。只凭亮度换成水泥，或刚到桥下就切回砂地，都会产生一道实拍里没有的断口。最后用驾驶高度连续看一遍，检查漆带、路肩和缓冲区是否按现场顺序接续。\u003c/p>\n\u003cp>案例影像与车主反馈来自 Tailai Lihe。图片使用范围见\u003ca href=\"#notice\">署名与授权说明\u003c/a>。\u003c/p>"],"asphalt":["柏油的细节该落在哪一层","\n\u003cp>把下图放到原像素。左图从近到远都铺满浅色碎点，深色轮迹被切碎了。右图能沿着弧线追到一整条积胶，贴近看仍有骨料。先把这种差别量出来，再分开调底色、反光和磨损，能少走很多弯路。\u003c/p>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"texture\">\u003c/div>\u003c/div>\n\u003ch2 id=\"asphalt-s1\">复验这两张图\u003c/h2>\n\u003cp>在技能根目录运行\u003ca download=\"road_check.py\" href=\"scripts/road_check.py\">柏油检查工具\u003c/a>。它使用 NumPy 和 OpenCV。已有 \u003ccode>cv2\u003c/code> 可直接执行，缺少这两项时在自己的 Python 虚拟环境安装 \u003ccode>numpy\u003c/code> 和 \u003ccode>opencv-python-headless\u003c/code>。第一条命令读取包内样例，第二条换成自己的两张 8 位显示图。\u003c/p>\n\u003cpre>\u003ccode class=\"language-sh\">python3 scripts/road_check.py\npython3 scripts/road_check.py old.png new.png --roi 219 123 1569 709\n\u003c/code>\u003c/pre>\n\u003cp>以裁后图左上为原点，参数依次为 X、Y、宽、高。样例取横向 [219, 1788)、纵向 [123, 832)，共 1,112,421 像素。输入自己的图片时，省略测区会使用整幅。两图必须等大，程序不会缩放、对齐或覆盖原图。\u003c/p>\n\u003cp>工具先读整幅 8 位灰度，转为浮点。将灰度减去标准差为 2.1 像素的高斯模糊结果，再取测区。统计差值严格大于 8 个灰阶的比例，相当于归一化后大于 8/255。只数正差，保留测区外参与滤波的邻域。另对原灰度取第 10、50、90 百分位。\u003c/p>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>同一个框\u003c/th>\n\u003cth style=\"text-align: right;\">亮粒像素\u003c/th>\n\u003cth style=\"text-align: right;\">亮粒占比\u003c/th>\n\u003cth>原灰度 P10 / P50 / P90\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>旧材质\u003c/td>\n\u003ctd style=\"text-align: right;\">278,040\u003c/td>\n\u003ctd style=\"text-align: right;\">24.994%\u003c/td>\n\u003ctd>52 / 74 / 104\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>重铺外观\u003c/td>\n\u003ctd style=\"text-align: right;\">30,886\u003c/td>\n\u003ctd style=\"text-align: right;\">2.776%\u003c/td>\n\u003ctd>41 / 53 / 62\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003cp>两张图都是渲染，材质和输出处理都有变化。\u003cstrong>2.776% 只描述这张图。\u003c/strong> 一块涂成纯黑的平面能得到 0%，却丢掉了全部细节。自行测试时固定机位、光照、曝光、色彩管理、降噪与输出尺寸。在无白线、阴影边缘和标字的区域量颗粒，再单独看一处有补铺和轮迹的区域。把曝光压暗也会让亮粒比例降低，要同时观察中位数和两端的跨度。\u003c/p>\n\u003ch2 id=\"asphalt-s2\">在 Blender 接出第一块干地\u003c/h2>\n\u003col>\n\u003cli>\u003cstrong>先铺一把尺。\u003c/strong> 场景用米，建一张沿道路弧长和横向距离展开的 UV。用一米棋盘走过直道、发夹弯和闭环接缝，检查方格有没有突然拉长。Laguna 这组 2K 骨料用米制 UV 乘 (0.242, 0.243)，约每 4.1 m 重复一次。颜色、粗糙度、OpenGL 法线共用这组坐标。为走线另建一张不重复的 UV。\u003c/li>\n\u003cli>\u003cstrong>先只看颜色。\u003c/strong> 普通彩色漫反射图按 sRGB 读取，粗糙度、法线和所有控制图设 Non-Color。将颜色接 RGB to BW、Map Range、Color Ramp，接入 Principled BSDF 的 Base Color，金属度为零。样例把场景线性亮度 0.021–0.115 用 Smoother Step 限幅到 0–1，色带两端的线性 RGB 为 (0.0241, 0.0214, 0.0172) 和 (0.0566, 0.0522, 0.0431)。这样骨料仍有深浅，强光留给灯光产生。换图先重取亮度范围。\u003c/li>\n\u003cli>\u003cstrong>让反光随材料变化。\u003c/strong> 这张粗糙图的 0.35–0.944 映到 0.732–0.879，修补区加 0.022，轮迹区减 0.015，限幅后进 Roughness。轮迹由宽的积胶和窄的拖痕分别控制。先单看低角度高光是否仅在轮迹内变窄，再开颜色。\u003c/li>\n\u003cli>\u003cstrong>让法线沿着路拱走。\u003c/strong> 法线贴图进 Normal Map，空间选 Tangent，指定对应 UV。用 Camera Data 的 View Distance 将 1–25 m 平滑映到强度 0.182–0.027。输出接 Bump 的 Normal，细粒高度接 Height，Distance 从 0.000617 m 试起，Strength 同样随距离减弱，最后进 BSDF 的 Normal。低角度打侧光，反向照一次，确认石粒没有凹凸颠倒。这是该机位的防闪烁调法，动画需复看强度过渡。\u003c/li>\n\u003c/ol>\n\u003cp>\u003cstrong>分清白点从哪里来。\u003c/strong> 单看漫反射颜色就有白点，先压骨料亮端。转太阳后白点跟着移动，临时断开法线，固定粗糙度，逐层接回去找出是哪一级高光。若近看正常，退远后白点闪烁，先检查纹理过滤、法线强度和最细噪声。Laguna 后续版本把微孔层的颜色反差保留到原来的七成，毫米级凹凸仍然参与照明。每次只换一个节点，在连续几帧中检查。\u003c/p>\n\u003cp>\u003cstrong>先判断哪层缺像素。\u003c/strong> 从路面同一点沿 U、V 各移一个纹素，分别投到最终画面。取两条屏幕位移组成的矩阵的最大奇异值，估计最吃紧方向上每个纹素覆盖多少像素。Laguna 前摄在光轴深度 5–10 m 的 4K 构图里，2K 骨料中位约 0.61 像素，2–3 m 则升到 1.78。近景能看见重复或模糊时优先换近摄扫描。若整条弯心胶痕走偏，先查走线 UV 与视频定位。\u003c/p>\n\u003ch2 id=\"asphalt-s3\">把车载里的胶痕落回地面\u003c/h2>\n\u003cp>在已配准的道路上按里程和横向位置采点，保留路拱与高差。用每帧的相机位姿、内参和畸变把这些点投回原片，取同一地点在多帧里的相对暗度。若画面已经去畸变，投影也用校正后的相机。排除前车、机盖、白线、玻璃污渍和桥影，降低远端、画幅边缘和曝光极端区域的权重。\u003c/p>\n\u003cp>用附近中性柏油的加权均值作基准，保留相对暗度。每帧的可信权重记作 w，取值 0–1。统计每格的有效观测数 \u003ccode>(Σw)² / Σ(w²)\u003c/code>、总权重和跨帧波动，权重全零时直接跳过。Laguna 以有效观测至少 3、总权重大于 0.8 统计覆盖，波动越大越少采信。2,832 帧投到 56,960 × 384 格后，只有约 57% 达到覆盖条件。缺口留给底材和经核对的手画线。把暗纹按置信度混入底色，另存支持度供复查。不要把整帧颜色烘到柏油上。\u003c/p>\n\u003cp>\u003cstrong>做一次反向验证。\u003c/strong> 隐藏原片，单独把暗纹层接到自发光，用另一个车载机位看弯心。两道刹车痕应该沿同一片柏油接续。若一条痕迹投出两三道平行重影，先查相机时间和横向偏差。若桥洞在路上留下一整片黑斑，检查是否把投影阴影误算成胶痕。改好后断开自发光，恢复正常着色。\u003c/p>\n\u003ch2 id=\"asphalt-s4\">Thunderhill T4 怎样把细粒和长胶痕接起来\u003c/h2>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"repair\">\u003c/div>\u003c/div>\n\u003cp>先沿左侧白线往坡顶看。新图近处有深浅不一的纵向轮迹，进入弯道后逐渐散开。大片补铺的边界依旧可读。草坡也改过，比较时用手遮住草地，只看同一块路面。\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>大范围定位。\u003c/strong> 把全圈分成 16 段排进 8192² 图集，每条 512 像素宽，四边各留 6 像素保护带。按原里程延伸采样填满保护带，检查每段首尾和闭环。R 存 21 处补铺，G 存积胶与拖痕，B 存填缝。各通道可单独预览。用平滑后的走线、制动和横向载荷估计哪里更容易留痕，再用实拍校正宽度和深浅。\u003c/li>\n\u003cli>\u003cstrong>小范围起伏。\u003c/strong> V03c 的 2K 细粒用世界坐标每 1.94 m 重复，给取样位置做轻微缓变偏移，补铺图集保持固定。这个水平投影分支用 OpenGL 法线的红绿通道构造扰动 \u003ccode>d = 0.83 × (R−0.5, G−0.5, 0)\u003c/code>。从 d 减去沿单位路面法线 N 的分量，得到 \u003ccode>d − N·dot(N,d)\u003c/code>，加回 N 后归一化。它和上面的切线法线是两种接法，择一使用。随后三层 Bump 按颗粒、碎屑、补缝依次串接，距离分别为 1.70、1.39、4.60 mm，强度分别为 0.438、0.198、0.400。只改变着色。\u003c/li>\n\u003cli>\u003cstrong>漆面交界。\u003c/strong> 用白线自身的横向坐标控制断续喷边，磨掉的地方露出柏油。蓝白路肩用连续弧长控制胎胶，让同一条痕迹穿过色块，崩漆处露出混凝土。若每个色块都从头出现同一条污迹，检查磨损 UV 是否在换色处归零。\u003ca href=\"#curbs\">路肩高差\u003c/a>仍需几何实现。\u003c/li>\n\u003c/ul>"],"landscape":["山有前后，草有根","\n\u003cp>把画面缩小到手机宽度。山脊若还显得像几条平滑波浪，先对坡顶、鞍部、负空间和树冠。放大到原尺寸后才显出的问题，再去查叶片法线、纹理密度和接触阴影。两遍分开看，常能跳过最费时、收益最小的一轮加面。\u003c/p>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"hill\">\u003c/div>\u003c/div>\n\u003ch2 id=\"landscape-s1\">先校准轮廓\u003c/h2>\n\u003col>\n\u003cli>选坡顶前、坡顶和下坡后三个驾驶站，再加一个远处横看山脊的机位。对齐地平线和固定桥柱，锁定焦距、横滚、相机高度。分别输出只含地形、地形加树、全部环境三张剪影。车上有玻璃畸变时用同一套去畸变参考。\u003c/li>\n\u003cli>在每张图按相同列取山脊 y 值，屏蔽车头、灯杆、看台和天空中的云，标出坡肩、凹口和最高点。记录像素误差和占画高比例。误差随全图一起倾斜先查相机。大树处轮廓局部失真先隐藏树。若越顶时远谷过早露出，量近坡高度和纵坡，别把远处山峰抬高来挡。\u003c/li>\n\u003cli>用原始 DEM 建第一圈，近山保留沟底、台阶、切坡和水沟等折线。路面到地形之间用共享边界或受约束的过渡带，先固定主路和排水边界，单独拟合外坡。地面返回点稀少、桥底或树下，留空白置信区，用相邻断面补足并标记。全局平滑会擦掉最重要的坡折。\u003c/li>\n\u003cli>第二、三圈用较低分辨率高程，先统一水平格网和垂向基准，再把外圈内边采样到与内圈同一条边。逐点缝合或在狭窄环带约束插值。检查向上法线、逆光漏缝、重复面闪烁和阴影断层。最远山能否出现还要查相机 Clip End、视口裁切和雾深。远山视觉权重低时按屏幕误差减面，轮廓和山脊断点保留。\u003c/li>\n\u003c/ol>\n\u003cp>Sonoma 项目把 1 m 近地形边界的 1,314 点接到约 1 角秒的远地形，延伸到约 33 km，远裁面设为 35 km。72 个视角中 51 个在 1080p 下增加了超过 2 px 的山体轮廓。这个统计只说明补上的地形可见。SO06、SO63 画面里的主峰本就在近网格内，还要回查前坡形状和树群。\u003c/p>\n\u003ch2 id=\"landscape-s2\">航片提供位置，当季照片提供颜色\u003c/h2>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"extra\">\u003c/div>\u003c/div>\n\u003cp>两图差异很小。放大红杆左上方、道路消失处和左侧建筑背后。若山脊高度错了，补这一层无法把它修回来。\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>准备栅格。\u003c/strong> 在相同投影下裁剪地表可见色、近红外、坡度、坡向和汇水线。为每个瓦片保留边界、有效像元、拍摄日与像素间距。分类图用最近邻，连续高度或颜色用合适的连续插值。无效值单独遮罩。接边时共享采样边框。勾上图像的颜色空间前先确认它是显示颜色还是测量值。分类、权重、高度都作为 Non-Color。\u003c/li>\n\u003cli>\u003cstrong>用不同尺度解决不同问题。\u003c/strong> Thunderhill 用\u003ca href=\"https://usgs-lidar-public.s3.amazonaws.com/CA_NorthCoastRanges_1_B23/ept.json\" rel=\"noopener noreferrer\" target=\"_blank\">近场地形与点云\u003c/a>和区域高程建立三圈远景，最远约 27–49 km。近中景 8192² 控制图按 0.6 m 采样，从\u003ca href=\"https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ca_m_3912230_sw_10_060_20240712\" rel=\"noopener noreferrer\" target=\"_blank\">当地 NAIP 航片\u003c/a>保留浅沟、裸土与灌木位置。夏天的色调容易把十一月画面带偏。选拍摄日前后两期 \u003ca href=\"https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/S2L2A.html\" rel=\"noopener noreferrer\" target=\"_blank\">Sentinel-2 L2A\u003c/a>，先去云、云影和无效值，用红光与近红外的相对差估计大块返青区域，再用当天车载修正局部颜色。粗分辨率植被图不宜直接生成每颗草的位置。\u003c/li>\n\u003cli>\u003cstrong>位置与颜色分开。\u003c/strong> UV 按地理边界投影，地表分区控制材质混合。先混植被与干土，再加岩层和人工压实带。坡脚比坡顶湿、背阴植被多等关系都要对照照片验证。对原图做低频颜色校正，别把原来树影、云影和车辆涂到坡面。Laguna 的干草用赭黄、灰土和少量橄榄绿区分，Sonoma 以略带黄的绿为主，换季时保留同一套地貌。\u003c/li>\n\u003cli>\u003cstrong>在 Blender 实作。\u003c/strong> 在 Geometry Nodes 用 Named Attribute 读取地理 UV 作为 Image Texture 采样坐标，取权重通道送进 Map Range 并限制到 0–1。用两层基于局部 Position 的低频噪声打散分界，强度需小于可辨的地物偏差。用 Store Named Attribute 把权重存入足够密的地形点域，再分支给 Distribute Points on Faces 的密度输入和保留的地表网格。表面着色器用 Attribute 节点读取同名浮点值。材质节点不会自动把结果写回几何。另乘距道路、车道外侧、看台地脚和水面遮罩。实例用固定种子，同一块地始终长在同一位置。\u003c/li>\n\u003c/ul>\n\u003ch2 id=\"landscape-s3\">树与草各自查什么\u003c/h2>\n\u003ch3>先定树高，再雕树冠\u003c/h3>\n\u003cp>用冠层表面减去同一基准的地表高程。Sonoma 先在 0.6 m 图的 9×9 邻域看高度差的 96.5 分位，和近红外、侧面照片相互校核，去掉孤立高点与灯杆。SO63 有两团原来被画成 11 m 高树的灌木，对应点云只支持约 3.18 m 和 2.6 m。把树移到正确位置后再改冠宽、分叉高度、缺口和稀疏度。\u003c/p>\n\u003cp>从候选树基上方向下打射线，命中目标地表再让根埋入土面。禁止落在路、看台、屋顶和护墙上。斜坡上树干接近竖直，冠形允许偏向光照和风向。近景用有枝杈和空隙的实体树，背面保留透光，远景用分簇的低模或图卡，预留多角度和阴影，切镜头时查是否整片转向相机。树带的轮廓、空隙、树下暗部和车漆反射都要保留。\u003c/p>\n\u003ch3>近草按根、叶、土分别检查\u003c/h3>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"island\">\u003c/div>\u003c/div>\n\u003col>\n\u003cli>\u003cstrong>地表先成立。\u003c/strong> 用低矮草毡加少数裸土、排水、车辙区域。可把底色向等亮灰混 5–12% 作为起始试验。Sonoma 一次只给四组草材质混 10.5%，SO17 选区的 HSV 饱和度从 43.62% 降到 38.95%，道路和天空保持不变。若整个画面一起发灰，确认颜色操作在混土前。\u003c/li>\n\u003cli>\u003cstrong>叶片分簇。\u003c/strong> 从有根部权重的小簇开始，草片用三到五排边，根段短、稍弯、顶端收尖。高度、疏密、返青和结穗各用独立的场。近地大特写用可见的折面和叶脉，远处渐变到底色。每帧按距离瞬间删实例会闪。给相机运动留余量，也检查倒影中或画外投影的草。\u003c/li>\n\u003cli>\u003cstrong>黑点先查背光。\u003c/strong> 在 1080p 测试图投影叶片中心，计算显示编码亮度近似值 \u003ccode>0.213R + 0.715G + 0.072B\u003c/code> 与周围 5×5 中位数的差。用偏移几像素的点作对照。在 SO08、SO15 共 535 个采样中，初版有 94 个点暗过背景 25 级以上，其中 90 个处在背光面。这个抽查没有逐叶排除遮挡，足以决定下一步该看哪个材质分支。\u003c/li>\n\u003cli>\u003cstrong>拆分透光与反射法线。\u003c/strong> 用 Geometry 的 Normal 与世界向上向量混合再归一化，只接 Principled 的 Normal。把叶色送进 Translucent BSDF，透光保留原法线。用 Mix Shader 混两条支路，先从约 0.25 透光开始，左右各转一遍太阳。首试 0.319 透光、0.48 朝上混合，亮点从 27 降到 0，暗点却从 94 增到 98。较好的组合用 0.266 透光、0.715 朝上混合，并压低镜面、调整草底和叶色，剩 15 个暗点、2 个亮点。此版本另保留 0.043 的微弱自发光补偿。新场景先关闭它，避免阴影里发亮。保留失败的对照，别只看最亮的一张。\u003c/li>\n\u003c/ol>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"turf\">\u003c/div>\u003c/div>\n\u003cp>Thunderhill 的 835 帧车载中，42,293 个候选位置有 27,884 个用于相对绿度估计。左右分开统计，挡风玻璃反光、前车和无效区域退回邻段与同期遥感。T2 两道土痕另用 18 张画面定位，压低约 9.6 万根草，并露出土层。若只把草染棕，低角度还会看到高高站着的叶片。验收时对同一段沿路低拍一次，再用逆光和阴天各出一帧。\u003c/p>"],"buildings":["从驾驶视线重建桥梁、建筑和围网","\n\u003cp>一座楼从远处看只有屋顶，贴墙经过时却能看见檐下的天空、玻璃后退的距离和穿过栏杆的光。先把车载停在三个位置，分别标记建筑第一次出现、侧面展开、被下一栋挡住的时刻。这三张图决定哪些地方要建出厚度，哪些细节可以交给贴图。\u003c/p>\n\u003ch2 id=\"buildings-s1\">沿直道拆开建筑群\u003c/h2>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"roof\">\u003c/div>\u003c/div>\n\u003col>\n\u003cli>\u003cstrong>先排平面。\u003c/strong> 在正射影像上标建筑占地、挡墙、道路与天桥。把墙脚、楼梯落点和柱脚投到当地地形。看不清墙脚时单独标估计范围，屋檐投影会越过外墙。用未参与定位的另一帧检查遮挡。\u003c/li>\n\u003cli>\u003cstrong>用素色体块走一遍。\u003c/strong> 这个弯前，左边的主厅和圆厅后还有四片角度错开的单坡顶。分别放体块，拉出红色檐边。远处应先见向下折的檐线，靠近后小楼之间才露出缝隙。右侧计分塔保留原基点，去掉缺乏画面依据的浅色顶帽，补底部遮棚和坡道栏杆。\u003c/li>\n\u003cli>\u003cstrong>做有厚度的阴影。\u003c/strong> 主厅玻璃向里退，外侧单独做平台、金属栏杆和踏步。玻璃下方的横向百叶用一片有折角的叶板沿高度阵列，试一张侧逆光，看暗缝是否跟视角变化。猜不准后退距离时，固定相机只改深度，比较相邻两帧的窗框遮挡量。若塔、桥、檐口同时向左偏，先查取景和镜头畸变，不宜把三座建筑分别平移。\u003c/li>\n\u003c/ol>\n\u003ch2 id=\"buildings-s2\">看台要顺着坡面结束\u003c/h2>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"stand\">\u003c/div>\u003c/div>\n\u003cp>先从画面量出看台上下边和端头，再对照正射图找转角。用一排踏台、长凳和立柱生成重复单元。每排沿横向延伸到与端头边界相交，再逐排裁短。保留水平座面，让支柱向下伸到坡面。若把整组座椅贴合到起伏地形，座面也会跟着扭曲。\u003c/p>\n\u003cp>本例去掉了前摄和正射图都找不到的四块旧库房，补上白墙、黑色胎墙和小岗亭。一次几何复查中，看台右端约在画幅从左起 42% 处，实拍约 45%。留下这类偏差，方便下一轮区分机位与建筑误差。两组图还改了光照、路面和地景，适合比轮廓与遮挡。\u003c/p>\n\u003ch2 id=\"buildings-s3\">在桥下检查牌面和背面\u003c/h2>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"mesh\">\u003c/div>\u003c/div>\n\u003cp>按驶近、桥下、驶离三处视角拆出桥面、主梁、横撑、桥墩和侧板。用近帧判断桥下灯箱、支架、护栏及紧固件是否进入轮廓。Laguna Seca 的近景灯箱边缘用 4 mm 倒角、两段细分接住高光。桥底一片黑时，用素色材质检查法线、重叠底板、路面反弹光和阴影，再恢复风化。这个案例将 Cycles 总反弹上限至少设为 6、漫反射至少 4，固定曝光试算桥下亮度。只有提升上限确实影响暗部时才值得增加耗时。\u003c/p>\n\u003cp>\u003cstrong>把字牌当作独立平面取证。\u003c/strong> 找同一时期、同一版式的正面大图，比较单个字高、细线宽度和拖影。同为 1920 × 1080 的帧，牌子占满半幅和只在远处露一角，可用信息相差很大。若副标题、标志排列或两侧留白不同，须另做一版。缺少清晰素材时保留占位，并列出想补拍的面、方向和遮挡。\u003c/p>\n\u003col>\n\u003cli>先去镜头畸变。用同一平面上的四个角求单应变换，按实物宽高比拉正。背板、折边和相邻小牌分面处理。若校正后文字仍拱起，检查上下边曲线和实际板面弯曲，再细分 UV。不要把灯箱和栏杆的投影印进字里。\u003c/li>\n\u003cli>把图案裁到有效区域，给滤波留外扩边。近牌用独立材质，先看文字基线和字间空隙，再做油墨褪色和板缝污迹。移动镜头时，背板高光要能滑过文字。公开展示前分别核对影像与标识的使用范围。\u003c/li>\n\u003cli>在最靠近牌子的输出机位，沿两个纹理方向检查一个纹素投影能盖多少屏幕像素。Laguna Seca B4 在 4K 构图下的边缘峰值从 4.026 降到 1.886，再到 0.376 像素／纹素。第一步换了更清楚的同款牌面，按上下边重采样，使用 48 × 40 格 UV。第二步为近牌单独排了 4608 × 1440 图。这个比值反映放大压力，原图没有的笔画放大后仍然缺失。\u003c/li>\n\u003c/ol>\n\u003ch2 id=\"buildings-s4\">收住墙脚、轮胎和网丝\u003c/h2>\n\u003cp>混凝土护墙只调整悬空的下沿，固定顶部、水平位置、围网和牌面。Laguna Seca 局部把下沿埋到地面下约 79 mm 消除亮缝。以离地高度控制底部约 0.36 m 的土渍，横向模板纹和竖向雨痕分层。该材质用粗糙度 0.676–0.956，针孔 Bump 强度 0.34、距离 0.00123 m。胎墙按底圈两侧地面分别测高，坡面只修下圈，上层保留圆形。交错排列时固定随机种子，轻微改变朝向和间隙。\u003c/p>\n\u003cp>Thunderhill 后直道两段围网沿地面布柱，柱距分别约 4.13 m 和 3.38 m。斜顶伸出方向由侧视确认。每两柱之间裁出两组反向斜丝，沿网面法向相隔约 4.2 mm。驾驶距离用四边截面，外接半径约 2.78 mm。尺寸是此模型的视觉参数。连看几帧，若远网忽明忽暗，先检查重复面、细丝投影和像素滤波，别把网线整体加粗成黑墙。\u003c/p>\n\u003cp>最后用俯视检查外挑件是否越墙，沿赛道断面向上投射检查净空，再用低机位找柱脚漏光。把有意搭接的踏步和平台接缝单列，检查其他物件是否穿进车道。示例图由 Tailai Lihe 提供，详见\u003ca href=\"#notice\">图版署名与使用范围\u003c/a>。\u003c/p>"],"air":["天空、自然光和空气透视","\n\u003cp>在坡顶选一个能同时看到近路面、中景楼房和几层远山的机位。锁住焦距、相机和地面材质，分别出阴天、晴天两张图。先遮住天空看地面，能否凭立杆阴影、草坡明暗和远山对比度分出天气。若只有天变蓝，先检查天空有没有参与照明和反射。\u003c/p>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"valley\">\u003c/div>\u003c/div>\n\u003cp>两张都是模型渲染。阴天参考了车载当天的光线，晴天是另选的拍摄天气。下列数值用于复现这组实验。换环境图、太阳高度或色彩管理后，先拿灰球、镜面球和一根直杆重新标定。\u003c/p>\n\u003ch2 id=\"air-s1\">分开调直射光、补光与反射\u003c/h2>\n\u003cp>Thunderhill V03c 的晴天分支使用 \u003ca href=\"https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky\" rel=\"noopener noreferrer\" target=\"_blank\">Poly Haven 的 Kloofendal 48d Partly Cloudy Pure Sky\u003c/a> 4K HDR 环境。先在世界节点里复制出两条支路，共用同一组世界方向。将方向向量绕 Z 轴旋转 0.71 弧度，再送进 Environment Texture。这里转的是\u003cstrong>取样方向\u003c/strong>，不能把这个数字直接当成太阳方位角。\u003c/p>\n\u003col>\n\u003cli>\u003cstrong>先单看太阳。\u003c/strong> 在水平面放直杆，用杆影确定方向和高度。场景 X 向东、Y 向北、Z 向上。该机位使用的太阳方向从地面看，方位约为从格网北顺时针 165°，仰角约 47.7°。把 Sun 灯的局部正 Z 指向太阳，光沿局部负 Z 落下。Strength 取 6.44，Angle 为 0.018 弧度，约 1.03°。确认杆影朝反方向，再看树荫边缘的软硬。\u003c/li>\n\u003cli>\u003cstrong>再接补光。\u003c/strong> 用场景线性的 HDR 颜色，将各通道上限截到 6，再逐通道乘 (1.008, 0.983, 0.964)。这是光照支路对极亮日盘的处理。世界 Background 强度取 0.948，AgX 搭配 Medium High Contrast，基础曝光 −0.432 EV。关掉 Sun 单看环境，若还能看见第二道很硬的杆影，继续压低或移除环境里的直射亮斑。也可只让原始 HDRI 提供直射光，关闭额外太阳灯。\u003c/li>\n\u003cli>\u003cstrong>给相机和反射分配天空。\u003c/strong> 另一路生成可见的蓝天云层。Light Path 节点将相机射线权重设为 1，光泽射线权重设为 0.416，相加后钳制到 0–1，作为从补光支路到可见天空的 Mix 因子。这样相机看完整云层，车漆和窗玻璃的光泽反射保留部分云形。若天空的亮区和镜面球主高光分居两边，先对齐方位。\u003c/li>\n\u003c/ol>\n\u003ch2 id=\"air-s2\">让云和草坡有联系\u003c/h2>\n\u003cp>蓝天底色近天顶深，靠地平线逐渐变浅。案例从环境图取线性通道比值 \u003ccode>R / max(B, 0.001)\u003c/code>，减去随仰角和向阳程度变化的晴空基线。用 Map Range 将剩余量拉到 0–1，得到云层遮罩。保留绿色通道的明暗变化来塑造云体，向阳侧稍暖、背光稍冷。该案例的基础混合上限为 0.582，单位视线的竖直分量从 0.057 到 0.251 逐渐放开遮罩，防止山脊边缘围出一圈白墙。红蓝比值法依赖这张图的色彩，换黄昏天空应重新取样。\u003c/p>\n\u003cp>复建这张天空的基础云层时，取世界单位视线的向上分量 z，限制在 0–1。用视线与指向太阳的单位向量做点积，记作 μ。下式中 M 表示勾选 Clamp 的线性 Map Range，mix 按权重插值。这个简化版本省去局部云带的降密度处理。\u003c/p>\n\u003cpre>\u003ccode class=\"language-text\">M(x,a,b) = clamp((x−a)/(b−a), 0, 1)\nclear_sky = (0.014,0.074,0.234) + (0.054,0.203,0.526) × exp(−3.94z)\n          + (0.537,0.714,0.916) × exp(−13.2z)\n          + (0.088,0.138,0.192) × M(μ,−0.22,0.978)²\n          + (2.93,2.71,2.57) × clamp(μ,0,1)^31\nbase = 0.309 + 0.445 × exp(−6.85z) + 0.05 × M(μ,0.12,0.96)\nwidth = mix(0.295, 0.48, M(z,0.03,0.31))\nraw = (R / max(B,0.001) − base) / width\nalpha = 0.582 × M(raw,0.025,1.14) × M(z,0.057,0.251)\nvalue = 0.157 + 3.95 × min(G,2.4)^0.903\ncloud = value × mix((0.864,0.973,1.134), (1.031,1.019,0.986), M(μ,−0.62,0.937))\nsky = mix(clear_sky, cloud, alpha)\n\u003c/code>\u003c/pre>\n\u003cp>需要地面云影时，可在场地上方做一层透明滤片。本例放在局部 Z 约 1044 m，只对阴影射线可见，关闭相机、漫反射、光泽和透射可见性。用滤片采样点相对场地原点的方向，沿用同一环境图和旋转，按云量把透明着色器的透过色从白色混至 (0.549, 0.570, 0.639)，边缘渐退。开关滤片检查路面和树冠阴影，确保云斑不会贴着相机移动。这个高度是视觉近似，不代表当天云底高度。\u003c/p>\n\u003ch2 id=\"air-s3\">当车和车库像两张拼图\u003c/h2>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"air\">\u003c/div>\u003c/div>\n\u003cp>旧版 Mist 在 171 m 饱和，为保住天际线，又在 135–171 m 将光程乘数降到 0.42。结果是远处建筑受雾影响比前面的车还小。V33 让这一镜头里的车、地面和建筑共用一条距离曲线，同时补了玻璃、窗框与内凹阴影。这里是早期局部镜头，不能据此确定现版场地布局。\u003c/p>\n\u003cp>打开 Mist 通道，Start 取 0、Depth 取 560 m、Falloff 选 Linear。将通道乘以 560 换回距离 d。以下为该镜头的合成权重，可用 Math 和 Map Range 节点搭建。最后以 w 从原始场景色混向受太阳方向影响的空气颜色。\u003c/p>\n\u003cpre>\u003ccode class=\"language-text\">x = max(0, min(d, 560) − 6.4)\np = min(x, 186) + 115 × (1 − exp(−max(0, x − 186) / 115))\nu = clamp((p − 11.1) / (38.61 − 11.1), 0, 1)\ng = u³ × (u × (6u − 15) + 10)\nw = 1 − exp(−0.00088 × p × (0.065 + 0.935 × g))\n\u003c/code>\u003c/pre>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>相机射线命中位置\u003c/th>\n\u003cth>距离\u003c/th>\n\u003cth>旧散射权重\u003c/th>\n\u003cth>新散射权重\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>近处柏油\u003c/td>\n\u003ctd>24.91 m\u003c/td>\n\u003ctd>0.45%\u003c/td>\n\u003ctd>0.30%\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>栏杆\u003c/td>\n\u003ctd>101.18 m\u003c/td>\n\u003ctd>11.93%\u003c/td>\n\u003ctd>8.00%\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>车尾\u003c/td>\n\u003ctd>129.30 m\u003c/td>\n\u003ctd>15.18%\u003c/td>\n\u003ctd>10.25%\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>车库\u003c/td>\n\u003ctd>225.83 m\u003c/td>\n\u003ctd>8.85%\u003c/td>\n\u003ctd>17.24%\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>远坡\u003c/td>\n\u003ctd>464.96 m\u003c/td>\n\u003ctd>8.06%\u003c/td>\n\u003ctd>22.54%\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003cp>这些百分数是合成前的权重，不能从成片亮度直接读出。按 0.1 m 步长检查 0–560 m 的 5601 个样本，新曲线没有发生远近倒置。镜头跨到公里级山地时，要按实际可见范围重新定深度和衰减，单独检查天空、薄网和车身边缘。若画面有局部低云或雾团，再增加空间密度变化。案例图由 Tailai Lihe 提供，详见\u003ca href=\"#notice\">图版署名与使用范围\u003c/a>。\u003c/p>"],"vehicle":["用一辆车验收赛道","\n\u003cp>先选一段轮胎会压过路肩、车身又能映到护栏的弯道。把镜头停在前轮刚上肩的时刻，依次看胎底有没有穿进路面、车门里能否找到弯外的景物、车头高光是否随曲面连续转折。这三个观察点能把地形、机位和材质的问题分开。\u003c/p>\n\u003cp>下图均为 Blender 渲染，来自 \u003ca href=\"#notice\">Tailai Lihe 的 159 号 Supra 案例\u003c/a>。两条赛道用于演示镜头制作，图中旧版局部场景不宜用作现状测绘依据。\u003c/p>\n\u003ch2 id=\"vehicle-s1\">1　先用白模确定哪一块路值得精建\u003c/h2>\n\u003cp>在独立的场景副本里，将车和赛道放在同一米制坐标系。量轴距、轮胎外径和一段已知宽度的路面，排除导入比例错误。沿用车辆原有的悬架和车轮层级。检查车手视点、实拍摄像头与模型相机的安装位置，匹配实拍时以摄像头为准。\u003c/p>\n\u003cp>\u003cstrong>第一次操作\u003c/strong>　在 Blender 的「渲染属性」选择 Cycles，进入「视图层属性 → 覆盖 → 材质覆盖」，指定中性灰色的 Principled BSDF 材质。按数字键盘 0 进相机视图，按 F12 渲染。整层覆盖会把车窗和带透明贴图的树叶一起涂实，检查遮挡时要另做保留玻璃与透明轮廓的版本。先关运动模糊查穿插，再恢复快门查动态。\u003c/p>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"straight\">\u003c/div>\u003cdiv class=\"examples\" data-plate=\"chase\">\u003c/div>\u003c/div>\n\u003cp>\u003cstrong>横向读每一行。\u003c/strong> 拉古纳白模为 640×360，彩色为 1280×720。按画幅等宽比较车头轮廓、轮下窄影和远侧长影，别比较细纹锐度。索诺玛两张均为 1280×720，注意轮圈和看台已拖动，车门仍能辨出号码。白模到彩色跨越了材质、光照和细节等多个阶段，只适合检查构图和动作衔接。保存同帧的相机变换、传感器宽度、裁切、焦距、焦点、快门和车辆姿态，以便逐项核对。\u003c/p>\n\u003cp>\u003cstrong>换到车载视角。\u003c/strong> 拉古纳过坡顶时用过 20.7 mm、f/4、固定调焦 11 m 的广角镜头。先让机盖上沿和坡顶消失点对齐参考帧，再看红白路肩在近处占多宽。若远处相符、近处总偏一边，先查镜头横向偏置、高度和畸变。用相邻几帧确认偏差总在同一块路面上，再去改路宽。焦距需要结合传感器尺寸和裁切换算。\u003c/p>\n\u003ch2 id=\"vehicle-s2\">2　压上路肩时，把四条胎分开量\u003c/h2>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"tyre\">\u003c/div>\u003c/div>\n\u003cp>这组 101 mm 高位镜头的白模为 640×360，彩色为 1280×720。远景里几乎看不出一厘米的穿入。把视图移到轮轴高度，从前后两个方向看胎肩，再按下面的方法量。\u003c/p>\n\u003col>\n\u003cli>用实际承载轮胎的柏油和路肩三角面建立射线查询结构（BVH）。排除白漆贴花、阴影片、护栏和车。立交只选车辆所在层。若锯齿只画在法线贴图里，射线会量到一整片平面，先补承载几何。\u003c/li>\n\u003cli>每帧取修改器生效后的轮胎网格，转到世界坐标。沿胎宽覆盖内肩、中部、外肩，在接地斑前后也取点。从每点正上方、高于局部路面的位置沿世界负 Z 发射射线。漏射要标出位置并复查网格，不能填零。\u003c/li>\n\u003cli>用 \u003ccode>间隙 mm = 1000 × (胎面点 Z − 同一 XY 的路面 Z)\u003c/code>，坐标单位为米。负值表示穿入，正值表示间隙。这是竖向差，横坡上的法向距离要另算。每轮记最小值、外肩间隙及接近路面的胎面宽度，前铲最低点另记。单个顶点碰地仍可能让其余胎面悬空。\u003c/li>\n\u003cli>先核对路肩所在侧、边线、走线和轮心高度。再用晶格表现整体压胎，最后用几何节点的 Raycast 和 Set Position 做局部修正。用 Object Info 的 Relative 模式把路面和转向节基准变换到轮胎局部空间。统一坐标后，设转向节的向上单位向量为 U，胎面点为 P。先从 P + hU 沿 −U 发射，h 取大于预计最大穿入的距离，射线长度需覆盖预计的最大间隙。只给命中目标路层的接触区施加沿 U 的位移，修正量用 dot(Hit Position − P, U) 加目标间隙。Hit Distance 是从抬高后的起点量出的无符号长度，直接用它会把轮胎顶飞。案例的变形权重在胎底约 5 cm 范围内平滑过渡，保留滚转与外倾。悬空的轮子和跨过沟槽的胎块应允许留空。\u003c/li>\n\u003c/ol>\n\u003cp>\u003cstrong>测量结果\u003c/strong>　上图对应时刻，右前胎最小竖向差从 −11.963 mm 变为 +0.092 mm，修正后前铲净空 61.829 mm。数值来自修正前后两轮网格测量，左右图只展示渲染阶段。整镜 69 帧中穿入最深的其实是十帧后的右后胎。压肩前后加查四分之一帧，防止前轮通过了、后轮却切入齿顶。这里验的是动画几何，不能用来推算实车悬架负载。\u003c/p>\n\u003ch2 id=\"vehicle-s3\">3　让画外的赛道出现在车漆里\u003c/h2>\n\u003cp>给车身临时换上光滑素漆。让护栏上沿或一条长亮带扫过门板。反光断口若始终钉在同一条网格边上，检查重叠面、硬边、镜像接缝和自定义法线。反光若随镜头消失，先看倒影方向上有没有景物。裁掉画外树林前，检查「物体属性 → 可见性 → 射线可见性」里的光泽反射与阴影。\u003c/p>\n\u003cp>需要定位时，在车体局部坐标标记灯下同一个点 P。逐帧变换到世界空间，先验证相机到 P 的第一处交点确实落在该面板上。取指向相机的单位向量 V 和世界空间单位平滑法线 N。物体存在非均匀缩放时，用变换矩阵线性部分的逆转置变换法线，再归一化。\u003c/p>\n\u003cpre>\u003ccode class=\"language-text\">V = normalize(相机位置 − P)\nR = 2 × dot(N, V) × N − V\n射线起点 = P + ε × N\n\u003c/code>\u003c/pre>\n\u003cp>沿 R 查第一次命中。用很小的正偏移 ε 避免射线误撞起始面，偏移应小于相邻部件的缝隙。记录命中物、距离和检查上限。\u003c/p>\n\u003cp>\u003cstrong>跨场景观察\u003c/strong>　第一组两张彩图都用 36 mm 传感器宽度、55 mm 焦距和 1/25 秒快门。画面右灯下的同一处银漆，在拉古纳反射仰角约 +40.6°，向前追踪 1,800 m 无遮挡。在索诺玛则为 −3.6°，7.72 m 外就碰到路旁地面。两镜的取景、光位和场景都不同。射线只解释中心方向，无法给出粗糙反射的亮度或反射率。\u003c/p>\n\u003ch2 id=\"vehicle-s4\">4　先转太阳，再决定要不要加磨耗\u003c/h2>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"paint\">\u003c/div>\u003c/div>\n\u003cp>这是索诺玛另一组同机位试片。\u003cstrong>A 与 B\u003c/strong> 固定天空、机位、车漆与路面，只转太阳并更新相应的投影和日照遮挡。车标下亮带的显示灰度中位数从 221.4 降到 152.6，门板凹面从 83.4 升到 138.2。全局减曝光无法同时得到这两个方向的变化。\u003cstrong>B 与 C\u003c/strong> 保持侧光，只关局部磨耗，前铲端板由 70.5 降到 36.5，门板仍为 138.2。A 与 C 同时改变两项，不宜直接归因。\u003c/p>\n\u003cp>这些读数取自原始 16 位图的固定像素框，折算到 0–255。网页图经过转码。复做时锁定显示变换与曝光，在自己的原图上画框比较趋势，无需追求相同灰度。\u003c/p>\n\u003ch2 id=\"vehicle-s5\">5　把颗粒和清漆接到不同法线\u003c/h2>\n\u003cp>在「着色 → 着色器编辑器」中先搭干净底色，再逐层接回纹理。以下是这辆银车的节点参考值，场景按 1 单位等于 1 m 建立。\u003c/p>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>层\u003c/th>\n\u003cth>案例设置\u003c/th>\n\u003cth>放大检查\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>银底\u003c/td>\n\u003ctd>线性 RGB (0.417, 0.454, 0.512)。两支 Principled 的金属度为 0.774、0.597，粗糙度基值为 0.157、0.409，Mix Shader 混合系数约 0.515\u003c/td>\n\u003ctd>门板中间调有银蓝色过渡，颗粒只进各自的 Normal\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>清漆\u003c/td>\n\u003ctd>两路 Coat Weight 都是 0.91，Coat IOR 1.497，Coat Roughness 约 0.0173–0.0218，单独接 Coat Normal\u003c/td>\n\u003ctd>护栏的长线能跨过颗粒连续反射\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>编织碳盖与前挡\u003c/td>\n\u003ctd>碳盖清漆粗糙度约 0.036。前挡菲涅耳 IOR 1.516，反射粗糙度约 0.009\u003c/td>\n\u003ctd>看清织纹方向，玻璃斜看有天光、正看可见座舱\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003cp>\u003cstrong>先分开看 A 和 B。\u003c/strong> Laguna H1 的洁净银漆用两支 Principled，IOR 都为 1.48，Specular IOR Level 取 0.206。A 接第一路，B 接第二路。A 用 3D Voronoi F1 的 Color 驱动 Bump 高度，Scale 951，Distance 89 µm，Strength 0.047。B 用 3D Noise 的 Fac，Scale 191，Detail 2.5，Roughness 0.589，Distance 105 µm，Strength 0.021。两颗 Bump 只接入各自的 Normal。把 Mix Shader 系数依次设为 0、1 和 0.515，固定反射环境和曝光。若底层颗粒一开就把清漆中的窗框打碎，检查是否错接了 Coat Normal。\u003c/p>\n\u003cp>切线法线图设为 Non-Color，接 Normal Map。灰度高度图也设为 Non-Color，接 Bump 的 Height。将 Normal Map 输出送到 Bump 的 Normal，再把结果接到底漆 Normal。若凸点变凹，先查 UV、绿色通道约定和高度方向。选随车移动的物体坐标或 UV，避免颗粒在转弯时滑过车身。\u003c/p>\n\u003cp>清漆先用平滑法线。需要细起伏时，案例由粗到细串联三档 Bump，距离约 179、12.8、3.5 µm，强度分别为 0.257、0.175、0.147。三档归一化 3D Noise 的 Scale 依次为 4.31、104、1034，Detail 为 2.16、2.664、1.716，Roughness 为 0.570、0.540、0.582。各自的 Fac 进对应 Bump 的 Height，前一级 Normal 输出送入下一级 Normal 输入。最终输出同时送给两支 Coat Normal。1 µm 等于 0.000001 m。距离是节点参数，无法据此推算漆膜厚度。先逐档开关观察倒影边缘，再看连续帧。远处编织纹缩到一两个像素并开始闪烁时，优先滤掉最细的起伏。\u003c/p>\n\u003ch2 id=\"vehicle-s6\">6　回到运动镜头验收\u003c/h2>\n\u003cp>在「渲染属性 → 运动模糊」设居中快门。案例采用 24 fps、快门 0.96 帧，曝光时长为 \u003ccode>0.96 ÷ 24 = 0.04 秒\u003c/code>。在曝光起止之间等距取九个时刻，把同一点投到画面，累加相邻像素位置间距。拉古纳回拍的车舱中心移动约 4.65 px，近处路面点移动约 84.04 px。全屏同幅度模糊会抹掉这种远近差异。\u003c/p>\n\u003cp>先用 24 采样上限试一帧。两张回拍彩图采用 Cycles 自适应采样，最少 24、上限 96、噪声阈值 0.011，使用 AgX Medium High Contrast。对照时固定种子，检查降噪前后轮胎窄影与金线。连看中心帧和前后各四帧，确认轮胎不跳、影子不脱离、倒影顺滑移动，再放行整镜。\u003c/p>"],"cycles":["先复现镜头，再决定多采多少","\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"hood\">\u003c/div>\u003c/div>\n\u003cp>两张都是 Blender 画面。用机盖上沿、路肩和坡顶的相对位置判断机位。对照实际车载时，先拿相同的图像范围，不要让镜头裁切差异伪装成道路宽度误差。对零件、漆面和清漆法线的检查见\u003ca href=\"#vehicle\">车辆章节\u003c/a>。\u003c/p>\n\u003ch2 id=\"cycles-s1\">把车载镜头落回三维空间\u003c/h2>\n\u003cp>没有遥测时，先看\u003ca href=\"#pose\">如何用标定信息和三维地标求相机位置\u003c/a>。只有视频且没有已知尺度时，保留相对重建的标记。\u003c/p>\n\u003col>\n\u003cli>\u003cstrong>定时间。\u003c/strong> 用\u003ca href=\"#capture\">帧索引\u003c/a>保留每个 PTS 和原时基。找到两条记录都能识别的事件，例如桥影过固定车身位置、压路肩、转向峰值。取分散在开头、中间、末尾的事件，拟合 \u003ccode>t_telemetry = a × t_video + b\u003c/code>。再看未参与的事件差几帧。只有一处同步点时只解偏移。若录像剪过、GPS 暂停或换源，分段拟合。30 fps 下 45 m/s 的车一帧就走 1.5 m。拿错帧会把锥桶和牌子都「挪走」。\u003c/li>\n\u003cli>\u003cstrong>定内参。\u003c/strong> 先用同分辨率镜头标定，记录焦距像素 fx、fy、主点、畸变模型和防抖状态。方像素、水平适配时，\u003ccode>lens_mm = fx × sensor_width_mm / image_width_px\u003c/code>。裁切会改变主点与有效视场。未知机型可从画面长直线和有实测尺寸的矩形估计。按\u003ca href=\"https://docs.blender.org/manual/en/5.0/movie_clip/tracking/clip/editing/track.html\" rel=\"noopener noreferrer\" target=\"_blank\">跟踪手册\u003c/a>选择不随车移动的纹理点。高光、云、挡风玻璃脏点、机盖和前车全部排除。\u003c/li>\n\u003cli>\u003cstrong>定外参。\u003c/strong> 用车体旋转将天线至相机的固定偏置转到世界系，再加到天线的位置。沿坡面放姿态基准，保留车身独立的俯仰、侧倾和转向。Blender 相机沿自身 −Z 看，局部 +Y 朝上。先用近、中、远且分布在画面四角的三维地标和对应像素验证，尽量跨越不同深度。只有共面点时限制高度和焦距，标明退化。多帧用上一帧位姿初始化，另留不参与定位的杆、桥和墙角。\u003c/li>\n\u003cli>\u003cstrong>定畸变链。\u003c/strong> 选择实拍去畸变后比理想相机，或在理想渲染上只做一次相机畸变。两边同像素尺寸、同裁切、同黑边口径。超广角边缘不能只靠改焦距。Laguna 在 B3 试镜头、B4 留出看直线，边缘偏差从约 16–26 px 到 0.8–2.4 px。可选镜头试验中的系数只适用于那台相机与那种模型，摄影版默认关闭这层。\u003c/li>\n\u003cli>\u003cstrong>定证据强弱。\u003c/strong> 给每个观测标近中远、可见性、像素误差、镜头平移和旋转修正量。Sonoma 的遥测位置到拟合相机改动中位约 1.85 m、P95 约 6.29 m。它包含摄像头偏置、定位和对时等多种差异。不能把调整量当作某个设备的测量误差。不要靠偷偷移动相机来通过验收，保留原轨迹与修正机位的切换。\u003c/li>\n\u003c/ol>\n\u003ch2 id=\"cycles-s2\">先给每次渲染一个任务\u003c/h2>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>要解决的问题\u003c/th>\n\u003cth>起步设置\u003c/th>\n\u003cth>看什么\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>布局、墙、路肩、建筑穿插\u003c/td>\n\u003ctd>640×360，Cycles 4 spp 或实体查看，固定机位，无景深无运动模糊\u003c/td>\n\u003ctd>轮廓、接地、可见距离和终点\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>选材和色温\u003c/td>\n\u003ctd>约 1056×594，12 spp，保留一次未降噪结果\u003c/td>\n\u003ctd>找主材质错误，不能据小图认定网纹消失\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>同光照验收\u003c/td>\n\u003ctd>1920×1080，固定 24 spp，关闭自适应，设同种子、降噪和反弹\u003c/td>\n\u003ctd>先比之前与之后，再比实拍\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>短动态\u003c/td>\n\u003ctd>Thunderhill 样例 1280×720、30 fps、8 spp、降噪、逐帧种子、快门 0.18 帧\u003c/td>\n\u003ctd>网格跳变、草闪、反射漂移和运动方向\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>正式输出\u003c/td>\n\u003ctd>在最难区域裁出原尺寸样块，先以 24、48、96 spp 和不同种子试收敛\u003c/td>\n\u003ctd>达到项目容许的噪声和动态稳定性再定全片设置\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003cp>spp 指每像素采样数。开\u003ca href=\"https://docs.blender.org/manual/en/5.3/render/cycles/render_settings/sampling.html\" rel=\"noopener noreferrer\" target=\"_blank\">自适应采样\u003c/a>时要写明是上限，并留噪声阈值和实际耗时。上表包含不同项目阶段的起点。长镜头树网、高反玻璃与薄影可能需要更高采样。测试记录用 \u003ca download=\"renders.zh-CN.csv\" href=\"assets/templates/renders.zh-CN.csv\">renders.csv\u003c/a>。需要保留地面细节时，最好同时保存线性浮点 OpenEXR 与带显示变换的无损 PNG。法线、深度和遮罩保留数据用途，不套显示曲线。\u003c/p>\n\u003cp>\u003cstrong>可复用的第一张试片。\u003c/strong> 在 Render Properties 选 Cycles，同一物体和世界各保留一版。先用总反弹 4、漫反射 2、光泽 2、透射 4 作开局。树叶和多层网片另测透明反弹，逐步提高到后景不再变暗。先关钳制判断噪声来源，启用后检查太阳倒影和车漆有没有被压掉。Render Layers 同时保留 Combined、去噪前颜色、Denoising Albedo/Normal、Mist、Z、必要的材质遮罩。相同设备和降噪器下做比较。反弹与测试通道是练习建议，不能代替保存项目真实设置。\u003c/p>\n\u003cp>\u003cstrong>显示管理。\u003c/strong> 用同一 \u003ca href=\"https://docs.blender.org/manual/en/4.5/render/color_management.html\" rel=\"noopener noreferrer\" target=\"_blank\">OpenColorIO 显示链\u003c/a>看两版。Base Color 按源色彩空间读，Normal、Roughness、Height 和权重读 Non-Color。先固定 AgX 和一个 Look，校正灰卡、白线和饱和红漆，再适配光照。Thunderhill 的晴天版是 AgX、Medium High Contrast、−0.432 EV。Laguna 一次日照试验基值 +0.957 EV、按朝向补测光。两者世界光不同。对已做色调映射的车载 JPEG 再套一次 AgX 会使对照失效。\u003c/p>\n\u003ch2 id=\"cycles-s3\">为什么 96 采样仍像游戏\u003c/h2>\n\u003cp>Laguna 的 24 个路面选区比较了最高 24 和 96 采样。每处先算显示亮度中位数，再取两版之差的绝对值。24 个差值的中位约为 \u003cstrong>0.43/255\u003c/strong>。它说明路面整体明暗问题不太可能靠增加采样修好，无法说明噪声和锯齿完全相同。调整材质、照明和成像后，这批调校视角对实拍的亮度中位数绝对差均值约从 29.00 降到 4.67，仍有两处退步。这组数据参加了调校，另找一圈或未调过的场景检验。\u003c/p>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>T8A，固定路面选区，8 位显示值\u003c/th>\n\u003cth style=\"text-align: right;\">中位数\u003c/th>\n\u003cth style=\"text-align: right;\">P90 − P10\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>实拍\u003c/td>\n\u003ctd style=\"text-align: right;\">116.78\u003c/td>\n\u003ctd style=\"text-align: right;\">15.28\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>第六版\u003c/td>\n\u003ctd style=\"text-align: right;\">116.91\u003c/td>\n\u003ctd style=\"text-align: right;\">28.63\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>第七版\u003c/td>\n\u003ctd style=\"text-align: right;\">113.77\u003c/td>\n\u003ctd style=\"text-align: right;\">20.86\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003cp>第六版几乎猜中了中间灰，深浅反差却太大。第七版减少积胶图过强的局部反差，暗纹更接近实拍，中间灰反而偏了几级。检查直方图之外要看空间分布。可再取 σ=2.5 px 和 7.5 px 的高斯模糊之差，切 16×16 px 小块，比较块内标准差的中位数。高频砂点少了、中频斑块仍大时，回查胶层和去重叠的投影权重。看\u003ca href=\"#asphalt\">柏油示例\u003c/a>复算另一组检查。\u003c/p>\n\u003ch2 id=\"cycles-s4\">镜头最后加，一层一层开\u003c/h2>\n\u003cul>\n\u003cli>\u003cstrong>运动模糊。\u003c/strong> \u003ca href=\"https://docs.blender.org/manual/en/latest/render/cycles/render_settings/motion_blur.html\" rel=\"noopener noreferrer\" target=\"_blank\">Cycles 的 Shutter 用帧作单位\u003c/a>。曝光秒数 = 快门值 ÷ 实际帧率。30 fps 的 0.18 约为 1/167 s。想试 1/640 s，30 fps 下输入 0.046875。看制动牌、草和轮圈方向。固定相机的车头不应和远景拖成同样长度。镜头和物体在快门覆盖的子帧要有可求值的运动。\u003c/li>\n\u003cli>\u003cstrong>锐度与风挡。\u003c/strong> 用同一显示画幅下相邻像素的灰度绝对差检查天桥文字。Laguna B3 实拍指标 0.874，动态未柔化 0.861，柔化后 0.724。原动态已接近实拍。先关额外模糊查锐度。需要轻微脏玻璃时让蒙版跟相机走，受光源入射角调制，绝不写回路面。\u003c/li>\n\u003cli>\u003cstrong>颗粒。\u003c/strong> 在线性画面、显示变换前，试 \u003ccode>Y = max(0, luminance)\u003c/code>，同色零均值随机量乘 \u003ccode>0.00197 × sqrt(Y) + 0.000105\u003c/code> 作一个可旁路的小实验，避免各通道独立彩色雪花。系数是一次镜头试验的量级。暗部、天空、边线各检查一块。静态对照固定种子，影片逐帧变化。先排除采样火花、去噪蜡感和错误的贴图频率。\u003c/li>\n\u003cli>\u003cstrong>内存。\u003c/strong> 用峰值和一小段实际运动测试。8192² 的单张 RGBA 半精度未压缩像素约占 512 MiB，含多级纹理、加速结构、几何与渲染缓冲时需求更高。先给近地、标牌和反射里占屏大的对象足够分辨率，再加远处实例。显存余量便于装更大的场景，采样时间和清晰度仍要用具体画面验证。\u003c/li>\n\u003c/ul>"],"review":["用离线看板审一圈","\n\u003cp>同一处路肩在远处像条线，到车前才看得出断面。把入弯、压肩、出弯各留一站，按行车顺序翻看，能分清路肩提前结束、相机横向错位和磨损太轻这三类问题。\u003c/p>\n\u003ch2 id=\"review-s1\">跟着六个站位试一次\u003c/h2>\n\u003cp>在解压后的技能根目录运行下列命令。只需要 Python 标准库。单文件手册可以直接在「图版」查看同组图片，生成整份看板需要解压包中的 \u003ccode>assets\u003c/code> 目录。\u003c/p>\n\u003cpre>\u003ccode class=\"language-sh\">python3 scripts/review_board.py --zh assets/review-demo.zh-CN.csv --out work/first-review.html\n\u003c/code>\u003c/pre>\n\u003cp>打开 \u003ccode>work/first-review.html\u003c/code>。选 Sonoma Long 的 F7907，先看实拍和新版中白线与黄肩的先后关系，再把左边改成旧版，比较两次建模。F9478 改看最靠近镜头的锥桶底座。选 Thunderhill E037，试试用 W 切换两种天气。六个站位跨三条赛道，演示了某些阶段没有图片时的处理。看板中的项目图仅随教程展示，保留\u003ca href=\"#notice\">署名页\u003c/a>，不要单独发布看板。\u003c/p>\n\u003ch2 id=\"review-s2\">生成一份私用对照页\u003c/h2>\n\u003cp>准备独立的审片目录，只放愿意嵌入看板的图片副本。将 \u003ca download=\"review.zh-CN.csv\" href=\"assets/templates/review.zh-CN.csv\">review.csv 模板\u003c/a> 复制成 \u003ccode>rows.csv\u003c/code>，在旁边建 \u003ccode>frames\u003c/code> 目录。模板里的文件名都是占位符。替换成已有静帧，没有的阶段清空该格，保留逗号。采用 UTF-8 编码。按 CSV 行序导航，每条路线内部的站号必须唯一。\u003c/p>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>列\u003c/th>\n\u003cth>填法\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>\u003ccode>station\u003c/code>、\u003ccode>title\u003c/code>\u003c/td>\n\u003ctd>必填。给同一处问题一个稳定编号，标题写明位置和观察点\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>time\u003c/code>\u003c/td>\n\u003ctd>可留空。填素材中的分秒或时分秒，例如 \u003ccode>04:17.095\u003c/code>。这是定位文本，工具不会自动同步\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>real\u003c/code>、\u003ccode>clay\u003c/code>、\u003ccode>old\u003c/code>、\u003ccode>new\u003c/code>\u003c/td>\n\u003ctd>依次为实拍、白模、旧版渲染、新版渲染。每行至少一格有图，路径相对 CSV 所在目录，例如 \u003ccode>frames/t4-new.webp\u003c/code>\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>note\u003c/code>\u003c/td>\n\u003ctd>本轮要验的判断、状态、未解决原因或复测方法。备注随 HTML 一起保存\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>route\u003c/code>\u003c/td>\n\u003ctd>可省略整列。用不同名字隔开旁通与完整布局，翻看时先选路线\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003cp>在放有 \u003ccode>scripts\u003c/code> 文件夹的技能根目录，使用 Python 3.10 或更高版本。下面假设工作表在当前目录，换目录时只需调整 CSV 和输出路径。无需安装依赖或启动服务。\u003c/p>\n\u003cpre>\u003ccode class=\"language-sh\">python3 scripts/review_board.py --zh rows.csv --out work/index.html\n\u003c/code>\u003c/pre>\n\u003cp>浏览器直接打开生成的 HTML。图片和交互脚本都在文件中，断网可用。换一轮就用新文件名，例如 \u003ccode>work/pass-02.html\u003c/code>。工具会创建缺少的输出目录，拒绝覆盖已有文件。填了文件名却找不到图时会指出行号和列名。\u003c/p>\n\u003ch2 id=\"review-s3\">现场怎么审\u003c/h2>\n\u003col>\n\u003cli>\u003cstrong>按路线通看。\u003c/strong> 顶部下拉框选路线，下方编号跳站。左右方向键逐站切换，Home 和 End 去首尾。焦点停在选择框或滑块上时，按 Tab 离开后再用方向键翻站。换站会尽量保留图对，缺图时重新选现有的两张。每次先读图签，只有一张时只显示这一张。\u003c/li>\n\u003cli>\u003cstrong>实拍与白模并排。\u003c/strong> 看弯心、墙角和地平线。三者一齐平移时，回查时刻和机位。只有近处白线偏离时，在前后站判断偏差是否跟着同一段实体走。实拍与模型的车道位置或畸变不同，先记录偏差，别硬拉齐。\u003c/li>\n\u003cli>\u003cstrong>旧版与新版拉帘。\u003c/strong> 两张图同机位、同裁切、同一曝光条件时，用 W 切换拉帘，拖动画面或下方滑块，X 交换左右，Esc 回到并排。宽高比不同会禁用拉帘。等比例的高低分辨率可比轮廓，不能据此判定材质精度。用原寸按钮查看各自的像素，必要时滚动查看局部。窄屏并排模式改为上下排列。\u003c/li>\n\u003cli>\u003cstrong>回到实拍与新版。\u003c/strong> 将结论写回 CSV 的 \u003ccode>note\u003c/code>，重新生成下一轮。页面只读，不会把审片结果写回磁盘。缺少实拍的站位只能说明版本差异，保留“待补证”状态。\u003c/li>\n\u003c/ol>\n\u003ch3>一条失败记录要能让下一位复现\u003c/h3>\n\u003cp>建议另存问题表，每项只跟踪一个问题。以下是示例写法。\u003c/p>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>站位与阶段\u003c/th>\n\u003cth>观察到的偏差\u003c/th>\n\u003cth>处理与复验\u003c/th>\n\u003cth>结论\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>S002，实拍对新版\u003c/td>\n\u003ctd>白线在画面右下突折，黄色路肩占进黑色行车面\u003c/td>\n\u003ctd>固定机位，查路肩内缘与白线的左右关系。改完复看前后各一站，再核对俯视网格\u003c/td>\n\u003ctd>退回几何\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>S003，白模对新版\u003c/td>\n\u003ctd>上色后坡顶外的树冠提前出现\u003c/td>\n\u003ctd>检查两版相机、树根标高与视距。补同期车载帧\u003c/td>\n\u003ctd>待补证\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>S004，旧版对新版\u003c/td>\n\u003ctd>墙角的暗斑在不相邻的两处重复\u003c/td>\n\u003ctd>单改污渍遮罩，检查重复位置和相邻帧，记录修订编号\u003c/td>\n\u003ctd>复验通过\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003ch2 id=\"review-s4\">文件边界与隐私\u003c/h2>\n\u003cul>\n\u003cli>CSV 最大 1 MiB，最多 240 站。单张压缩图不超过 12 MiB，按不同文件路径累计不超过 64 MiB，每张最多 3600 万像素、单边 16384 像素。内嵌编码会增加文件大小，手机内存有限时按赛段拆表。\u003c/li>\n\u003cli>使用常规的灰度或三通道 JPEG、非隔行 PNG、静态 WebP。图片路径使用斜杠，不能含上级目录、隐藏路径、绝对地址、软链接或硬链接。不要直接运行来历不明的 CSV。工具会检查容器结构和尺寸，未完整解码 JPEG 或 WebP，损坏的静帧可能到浏览器才报错。\u003c/li>\n\u003cli>先把方向烘进像素并转换为 sRGB。工具会剔除常见元数据和颜色配置，遇到需旋转的 EXIF 会要求重导。网页适合对照位置与外观，精确颜色要回到保留色彩管理的原图判断。\u003c/li>\n\u003cli>\u003cstrong>整份 HTML 含可提取的图片和文字。\u003c/strong> 即使没选中的图也在文件里。自动处理无法识别画面里的车牌、人脸、定位叠字、倒影或备注里的姓名。用自己有权处理的副本，分享前逐张核查可见内容、元数据与再分发范围。不要把私用看板、原片或工程放进公开仓库。\u003c/li>\n\u003c/ul>"],"audit":["改材质前后，检查道路与相机有没有移动","\n\u003cp>\u003ca download=\"audit_scene.py\" href=\"scripts/audit_scene.py\">audit_scene.py\u003c/a> 在独立的 Blender 后台进程中读取一个已保存的工程，切换到指定帧检查数据，写出一份新 JSON。它不修改磁盘上的工程，不保存场景，不渲染，也不自动找回素材。只对自己信任的文件运行。禁用自动脚本会影响依赖脚本的驱动器，不能代替隔离不可信文件。\u003c/p>\n\u003ch2 id=\"audit-s1\">先用虚构弯道验证\u003c/h2>\n\u003cp>完成\u003ca href=\"#workshop\">弯道练习\u003c/a>并保存 \u003ccode>work/v01/study.blend\u003c/code> 后，运行下面的命令。若从仓库首页的快速示例开始，把 \u003ccode>work/v01\u003c/code> 改为 \u003ccode>work/bend-v1\u003c/code>。路面名中间是实心圆点，两侧各有一个空格。\u003c/p>\n\u003cpre>\u003ccode class=\"language-sh\">blender -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 --python scripts/audit_scene.py -- --input work/v01/study.blend --out work/baseline.json --road \"01 • Road\" --camera Lab --evaluated --strict\n\u003c/code>\u003c/pre>\n\u003cp>将输出名改为 \u003ccode>work/recheck.json\u003c/code>，在命令结尾加 \u003ccode>--compare work/baseline.json\u003c/code>，用相同 Blender 版本再跑一次。未修改时应看到 \u003ccode>summary.errors\u003c/code> 和 \u003ccode>summary.changed_fields\u003c/code> 都是 0。再把相机抬高 5 cm，另存新场景并改用新输入文件、新报告文件，再和最初的基线比。此时严格模式应报告差异并返回非零退出码。打开报告看变更是否落在相机上。\u003c/p>\n\u003ch2 id=\"audit-s2\">给自己的赛道建立基线\u003c/h2>\n\u003cp>下面的命令在本技能根目录执行。把 \u003ccode>blender\u003c/code> 换成本机 Blender 可执行文件，把示例工程名和引号内的\u003cstrong>物体名\u003c/strong>换成自己的。用大纲视图中物体那一行的名称，别用它下面的网格数据名。输出目录要预先存在。\u003c/p>\n\u003cpre>\u003ccode class=\"language-sh\">blender --background --factory-startup --disable-autoexec --threads 2 \\\n  --python-exit-code 1 --python scripts/audit_scene.py -- \\\n  --input clay.blend --out baseline.json \\\n  --road \"Main Road\" --road \"Exit Kerb\" --camera \"Onboard\" \\\n  --frames 1 24 48 --evaluated --strict\n\u003c/code>\u003c/pre>\n\u003cp>打开 \u003ccode>baseline.json\u003c/code>，先处理 \u003ccode>summary.errors\u003c/code>，再逐项确认 \u003ccode>issues\u003c/code> 中的警告。基线里的 \u003ccode>changed\u003c/code> 为 \u003ccode>null\u003c/code>，表示尚未比较。保留已核准的白模文件。把它另存为新版本，改完材质再跑第二次。\u003c/p>\n\u003cpre>\u003ccode class=\"language-sh\">blender --background --factory-startup --disable-autoexec --threads 2 \\\n  --python-exit-code 1 --python scripts/audit_scene.py -- \\\n  --input shaded.blend --out checks.json --compare baseline.json \\\n  --road \"Main Road\" --road \"Exit Kerb\" --camera \"Onboard\" \\\n  --frames 1 24 48 --evaluated --strict\n\u003c/code>\u003c/pre>\n\u003cp>两个命令的物体顺序、帧号和 \u003ccode>--evaluated\u003c/code> 要一致。换一组文件名即可复查。脚本拒绝覆盖已有报告。带 \u003ccode>--strict\u003c/code> 时，出现错误或比较字段变化会先写报告再返回非零退出码，纯警告仍会通过。省略它时，成功写出报告即可正常退出，须自行检查结果。参数错误、场景加载失败等情形可能没有报告。\u003c/p>\n\u003cp>只想快速查缺图和当前相机时，保留第一条命令到 \u003ccode>--out baseline.json\u003c/code> 即可，去掉末尾续行符。默认取保存时所在的整数帧。省略 \u003ccode>--camera\u003c/code> 时取该帧的场景相机，显式指定时只核对列出的相机，可以重复指定。省略 \u003ccode>--road\u003c/code> 会提示 \u003ccode>no_road_selected\u003c/code>，此时没有验证任何道路。只检查活动场景中的指定网格物体与相机，重名、不在当前视图层或类型不对要先处理。\u003c/p>\n\u003ch2 id=\"audit-s3\">根据字段找问题\u003c/h2>\n\u003cp>\u003ccode>changed\u003c/code> 为 \u003ccode>[]\u003c/code> 表示选中的比较字段相同。比如 \u003ccode>frames/24/road_2/world\u003c/code> 指第 24 帧、第二个 \u003ccode>--road\u003c/code> 的世界变换。以下结果分别处理。\u003c/p>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>变化位置\u003c/th>\n\u003cth>先检查\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>\u003ccode>road_1/world\u003c/code>\u003c/td>\n\u003ctd>物体位置、旋转、缩放、父级与约束\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>road_1/source/local_xyz\u003c/code>\u003c/td>\n\u003ctd>原始网格的局部顶点坐标和顶点顺序\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>road_1/source/topology\u003c/code>\u003c/td>\n\u003ctd>边的端点、面连接、绕序或索引重排，结合顶点数与面数看\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>只在 \u003ccode>road_1/viewport\u003c/code> 中变化\u003c/td>\n\u003ctd>视口求值后的网格发生变化，查修改器、形态键与几何节点。需两次都加 \u003ccode>--evaluated\u003c/code>\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>camera_1/world\u003c/code>、\u003ccode>lens_mm\u003c/code>、\u003ccode>sensor\u003c/code>、\u003ccode>shift\u003c/code>、\u003ccode>focus\u003c/code>\u003c/td>\n\u003ctd>相机姿态、焦距、传感器、移轴、调焦与光圈，另查 \u003ccode>focus_target\u003c/code>\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>image\u003c/code>、\u003ccode>border\u003c/code>、\u003ccode>frame_rate\u003c/code>、\u003ccode>shutter\u003c/code>\u003c/td>\n\u003ctd>输出画幅、裁切、帧率和快门。半分辨率白模与全尺寸成片在这里出现差异属预期\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>id\u003c/code>、\u003ccode>scene_id\u003c/code>、\u003ccode>meters_per_unit\u003c/code>\u003c/td>\n\u003ctd>物体或场景改名、指定顺序改变、场景单位比例改变\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003ch2 id=\"audit-s4\">逐项检查贴图和外链\u003c/h2>\n\u003cul>\n\u003cli>\u003ccode>resources.inventory\u003c/code> 标出已打包、相对工程引用和其他外部引用。外部引用存在也要随工程一起迁移，或改成可移植的路径。\u003ccode>missing_file\u003c/code>、\u003ccode>missing_reference\u003c/code> 和 \u003ccode>missing_tile\u003c/code> 指向缺文件、无效引用或缺失的 UDIM 块。工具检查已登记的外链库、图像、字体、影片、声音、体积和缓存文件。序列、部分打包的图集会标记为未完整核实。\u003c/li>\n\u003cli>\u003ccode>check_data_color_space\u003c/code> 提醒检查高度、法线、粗糙度和金属度的颜色输出是否按数据读取。\u003ccode>image_direct_to_normal\u003c/code> 提醒图像直接进了法线插口。一般先把切线法线图设为 Non-Color，经 Normal Map 接 Normal。高度图接 Bump 的 Height。细节见\u003ca href=\"#vehicle\">车辆与赛道\u003c/a>。\u003c/li>\n\u003cli>报告用从零开始的索引定位，不写名称和路径。若 \u003ccode>collection\u003c/code> 为 \u003ccode>materials\u003c/code>、\u003ccode>index\u003c/code> 为 3、\u003ccode>node_index\u003c/code> 为 7，可在同一份未改动工程的 Blender Python 控制台查看 \u003ccode>bpy.data.materials[3].node_tree.nodes[7].name\u003c/code>。若为 \u003ccode>images\u003c/code> 的第 0 项，用 \u003ccode>bpy.data.images[0].name\u003c/code>。着色节点组直接用 \u003ccode>bpy.data.node_groups[i].nodes[j]\u003c/code>。不要把控制台日志随报告公开，Blender 自身可能打印本机路径。\u003c/li>\n\u003c/ul>\n\u003ch2 id=\"audit-s5\">哪些情况仍要看图\u003c/h2>\n\u003cp>这项检查对坐标和矩阵作精确摘要。重排顶点、微小浮点差、不同 Blender 版本或不同求值条件都可能触发变化。使用相同版本复测，先看变化字段，再判断实际影响。报告对资源和着色器做当次检查，不会逐个比对贴图内容、UV、自定义法线、材质、灯光或合成结果。\u003c/p>\n\u003cp>检查覆盖已载入的数据块，连未使用材质也可能报警。节点检查只追踪图像直接接线及转接点，无法判断经通道拆分、数学节点或跨组传递的语义。刻意用彩照驱动粗糙度时需人工判断。文件存在不代表可解码，序列缺帧、外链库内部缺项和自定义插件依赖还需另查。\u003c/p>\n\u003cp>相机默认检查常用投影参数，不复现镜头畸变、骨骼对焦或完整快门曲线。视口网格不覆盖渲染专用细分、材质置换和未实现的实例。抽帧通过也可能漏掉两帧之间的穿插。最后仍需在同机位对看白模和彩色图，连续播放压肩、坡顶与高速过弯片段。\u003c/p>\n\u003ch2 id=\"audit-s6\">驱动器另核\u003c/h2>\n\u003cp>报告的 \u003ccode>drivers.status\u003c/code> 固定为 \u003ccode>unverified\u003c/code>。\u003ccode>curves_scanned\u003c/code> 统计常见数据块的驱动曲线，\u003ccode>flagged_invalid\u003c/code> 和 \u003ccode>autoexec_blocked\u003c/code> 仅记录 Blender 当前报告的无效与脚本阻止信号。没有警告也不能证明每个依赖都正常。两版都缺同一驱动器时，静态摘要仍可能相等。\u003c/p>\n\u003cp>另在经过审查和信任的工作环境打开工程副本。选方向改变、轮胎受压、焦距变化的三个时刻，对照原工程的转角、接地点和画面边界。检查 Drivers 编辑器与缺失依赖，记录实际验证的对象和帧。未验证的动态结果单列，勿为排除警告直接启用陌生文件的脚本。\u003c/p>"],"release":["在另一台机器上也能把这张图做出来","\n\u003cp>交付前准备三种彼此独立的内容。一种是本地制作工程，一种是给车主看的私用对照，一种是给公众的工作方法。三者的文件边界不同。先另存，不在正在渲染的文件上做资源清理。\u003c/p>\n\u003ch2 id=\"release-s1\">本地工程交接\u003c/h2>\n\u003col>\n\u003cli>\u003cstrong>保留基准。\u003c/strong> 用连续的版本号或日期标记变更。在同一目录层级保持独立的模型、纹理、贴花、缓存和输出。命名要能区分赛道、布局、资料年、修订和天气。实拍相机锁定，另建一台可以飞行检查的相机。校验前和校验后用同一套 \u003ca href=\"#audit\">audit_scene.py 参数\u003c/a>。\u003c/li>\n\u003cli>\u003cstrong>记录能重现差异的信息。\u003c/strong> 版本清单写 Blender 版本、单位、坐标和高程基准、布局分岔、方向、路线原点、相机适配、渲染设备、采样上限与自适应、降噪方式、快门、Look、曝光、纹理版号、时间映射、估计区段和复测图。不把确定值和推断混在一列。相机导航、正射定位、车主反馈使用同一个站号。\u003c/li>\n\u003cli>\u003cstrong>使依赖可迁移。\u003c/strong> 能打包的资源用 File → External Data → Pack Resources，另存一次。把未打包的文件按相对路径复制，逐项查找链接库、UDIM、序列、字体、脚本、几何缓存、驱动器与外部颜色管理。检查\u003ca href=\"https://docs.blender.org/manual/en/3.6/files/blend/packed_data.html\" rel=\"noopener noreferrer\" target=\"_blank\">资源打包的范围\u003c/a>，不要只凭打包图标判断。把可交付副本复制到原素材挂载点不可用的环境中复开，原目录保持不动。\u003c/li>\n\u003cli>\u003cstrong>复开再抽验。\u003c/strong> 重新检查近地面、带桥与围网的逆光、带车辆反射的外拍、全景各一张，以及最容易闪的连续十几帧。核对相机路径、草根、胶痕方向、白线收尖、贴图缺失、异常洋红、视口与渲染可见性。报告失败与漏检范围，记录新的验收版本。只在新机器上选本机渲染设备。\u003c/li>\n\u003cli>\u003cstrong>给读者可以使用的导航。\u003c/strong> 打开文件先显示一处能辨识的驾驶位。留一台固定正交相机，标出分岔、里程和局部坐标方向。写清默认天气、视口里为省内存隐藏的草木和试渲染步骤。另交\u003ca href=\"#review\">私用对照页\u003c/a>，避免每次反馈都得下载整场工程。\u003c/li>\n\u003c/ol>\n\u003ch2 id=\"release-s2\">把复核变成可判断的记录\u003c/h2>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>情况\u003c/th>\n\u003cth>证据与复核\u003c/th>\n\u003cth>什么时候停止\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>远山整体偏左\u003c/td>\n\u003ctd>同画幅检查两处固定建筑、横滚和主点，再隐藏树看裸地形\u003c/td>\n\u003ctd>独立视角里的固定点和山脊同时成立\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>齿肩像平贴纸\u003c/td>\n\u003ctd>关闭所有纹理，贴地横看，采样实际顶点相对支承面的高度\u003c/td>\n\u003ctd>斜光下可数齿，俯视没有切掉白线\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>积胶大而脏\u003c/td>\n\u003ctd>固定曝光和输出尺寸，比较中位数、分位跨度和不同尺度残差\u003c/td>\n\u003ctd>连续帧位置稳定，未把前车或阴影烘入\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>一加细草就闪\u003c/td>\n\u003ctd>关闭时变种子与运动模糊各试一次，检查像素尺寸、背光与切换距离\u003c/td>\n\u003ctd>固定与移动镜头都稳定，近草有根，远坡有层次\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>栏杆能看到但车漆没反射\u003c/td>\n\u003ctd>从车身取样点往反射方向检查被剔除的物件和可见性\u003c/td>\n\u003ctd>移动镜头高光能自然通过板件，无凭空消失\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>到另一台机器变粉或变色\u003c/td>\n\u003ctd>核对缺失依赖、非颜色数据、显示转换和灯光路径\u003c/td>\n\u003ctd>新进程复开抽渲与已核对基准一致，差异可解释\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003ch2 id=\"release-s3\">开源前单独建干净目录\u003c/h2>\n\u003cp>只拣获准发布的教程、通用代码、合成样例、空白或虚构数据表、必要的二维图版。使用\u003ca download=\"sources.zh-CN.csv\" href=\"assets/templates/sources.zh-CN.csv\">来源登记表\u003c/a>逐项筛查，保留原许可、修改说明和署名链接。只允许观察的底模、牌匾照片和私用贴花不能因为贴在工程里就自动进入开源包。未取得案例图公开范围的项目，用自己的演示图替换，并同步更正网页、脚本和说明。\u003c/p>\n\u003cul>\n\u003cli>不把整个项目根目录或版本库历史打包。排除模型及备份、可还原几何的数表、GIS 数据、原始遥测、私用工程缩略图、控制点、点云、视频、全尺寸照片、未公开纹理、缓存、日志与符号链接。\u003c/li>\n\u003cli>检查图像 EXIF、XMP、ICC、注释、缩略图，以及画面内车牌、人脸、家庭地址、玻璃倒影、设备序号、定位和计时叠字。导出为有权分享的二维图，复开肉眼检查。去元数据无法抹掉可见信息。网页、演示文档和 ZIP 内再扫一次内嵌资源。\u003c/li>\n\u003cli>先列白名单再打包。核对文件名和哈希，把压缩包解到一个空目录，断开一切私用依赖后再试首页、图例、模板和命令。技能名与文件夹名一致，\u003ccode>SKILL.md\u003c/code> 在第一层。审片用的自包含网页可能藏着整圈私人截图，不能作为公开版默认附件。\u003c/li>\n\u003cli>许可证在源码、配图和独立网页分别保留。使用本包时参阅\u003ca href=\"#notice\">署名及配图范围\u003c/a>。新项目自己决定原创部分的署名与授权，不能替第三方重新授权。仓库可见性、推送地址和实际发布由项目拥有者确认。\u003c/li>\n\u003c/ul>\n\u003ch2 id=\"release-s4\">维护这套 Skill\u003c/h2>\n\u003cp>用技能的练习副本运行以下命令。后两条在该副本下生成和检查 \u003ccode>work/smoke\u003c/code>，打包时另用一份干净目录。可选图像依赖和 FFmpeg 缺失时部分测试会跳过，发布前读摘要。\u003ccode>tools/check_lab.py\u003c/code> 只验证本包默认参数产生的虚构弯道。自己的工程请改用审计脚本。\u003c/p>\n\u003cpre>\u003ccode class=\"language-sh\">python3 -B -m unittest discover -s tests\nblender -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 --python scripts/corner_lab.py -- --out-dir work/smoke --no-render --save\nblender -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 --python tools/check_lab.py -- work/smoke\n\u003c/code>\u003c/pre>\n\u003cp>编辑教程时以 Markdown 为准，更新图版需要重做来源审查。维护者可用 \u003ca download=\"build_guide.py\" href=\"tools/build_guide.py\">build_guide.py\u003c/a> 从这些章节重建网页，再用 \u003ca download=\"pack.py\" href=\"tools/pack.py\">pack.py\u003c/a> 核对发布内容。命令及依赖见\u003ca href=\"#readme\">仓库说明\u003c/a>。\u003c/p>\n\u003col>\n\u003cli>将准备发布的文件按 \u003ccode>tools/release_files.py\u003c/code> 的 \u003ccode>FILES\u003c/code> 列表复制到干净目录。不要带练习输出、个人配置或私用图。排除规则只能辅助，额外目录即使被 Git 忽略也可能令检查失败。不要为了通过检查删除唯一的工作副本。\u003c/li>\n\u003cli>如果更换了图，先人工核对图中隐私、署名、授权和可展示范围。只对确实审核过的文件更新 \u003ccode>tools/plates.sha256\u003c/code> 里的相应行。例如用 \u003ccode>shasum -a 256 assets/lab/wide.webp\u003c/code> 核对一张图。新增或删除图时同时维护清单、替代文字、图版分组、数量与授权页。摘要值只能判断文件是否变过，无法替你确认展示权。\u003c/li>\n\u003cli>从干净目录重建网页。执行 \u003ccode>python3 -B tools/pack.py check --standalone ../build-blender-circuit.html\u003c/code>，同时检查目录版与独立单页。打包后解压到空目录，运行单元测试、默认弯道和示例审片板。断网打开独立页和目录页，尝试搜一个弯号、拉动对比线、下载一份模板。\u003c/li>\n\u003c/ol>"],"notice":["来源、署名与案例图使用范围","\n\u003cp>工作流、文字、原创脚本、界面与案例制作 © 2026 \u003cstrong>Tailai Lihe\u003c/strong>。版本 1.0。\u003c/p>\n\u003ch2 id=\"notice-s1\">随教程展示时的署名\u003c/h2>\n\u003cblockquote>\n\u003cp>Tailai Lihe《Blender 赛道精细建模》 · build-blender-circuit。赛道复建、159 号 Supra 案例、车载与渲染图 © Tailai Lihe。案例图仅随教程展示和分发。车辆底模由 Rtag63 / 3dmodels.cars 提供，CC BY 4.0。场景和地理资料的作者、许可及修改说明见本页。\u003c/p>\n\u003c/blockquote>\n\u003ch2 id=\"notice-s2\">两类许可\u003c/h2>\n\u003cul>\n\u003cli>\u003cstrong>代码、教程与通用实验\u003c/strong>。原创技能说明、脚本、文字、网页界面、表格模板和 \u003ccode>assets/lab/\u003c/code> 的虚构弯道插图按 \u003ca href=\"#license\">MIT\u003c/a> 发布。分发副本或实质部分时须保留 Tailai Lihe 的版权及完整许可声明。\u003c/li>\n\u003cli>\u003cstrong>案例图\u003c/strong>。\u003ccode>assets/case/\u003c/code> 中 48 张图片及其在 README、图文手册、单文件版和其他文档中的副本不在上述 MIT 授权内。仅许可随本教程展示，以及为此随教程一并分发。展示时在图旁或清晰可达的署名页注明 \u003cstrong>Tailai Lihe\u003c/strong>，保留本页相关来源、改动说明与链接。未另行授权独立转载、拆图用于其他项目、另作素材包或其他用途。需要独立使用时请另获许可。\u003c/li>\n\u003cli>以上图片条件只适用于 Tailai Lihe 有权许可的新增创作。第三方作品、数据、商标和活动标识继续适用各自权利和许可。本说明不限制其他权利人已授予的权利，也不代表任何品牌、赛事或赛道为本教程背书。\u003c/li>\n\u003cli>公开的是方法与工具。包中没有车辆或赛道模型、原始车载、完整原照、比赛遥测、真实路线或控制点文件、提取的游戏资产、贴图包、点云、HDRI 或工程缓存。演示脚本在读者本地生成独立的虚构弯道。另行发布自己的项目时请逐项核对来源。\u003c/li>\n\u003c/ul>\n\u003ch2 id=\"notice-s3\">案例图索引\u003c/h2>\n\u003cp>文件名省略 \u003ccode>.webp\u003c/code>。只有 \u003ccode>yellow-ref\u003c/code>、\u003ccode>cones-ref\u003c/code> 是车载实拍截帧。其余 46 张是 Blender 项目不同阶段的二维渲染，含审查用白模、表面特写和正交或高位机位。部分画面裁切或等比缩小，图中旧版错误与临时布置均有教学用途。不要将图版当成当日驾驶指引或现状测绘图。\u003c/p>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>文件\u003c/th>\n\u003cth>项目与阶段\u003c/th>\n\u003cth>适合观察\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>\u003ccode>laguna-clay\u003c/code>、\u003ccode>laguna-color\u003c/code>\u003c/td>\n\u003ctd>Laguna，159 H1，F1853\u003c/td>\n\u003ctd>同机位迎面跟拍、轮下投影\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>hood-clay\u003c/code>、\u003ccode>hood-color\u003c/code>\u003c/td>\n\u003ctd>Laguna，159 H3，F1986\u003c/td>\n\u003ctd>机盖和坡顶的相对位置\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>contact-clay\u003c/code>、\u003ccode>contact-color\u003c/code>\u003c/td>\n\u003ctd>Laguna，159 H4，F2048\u003c/td>\n\u003ctd>高位看车轮与路肩\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>sonoma-clay\u003c/code>、\u003ccode>sonoma-color\u003c/code>\u003c/td>\n\u003ctd>Sonoma，159 A，F40\u003c/td>\n\u003ctd>侧前方追拍、银漆反射\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>sun-front\u003c/code>、\u003ccode>sun-side\u003c/code>、\u003ccode>sun-clean\u003c/code>\u003c/td>\n\u003ctd>Sonoma，159 F28，V25\u003c/td>\n\u003ctd>改光位后再关磨耗\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>air-old\u003c/code>、\u003ccode>air-new\u003c/code>\u003c/td>\n\u003ctd>Sonoma，159 E，F234，V32 与 V33\u003c/td>\n\u003ctd>散射和建筑同有变化。锥桶看另组\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>yellow-ref\u003c/code>、\u003ccode>yellow-old\u003c/code>、\u003ccode>yellow-new\u003c/code>、\u003ccode>yellow-low\u003c/code>\u003c/td>\n\u003ctd>Sonoma T5，前摄 F7907、修改前后和低视角\u003c/td>\n\u003ctd>黄肩、路缘基准与白线关系\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>cones-ref\u003c/code>、\u003ccode>cones-old\u003c/code>、\u003ccode>cones-new\u003c/code>\u003c/td>\n\u003ctd>Sonoma T11，前摄 F9478 和两次布置\u003c/td>\n\u003ctd>锥桶通道与底座越线\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>track-clay\u003c/code>、\u003ccode>track-old\u003c/code>、\u003ccode>track-new\u003c/code>\u003c/td>\n\u003ctd>Sonoma SO17\u003c/td>\n\u003ctd>白模、早期晴天与 Photo v08\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>hill-old\u003c/code>、\u003ccode>hill-new\u003c/code>、\u003ccode>island-old\u003c/code>、\u003ccode>island-new\u003c/code>\u003c/td>\n\u003ctd>Sonoma SO06、SO40\u003c/td>\n\u003ctd>丘陵与右岛的整体迭代\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>pit-old\u003c/code>、\u003ccode>pit-new\u003c/code>、\u003ccode>stand-old\u003c/code>、\u003ccode>stand-new\u003c/code>\u003c/td>\n\u003ctd>Sonoma SO03、SO39\u003c/td>\n\u003ctd>房檐、看台、山坡和树\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>teeth-laguna\u003c/code>、\u003ccode>teeth-sonoma\u003c/code>、\u003ccode>line-taper\u003c/code>\u003c/td>\n\u003ctd>Laguna T8A、Sonoma T10、Laguna T11\u003c/td>\n\u003ctd>低角度数齿、白带收尖\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>asphalt-old\u003c/code>、\u003ccode>asphalt-new\u003c/code>\u003c/td>\n\u003ctd>Laguna 16 号机位，裁去上缘 132 px\u003c/td>\n\u003ctd>无损 WebP，能复算测区\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>fork-wide\u003c/code>、\u003ccode>fork\u003c/code>、\u003ccode>crest\u003c/code>、\u003ccode>roadside\u003c/code>\u003c/td>\n\u003ctd>Thunderhill East A02、E018、E020、E052\u003c/td>\n\u003ctd>岔路、坡顶、桥下细节\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>ridge-before\u003c/code>、\u003ccode>ridge-after\u003c/code>\u003c/td>\n\u003ctd>Thunderhill E037，V03 与 V03b\u003c/td>\n\u003ctd>航片帮助辨别浅沟\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>ridge-grey\u003c/code>、\u003ccode>ridge-sun\u003c/code>\u003c/td>\n\u003ctd>Thunderhill E037，V03c\u003c/td>\n\u003ctd>同一地形的阴晴试光\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>grass-old\u003c/code>、\u003ccode>grass-new\u003c/code>\u003c/td>\n\u003ctd>Thunderhill E009，V03b 与 V03c\u003c/td>\n\u003ctd>返青与土痕\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ccode>surface-weather\u003c/code>、\u003ccode>surface-final\u003c/code>\u003c/td>\n\u003ctd>Thunderhill E017\u003c/td>\n\u003ctd>同一光照条件下换地面\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003cp>\u003ccode>assets/lab/\u003c/code> 的 \u003ccode>corner-clay\u003c/code>、\u003ccode>corner-color\u003c/code>、\u003ccode>tooth\u003c/code>、\u003ccode>multi\u003c/code>、\u003ccode>wide\u003c/code> 五图用本包 \u003ca download=\"corner_lab.py\" href=\"scripts/corner_lab.py\">corner_lab.py\u003c/a> 与 \u003ca download=\"circuit.py\" href=\"scripts/circuit.py\">circuit.py\u003c/a> 从公式生成。未使用案例模型、私有路线数据或外来贴图。\u003c/p>\n\u003ch2 id=\"notice-s4\">第三方资料与项目改动\u003c/h2>\n\u003cul>\n\u003cli>\u003cstrong>车辆\u003c/strong>。基础作品 \u003ca href=\"https://sketchfab.com/3d-models/toyota-gr-supra-86f609515557438e93bd3c6145ef99ca\" rel=\"noopener noreferrer\" target=\"_blank\">Toyota GR Supra\u003c/a> 的原始作者字段为 \u003ca href=\"https://sketchfab.com/Rtag63\" rel=\"noopener noreferrer\" target=\"_blank\">Rtag63\u003c/a>，作品页名为 \u003ca href=\"https://sketchfab.com/3dcarsmodels\" rel=\"noopener noreferrer\" target=\"_blank\">3dmodels.cars\u003c/a>，许可 \u003ca href=\"https://creativecommons.org/licenses/by/4.0/\" rel=\"noopener noreferrer\" target=\"_blank\">CC BY 4.0\u003c/a>。项目调整车身、车轮、内饰、空气动力学部件、涂装与绑定，制作镜头和渲染。这里没有转授底模。\u003c/li>\n\u003cli>\u003cstrong>赛道\u003c/strong>。参考资料包括 Bernd Schmidt 的 \u003ca href=\"https://www.overtake.gg/downloads/laguna-seca.10675/\" rel=\"noopener noreferrer\" target=\"_blank\">Laguna Seca 0.6\u003c/a>，原作及其适用改编部分沿用 \u003ca href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/\" rel=\"noopener noreferrer\" target=\"_blank\">CC BY-NC-SA 4.0\u003c/a>。本地工程做过配准、高程调整、分段替换、重新着色和标线重建。原说明另列 NightEye、Black Wagtail、heavyweight1413、Lilski、Mothers、Linolafett、Snoopy、Nyowa225、Nobby76、Rigel、agf81 等贡献，agf81 相关资料另见 \u003ca href=\"https://creativecommons.org/licenses/by/3.0/\" rel=\"noopener noreferrer\" target=\"_blank\">CC BY 3.0\u003c/a>。本教程以自行制作的路面和路肩局部解释方法。Sonoma 项目比对过 rt_sonoma v1.1 的候选布局，Thunderhill 项目比对过 Thunderhill Raceway Park 0.91 的分支。没有随教程提供这些第三方模型或其中的材质、地图、相机和标识文件。\u003c/li>\n\u003cli>\u003cstrong>地理\u003c/strong>。159 早期 Laguna 位置参考 © \u003ca href=\"https://www.openstreetmap.org/copyright\" rel=\"noopener noreferrer\" target=\"_blank\">OpenStreetMap contributors\u003c/a>，适用 \u003ca href=\"https://opendatacommons.org/licenses/odbl/1-0/\" rel=\"noopener noreferrer\" target=\"_blank\">ODbL 1.0\u003c/a>。数字高程及点云来自 \u003ca href=\"https://www.usgs.gov/3d-elevation-program\" rel=\"noopener noreferrer\" target=\"_blank\">USGS 3DEP\u003c/a>，航片来自 \u003ca href=\"https://www.usgs.gov/media/images/tnmcorps-naip-imagery-layer\" rel=\"noopener noreferrer\" target=\"_blank\">USDA NAIP\u003c/a>。资料经过投影、采样、分类、平滑和手动校正。部分远景与季相使用 \u003ca href=\"https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/S2L2A.html\" rel=\"noopener noreferrer\" target=\"_blank\">Sentinel-2 L2A\u003c/a>。Contains modified Copernicus Sentinel data 2025, 2026. \u003ca href=\"https://documentation.dataspace.copernicus.eu/FAQ.html\" rel=\"noopener noreferrer\" target=\"_blank\">数据使用说明\u003c/a>。\u003c/li>\n\u003cli>\u003cstrong>光照、植被与 PBR 参考\u003c/strong>。采用 \u003ca href=\"https://polyhaven.com/license\" rel=\"noopener noreferrer\" target=\"_blank\">Poly Haven 的 CC0 素材\u003c/a>，包括 \u003ca href=\"https://polyhaven.com/a/sunflowers_puresky\" rel=\"noopener noreferrer\" target=\"_blank\">Sunflowers Pure Sky\u003c/a>、\u003ca href=\"https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky\" rel=\"noopener noreferrer\" target=\"_blank\">Kloofendal 48d Partly Cloudy Pure Sky\u003c/a>、阴天环境、柏油、混凝土、裸土、树木和灌木。对材质节点、植株分布、颜色和照明作了修改。\u003c/li>\n\u003cli>\u003cstrong>学习材料\u003c/strong>。可核对 Blender 手册中的 \u003ca href=\"https://docs.blender.org/manual/en/latest/render/shader_nodes/shader/principled.html\" rel=\"noopener noreferrer\" target=\"_blank\">Principled BSDF\u003c/a>、\u003ca href=\"https://docs.blender.org/manual/en/5.2/render/shader_nodes/displacement/normal_map.html\" rel=\"noopener noreferrer\" target=\"_blank\">Normal Map\u003c/a>、\u003ca href=\"https://docs.blender.org/manual/en/4.5/render/color_management.html\" rel=\"noopener noreferrer\" target=\"_blank\">色彩管理\u003c/a>和\u003ca href=\"https://docs.blender.org/manual/en/latest/render/cycles/render_settings/motion_blur.html\" rel=\"noopener noreferrer\" target=\"_blank\">运动模糊\u003c/a>。项目地物取证还参考了 \u003ca href=\"https://www.thunderhill.com/track-info/track-maps\" rel=\"noopener noreferrer\" target=\"_blank\">Thunderhill 官方图\u003c/a>、\u003ca href=\"https://competitionmotorsport.com/blogs/news/competition-motorsport-allies-with-thunderhill-raceway-park\" rel=\"noopener noreferrer\" target=\"_blank\">现场天桥照片\u003c/a>与\u003ca href=\"https://www.speedsf.com/blog/2019/7/28/speedsf-challenge-may-31-2019-round5thunderhill5mile\" rel=\"noopener noreferrer\" target=\"_blank\">围场照片\u003c/a>。外部资料请到各自的原始页面查看。\u003c/li>\n\u003c/ul>\n\u003cp>文中位置、帧号与数值来自 Tailai Lihe 的项目制作与复核记录。原始工程保留在本地。能够在公开包独立复算的项目包括弯道和锥桶实验、平面配准演示、照片像素预算以及柏油图的亮点统计。其余数字用于说明方法和条件，不应声称已经从本包独立重跑整条赛道。\u003c/p>"],"readme":["Blender 赛道精细建模","\n\u003cp>\u003cstrong>从一圈车载到能复查的三维赛道\u003c/strong>　·　Tailai Lihe　·　简体中文　·　1.0\u003c/p>\n\u003cp>\u003ca href=\"#home\">离线图文手册\u003c/a>　\u003ca href=\"#skill\">Skill 入口\u003c/a>　\u003ca href=\"#workshop\">第一个弯\u003c/a>　\u003ca href=\"#notice\">署名与图版\u003c/a>　\u003ca href=\"#license\">MIT\u003c/a>\u003c/p>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"image:sonoma-color\">\u003c/div>\u003c/div>\n\u003cp>用 Laguna Seca、Sonoma Long 和 Thunderhill East Bypass 讲清楚怎么选布局、量道路、复原翻修后的地物，再用 159 号 GR Supra 检验轮胎接地、速度感和倒影。图为 Tailai Lihe 的 Blender 渲染，车辆原作署名与展示范围见\u003ca href=\"#notice\">图版说明\u003c/a>。\u003c/p>\n\u003ch2 id=\"readme-s1\">选一条开始\u003c/h2>\n\u003cul>\n\u003cli>\u003cstrong>先看效果。\u003c/strong> 下载解压，双击 \u003ccode>index.zh-CN.html\u003c/code>。拖动白模和彩色图的分界线，在 Sonoma 黄肩和锥桶处调出前摄实拍。工具页有 12 项可勾选的补拍清单、照片像素计算器、锯齿和越线断面实验。调好两张断面图后可下载练习用的 JSON，用 Blender 把它们建出来。无需联网。托管网站若只显示 HTML 源码，请在本机打开。第 7、8、10、11 章有可切换分支的节点接线图，分别演示柏油、草叶、世界环境与银漆。也可直接读以下 Markdown 章节。\u003c/li>\n\u003cli>\u003cstrong>直接交给 Codex。\u003c/strong> 按 \u003ca href=\"https://developers.openai.com/codex/skills/\" rel=\"noopener noreferrer\" target=\"_blank\">Skill 目录说明\u003c/a>把完整的 \u003ccode>build-blender-circuit\u003c/code> 放进 \u003ccode>~/.agents/skills/\u003c/code> 或本项目的 \u003ccode>.agents/skills/\u003c/code>，只放一处。复制解压后的技能文件夹即可，不用另装单页 HTML。已使用 \u003ccode>$CODEX_HOME/skills/\u003c/code> 的环境可沿用现有位置。确保第一层有 \u003ccode>build-blender-circuit/SKILL.md\u003c/code>。新会话中用下面的请求。\u003c/li>\n\u003cli>\u003cstrong>独立练习。\u003c/strong> 进技能根目录，用下方命令在新的 \u003ccode>work\u003c/code> 下试做虚构弯道。复制到自选工作目录时让命令中的脚本路径指向本包。没有专用 Blender 插件、车模或私有录像也能做。\u003c/li>\n\u003c/ul>\n\u003cpre>\u003ccode class=\"language-text\">用 $build-blender-circuit 复建我这段翻修后的赛道。\n先核对年份、布局、行驶方向和可用的底模，按车载标出还缺哪几张照片。\n先做一个有坡度和路肩的代表弯，交实拍、白模、同光照修前修后和横断面。\n保留原工程与摄像头，解释每个尺寸是测得的还是估计的。等我看完再扩到全圈。\n\u003c/code>\u003c/pre>\n\u003cpre>\u003ccode class=\"language-sh\">python3 scripts/circuit.py demo --out-dir work/bend\npython3 scripts/circuit.py check work/bend\nblender -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 --python scripts/corner_lab.py -- --source work/bend --out-dir work/bend-v1 --save\n\u003c/code>\u003c/pre>\n\u003cp>预期输出有 \u003ccode>clay.png\u003c/code>、\u003ccode>color.png\u003c/code>、\u003ccode>report.json\u003c/code> 和本地生成的 \u003ccode>study.blend\u003c/code>。如果没有 \u003ccode>blender\u003c/code> 命令，请换成可执行文件路径。只有可信的场景可用于工程检查。练习输出与真实工程分开保存。用\u003ca href=\"#audit\">工程审计\u003c/a>的第一条命令检查刚保存的场景。\u003c/p>\n\u003cdiv class=\"figures\">\u003cdiv class=\"examples\" data-plate=\"cut\">\u003c/div>\u003c/div>\n\u003cp>\u003cstrong>只想先试审片\u003c/strong>　从技能根目录运行 \u003ccode>python3 scripts/review_board.py --zh assets/review-demo.zh-CN.csv --out work/first-review.html\u003c/code>，用浏览器打开生成的页面。六个站位涵盖三条赛道。换成自己的图片请照\u003ca href=\"#review\">沿圈审片\u003c/a>操作。\u003c/p>\n\u003ch2 id=\"readme-s2\">按制作顺序查阅\u003c/h2>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>阶段\u003c/th>\n\u003cth>做完应该能回答的问题\u003c/th>\n\u003cth>对应章节\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>01　查证据\u003c/td>\n\u003ctd>走哪条分支，哪年重铺，远侧的牌有几像素\u003c/td>\n\u003ctd>\u003ca href=\"#route\">路线与公开底模\u003c/a> · \u003ca href=\"#capture\">照片与车载\u003c/a>\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>02　定坐标\u003c/td>\n\u003ctd>路缘能否回投航片，没有 GPS 时能否对齐画面\u003c/td>\n\u003ctd>\u003ca href=\"#registration\">米制配准\u003c/a> · \u003ca href=\"#pose\">相机定位\u003c/a>\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>03　做白模\u003c/td>\n\u003ctd>肩在白线哪侧，齿有多高，锥桶是否越线\u003c/td>\n\u003ctd>\u003ca href=\"#workshop\">练习工程\u003c/a> · \u003ca href=\"#curbs\">路肩与缓冲区\u003c/a>\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>04　做环境\u003c/td>\n\u003ctd>颗粒、胶痕、根部、山脊、看台和空气各缺什么\u003c/td>\n\u003ctd>\u003ca href=\"#asphalt\">柏油\u003c/a> · \u003ca href=\"#landscape\">山与草\u003c/a> · \u003ca href=\"#buildings\">建筑\u003c/a> · \u003ca href=\"#air\">天空与空气\u003c/a>\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>05　拍一段\u003c/td>\n\u003ctd>车漆反射到哪里，车胎贴地吗，多采样有用吗\u003c/td>\n\u003ctd>\u003ca href=\"#vehicle\">车辆\u003c/a> · \u003ca href=\"#cycles\">相机与成像\u003c/a>\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>06　逐站复查\u003c/td>\n\u003ctd>同一机位发生了什么，换台机器能否复现\u003c/td>\n\u003ctd>\u003ca href=\"#review\">审片板\u003c/a> · \u003ca href=\"#audit\">工程审计\u003c/a> · \u003ca href=\"#release\">交付与开源\u003c/a>\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003ch2 id=\"readme-s3\">工具依赖\u003c/h2>\n\u003cp>Python 脚本以 3.10+ 为目标，主测 Python 3.11、Blender 5.2.1 LTS。本包选入两张车载截帧。原始照片、整段录像和 GPS 数据均留在私用工程。路径中含空格时请加引号，输出文件和文件夹换用未使用过的名字。\u003c/p>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>入口\u003c/th>\n\u003cth>用途\u003c/th>\n\u003cth>附加依赖\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>\u003ca download=\"evidence.py\" href=\"scripts/evidence.py\">evidence.py\u003c/a>\u003c/td>\n\u003ctd>按显示时间取样、统计照片可用像素\u003c/td>\n\u003ctd>数字预算无依赖，读照片用 Pillow，本地视频用 FFmpeg\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ca download=\"fit_grid.py\" href=\"scripts/fit_grid.py\">fit_grid.py\u003c/a>\u003c/td>\n\u003ctd>水平配准、误差、正反变换\u003c/td>\n\u003ctd>标准库。真实地理投影另用 GIS\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ca download=\"solve_camera.py\" href=\"scripts/solve_camera.py\">solve_camera.py\u003c/a>\u003c/td>\n\u003ctd>已标定单帧相机的三维定位\u003c/td>\n\u003ctd>NumPy、OpenCV 4\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ca download=\"circuit.py\" href=\"scripts/circuit.py\">circuit.py\u003c/a>\u003c/td>\n\u003ctd>按点号接断面、建路肩和检查底座\u003c/td>\n\u003ctd>标准库\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ca download=\"corner_lab.py\" href=\"scripts/corner_lab.py\">corner_lab.py\u003c/a>\u003c/td>\n\u003ctd>生成可编辑的短弯和 Cycles 对照\u003c/td>\n\u003ctd>Blender 内置 Python\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ca download=\"road_check.py\" href=\"scripts/road_check.py\">road_check.py\u003c/a>\u003c/td>\n\u003ctd>复算公开图版的亮粒比例\u003c/td>\n\u003ctd>NumPy、OpenCV\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ca download=\"review_board.py\" href=\"scripts/review_board.py\">review_board.py\u003c/a>\u003c/td>\n\u003ctd>自己做一圈实拍、白模、旧版、新版的对照页\u003c/td>\n\u003ctd>标准库，浏览器查看\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>\u003ca download=\"audit_scene.py\" href=\"scripts/audit_scene.py\">audit_scene.py\u003c/a>\u003c/td>\n\u003ctd>对比保存过的道路、相机和资源\u003c/td>\n\u003ctd>Blender 内置 Python\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003cp>可选图像依赖可在虚拟环境安装 \u003ccode>python3 -m pip install Pillow numpy opencv-python-headless\u003c/code>。已有可用 \u003ccode>cv2\u003c/code> 时无需重复安装。FFmpeg 由本机单独提供，可在 \u003ccode>--ffmpeg\u003c/code> 指定位置。脚本不上传资料。将 \u003ca download=\"shots.zh-CN.csv\" href=\"assets/templates/shots.zh-CN.csv\">shots\u003c/a>、\u003ca download=\"sources.zh-CN.csv\" href=\"assets/templates/sources.zh-CN.csv\">sources\u003c/a>、\u003ca download=\"stations.zh-CN.csv\" href=\"assets/templates/stations.zh-CN.csv\">stations\u003c/a>、\u003ca download=\"sections_by_id.csv\" href=\"assets/templates/sections_by_id.csv\">sections_by_id\u003c/a>、\u003ca download=\"renders.zh-CN.csv\" href=\"assets/templates/renders.zh-CN.csv\">renders\u003c/a>、\u003ca download=\"issues.zh-CN.csv\" href=\"assets/templates/issues.zh-CN.csv\">issues\u003c/a> 和 \u003ca download=\"review.zh-CN.csv\" href=\"assets/templates/review.zh-CN.csv\">review\u003c/a> 模板复制到私用项目后再填。\u003c/p>\n\u003ch2 id=\"readme-s4\">维护与测试\u003c/h2>\n\u003cp>维护者可另装 \u003ccode>python3 -m pip install Markdown==3.7 beautifulsoup4==4.12.3 Pillow\u003c/code>。按\u003ca href=\"#release\">发布清单\u003c/a>检查后，在干净的目录运行。第一条命令重建 \u003ccode>index.html\u003c/code> 与 \u003ccode>index.zh-CN.html\u003c/code>，同时用 \u003ccode>--zh\u003c/code> 生成中文单文件版。去掉 \u003ccode>--zh\u003c/code> 可生成英文单文件版。可选的独立单页和 ZIP 使用全新输出文件名。不要直接打包你个人常用的技能目录。\u003c/p>\n\u003cpre>\u003ccode class=\"language-sh\">python3 -B tools/build_guide.py --zh --standalone ../build-blender-circuit.zh-CN.html\npython3 -B -m unittest discover -s tests\npython3 -B tools/pack.py check --standalone ../build-blender-circuit.zh-CN.html\npython3 -B tools/pack.py zip ../build-blender-circuit.zip --standalone ../build-blender-circuit.zh-CN.html\n\u003c/code>\u003c/pre>\n\u003ch2 id=\"readme-s5\">许可范围\u003c/h2>\n\u003cp>原创教程、脚本、界面、模板和虚构练习图采用 \u003ca href=\"#license\">MIT\u003c/a>。\u003cstrong>48 张项目图及内嵌副本仅随本教程展示与分发\u003c/strong>，使用时保留\u003ca href=\"#notice\">署名与第三方资料说明\u003c/a>。本包含 2 张实拍截帧、46 张项目渲染和 7 张通用练习渲染。没有车辆或赛道模型。本文的参数、精度与车辆接触测试用于画面制作和动画检查，不替代测绘、道路设计或实地驾驶判断。\u003c/p>"],"skill":["按实拍复建赛道","\n\u003cp>在用户要求的年份和布局下，做一条能从驾驶位辨认、能承载车辆、能从相邻视角查证的赛道。优先给出工作文件与检查图。用户只需要研究方案或局部修正时，缩到对应步骤。以本文件所在目录为技能根，下面的链接和命令均相对此目录。输出放到用户项目的新版本文件夹。\u003c/p>\n\u003ch2 id=\"skill-s1\">选择起点\u003c/h2>\n\u003cdiv class=\"tablebox\" tabindex=\"0\">\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>任务\u003c/th>\n\u003cth>先读\u003c/th>\n\u003cth>先给用户看的结果\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>只有赛道名、公开文件、视频或几张图\u003c/td>\n\u003ctd>\u003ca href=\"#route\">布局与底模\u003c/a> · \u003ca href=\"#capture\">取证\u003c/a>\u003c/td>\n\u003ctd>同期路线、分岔图、参考清单与缺口\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>有模型但位置或形状不对\u003c/td>\n\u003ctd>\u003ca href=\"#registration\">米制配准\u003c/a> · \u003ca href=\"#pose\">单帧相机\u003c/a> · \u003ca href=\"#curbs\">路肩\u003c/a>\u003c/td>\n\u003ctd>留出点误差、白模、横切和俯视\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>需要从零做出第一段\u003c/td>\n\u003ctd>\u003ca href=\"#workshop\">弯道实验\u003c/a>\u003c/td>\n\u003ctd>一个可复开的短弯、基准相机、两张检查图\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>画面像游戏\u003c/td>\n\u003ctd>\u003ca href=\"#asphalt\">柏油\u003c/a> · \u003ca href=\"#landscape\">地景\u003c/a> · \u003ca href=\"#buildings\">建筑\u003c/a> · \u003ca href=\"#air\">空气\u003c/a>\u003c/td>\n\u003ctd>最明显问题的同光照对照，优先近地和剪影\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>车、镜头、贴地、渲染\u003c/td>\n\u003ctd>\u003ca href=\"#vehicle\">车辆\u003c/a> · \u003ca href=\"#cycles\">相机与 Cycles\u003c/a>\u003c/td>\n\u003ctd>接触检查、反射与动态小样\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>交付、迭代、换机器\u003c/td>\n\u003ctd>\u003ca href=\"#review\">审片\u003c/a> · \u003ca href=\"#audit\">复开检查\u003c/a>\u003c/td>\n\u003ctd>可追溯的对照板、检查报告和复开说明\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\u003c/div>\n\u003cp>第一次只读与当前任务相关的章节。完整教学入口见 \u003ca href=\"#home\">图文手册\u003c/a>，开源范围见 \u003ca href=\"#notice\">署名与许可\u003c/a>。\u003c/p>\n\u003ch2 id=\"skill-s2\">一次生产循环\u003c/h2>\n\u003col>\n\u003cli>\u003cstrong>固定范围。\u003c/strong> 查本地工程、用户修正和现有素材。写明赛道、年份、布局、方向、季节、目标镜位、交付清晰度和要保留的对象。任何已有成品、遥测、已验收相机和原片都保留。另存带版本号的副本，独立输出目录，修改前留检查基线。多会话并行时禁止共用可写的贴图、缓存或渲染路径。\u003c/li>\n\u003cli>\u003cstrong>先查证据。\u003c/strong> 如需外部资料且用户允许，查官方布局与翻修时间、作者的原始模型页、同期车载和高分照片。核对下载、修改、发布各自条款。旧模型可作参考，能修改时另存修订。来历不清的网格、整张航片、未经许可的图片和标识留在参考区。把来源和用途填入 \u003ca download=\"sources.zh-CN.csv\" href=\"assets/templates/sources.zh-CN.csv\">sources.csv\u003c/a>。用\u003ca download=\"shots.zh-CN.csv\" href=\"assets/templates/shots.zh-CN.csv\">补拍表\u003c/a>划掉已有证据。发现具体缺口时，再一次性向用户索取能解决问题的近照、原片或拍摄资料。等待期间继续可独立完成的部分。\u003c/li>\n\u003cli>\u003cstrong>建立一圈索引。\u003c/strong> 以显示时间戳取样，先每 2–3 秒一站，在坡顶、分岔、制动牌、桥、路肩首尾和岛尖加密。匹配原片、俯视地物、机位和里程，用 \u003ca download=\"stations.zh-CN.csv\" href=\"assets/templates/stations.zh-CN.csv\">stations.csv\u003c/a> 登记。保留相邻帧和另一圈作检查。无遥测时可用相机重建和地物匹配，标注误差与未观测区，别编造 GPS、挡位或圈速。\u003c/li>\n\u003cli>\u003cstrong>锁定地理坐标。\u003c/strong> 先统一投影与高程基准，再平移到局部米制东、北、上。记录平面和高度正逆变换、留出点、时间偏移和天线到镜头的外参。校验方向、单位、道路宽度、坡顶和变坡。网格接缝、计时线、车辆行驶轨迹分别保存。没有基准时保持本地相对坐标，写明缺口。\u003c/li>\n\u003cli>\u003cstrong>做一个困难的代表弯。\u003c/strong> 选有明显坡度、两类路肩和远景参照的路段。先实际建主路横断面、路缘、线宽、缓冲区与坡形，再建环境。白模用实拍相机、侧低机位与俯视三查。检验每一段的齿距、横坡、锥桶底座、墙内外、净空、轮胎与地面。先排除机位或时间误差再挪几何。错在一处时只修该段。\u003c/li>\n\u003cli>\u003cstrong>逐层加材质。\u003c/strong> 在目标构图估算每物体需要的纹素。底色、粗糙度、切线法线、高度和带置信度的磨耗分开。只把可重复出现且贴地的相对信号投回网格。给山区分前后坡、树高、土草和季节。检查玻璃退距、桥底、边缘接触阴影、太阳方向和车漆反射。保留可关掉的天气、镜头和颗粒层。\u003c/li>\n\u003cli>\u003cstrong>比较再推广。\u003c/strong> 保留同机位白模、旧版和新版。先对实拍查形状，用同一灯光、相机、分辨率、曝光、随机种子和降噪比较单项改动。再切目标天气，看另一弯和短动画。用 \u003ca download=\"issues.zh-CN.csv\" href=\"assets/templates/issues.zh-CN.csv\">issues.csv\u003c/a> 登记失败与修复。得到可重复的改进再复制到全圈或第二条赛道。复制检查方法，每条赛道的坡形、路肩、季相和贴花另取证。若用户要求先审一段，交到此处等待审定。\u003c/li>\n\u003cli>\u003cstrong>复开交付。\u003c/strong> 新进程读保存后的文件，检查道路、坐标、相机、缺图、驱动与外链。输出复查用低成本全圈板、少量全分辨率图、实际采样设置、版本差异和未证实清单。明确区分实拍、渲染、估算和演示。未跑过的项目不写成通过。需要公开时依 \u003ca href=\"#release\">发布清单\u003c/a> 单独整理，默认不附用户模型、原片、坐标、遥测或工程缓存。\u003c/li>\n\u003c/ol>\n\u003ch2 id=\"skill-s3\">随附工具\u003c/h2>\n\u003cul>\n\u003cli>\u003ccode>scripts/evidence.py\u003c/code> 整理本地车载的显示时间轴和取样图，估算照片像素预算。\u003c/li>\n\u003cli>\u003ccode>scripts/fit_grid.py\u003c/code> 做平面相似变换和独立留出点检查。地理投影另做。\u003c/li>\n\u003cli>\u003ccode>scripts/solve_camera.py\u003c/code> 利用已知内参和测量地标反求无遥测画面的机位。\u003c/li>\n\u003cli>\u003ccode>scripts/circuit.py\u003c/code> 和 \u003ccode>scripts/corner_lab.py\u003c/code> 把局部米制断面表转为短弯，检验锥桶足迹，用 Blender 生成白模和材质图。\u003c/li>\n\u003cli>\u003ccode>scripts/road_check.py\u003c/code> 复算同一块柏油的亮点占比与灰度分位数。\u003c/li>\n\u003cli>\u003ccode>scripts/review_board.py\u003c/code> 制作仅含选定图片的离线审片页。\u003c/li>\n\u003cli>\u003ccode>scripts/audit_scene.py\u003c/code> 在单独进程检查可信工程，无需覆盖原文件。\u003c/li>\n\u003c/ul>\n\u003cp>教学样例可在空工作区运行。用户目标是真实赛道时，使用实际站点、当期证据和对应机位。练习弯道、本页图例以及复核数据都不具备工程设计、驾驶安全或测绘认证用途。\u003c/p>"]},"plates":[{"id":"chase","page":"vehicle","place":"Sonoma","title":"159 号车的侧向跟拍","ref":"A · F0040","mode":"wipe","hint":"同一机位，看车门号码、轮圈与看台的拖影。光泽面映出了路旁的地面。","frames":[["sonoma-clay","白模"],["sonoma-color","Cycles 渲染"]]},{"id":"yellow","page":"curbs","place":"Sonoma","title":"黄肩在哪一侧","ref":"T5 · F7907","mode":"row","hint":"先沿白线往远处看。黄肩在草侧起坡，右路缘是量取约 100 mm 峰高的基准。","frames":[["yellow-ref","前摄实拍"],["yellow-old","修前模型"],["yellow-new","修后模型"]]},{"id":"straight","page":"vehicle","place":"Laguna Seca","title":"车头的银漆和轮下窄影","ref":"H1 · F1853","mode":"wipe","hint":"对齐前铲、轮胎和长影。白模分辨率较低，适合对轮廓和机位。","frames":[["laguna-clay","白模"],["laguna-color","Cycles 渲染"]]},{"id":"valley","page":"air","place":"Thunderhill","title":"同一坡顶，两种天气","ref":"T9 · E037","mode":"wipe","hint":"同一套几何与相机。切换整套天空和照明，看红杆、树下暗部与远山。","frames":[["ridge-grey","阴天渲染"],["ridge-sun","晴天渲染"]]},{"id":"cones","page":"curbs","place":"Sonoma","title":"车没碰到，底座也可能越线","ref":"T11 · F9478","mode":"row","hint":"对照左墙旁的导线与锥桶底座。轨迹离开锥桶并不能证明它们都在主路以外。","frames":[["cones-ref","前摄实拍"],["cones-old","修前模型"],["cones-new","修后模型"]]},{"id":"texture","page":"asphalt","place":"Laguna Seca","title":"去掉柏油上的碎白点","ref":"CAM 16","mode":"wipe","hint":"两张均为渲染。看胶痕的走向和亮颗粒的密度，旧材质和输出处理都发生过变化。","frames":[["asphalt-old","旧版渲染"],["asphalt-new","重铺外观"]]},{"id":"paint","page":"vehicle","place":"Sonoma","title":"转太阳，还是改车漆","ref":"V25 · F0028","mode":"row","hint":"先动光照和相关遮挡，再单独关磨耗。对照车标下方与门板的亮度变化。","frames":[["sun-front","A · 正面光"],["sun-side","B · 改侧光"],["sun-clean","C · 关磨耗"]]},{"id":"cut","page":"workshop","place":"虚构弯道","title":"上色前能不能数出齿","ref":"11 M · R","mode":"wipe","hint":"这一段可以直接生成。换成每格五齿，观察白模阴影与漆块数的关系。","frames":[["corner-clay","练习白模"],["corner-color","着色版"]]},{"id":"overview","page":"route","place":"Thunderhill","title":"认清 T5 的两条支路","ref":"EAST BYPASS","mode":"row","hint":"从斜俯视转回驾驶位。黄色锥桶分出了右支，越过左侧坡顶后谷底逐渐出现。","frames":[["fork-wide","A02 · 分流口"],["fork","E018 · 入弯"],["crest","E020 · 越顶"]]},{"id":"tier","page":"route","place":"Sonoma","title":"看台下的草带和刹车痕","ref":"T4 · SO17","mode":"row","hint":"白模保留边线。后两版的路肩、坡形、材质与光线均有调整。","frames":[["track-clay","结构白模"],["track-old","早期渲染"],["track-new","修订渲染"]]},{"id":"yellow-low","page":"curbs","place":"Sonoma","title":"换个高度量路缘","ref":"T5 · LOW","mode":"single","hint":"看起坡位置和高点。通过实际路缘 Z 复核齿高，不能只看正面颜色。","frames":[["yellow-low","低机位检查"]]},{"id":"teeth","page":"curbs","place":"跨场对照","title":"锯齿和漆块的关系","ref":"T8A · T10","mode":"row","hint":"两地的断面不同。Laguna 这段每格一齿，Sonoma 这段每格约五齿。","frames":[["teeth-laguna","Laguna · 弯心右侧"],["teeth-sonoma","Sonoma · 入弯左侧"]]},{"id":"narrow","page":"curbs","place":"Laguna Seca","title":"白线有多长，在哪里变窄","ref":"T11 · F8903","mode":"single","hint":"追踪最后一格红漆后的两条边，检查宽度是否真的在缩小。","frames":[["line-taper","白漆收束"]]},{"id":"repair","page":"asphalt","place":"Thunderhill","title":"只换道路表面","ref":"T4 · E017","mode":"wipe","hint":"天气和镜头相同，观察补铺边缘、封缝与高光是否跟着表面变化。","frames":[["surface-weather","旧地面，同光照"],["surface-final","新版地面"]]},{"id":"hill","page":"landscape","place":"Sonoma","title":"山脊和树群","ref":"T1 · SO06","mode":"wipe","hint":"先认鞍部和近坡遮挡，再看树群密度。两版的照明也有变化。","frames":[["hill-old","早期"],["hill-new","修订"]]},{"id":"extra","page":"landscape","place":"Thunderhill","title":"补航片带来多少变化","ref":"T9 · E037","mode":"wipe","hint":"对比红杆后的小沟和消失点两侧。这里改善的是地表细节，山脊高度基本不动。","frames":[["ridge-before","V03"],["ridge-after","V03b"]]},{"id":"island","page":"landscape","place":"Sonoma","title":"右岛的草、土和凸肩","ref":"T7 · SO40","mode":"wipe","hint":"草地和磨耗需要联动。核对压实带、土壤和路肩怎样相接。","frames":[["island-old","早期"],["island-new","修订"]]},{"id":"turf","page":"landscape","place":"Thunderhill","title":"把草压倒再露出土层","ref":"T2 · E009","mode":"wipe","hint":"看左边两道车辙、草高和边缘裸土，换季保留相同的坡形。","frames":[["grass-old","返青前"],["grass-new","当季与压痕"]]},{"id":"roof","page":"buildings","place":"Sonoma","title":"直道左边是一群建筑","ref":"T1 · SO03","mode":"wipe","hint":"沿着大檐口向后认第二栋楼，玻璃、百叶和雨棚需要分开。","frames":[["pit-old","旧建筑"],["pit-new","复建后"]]},{"id":"stand","page":"buildings","place":"Sonoma","title":"看台到哪儿结束","ref":"T7 · SO39","mode":"wipe","hint":"从左侧的看台终点找到岛尖，再看围墙、两列锥桶与草坡。","frames":[["stand-old","早期"],["stand-new","修订"]]},{"id":"mesh","page":"buildings","place":"Thunderhill","title":"桥下能不能看清背面","ref":"E052","mode":"single","hint":"检查牌面、护墙头、网片和桥下曝光。","frames":[["roadside","后直道 · 渲染"]]},{"id":"air","page":"air","place":"Sonoma","title":"雾怎么会离得越远越淡","ref":"E · F0234","mode":"wipe","hint":"观察车尾、车库和远坡的层次。此组同时修订了建筑，锥桶位置另看 T11。","frames":[["air-old","V32"],["air-new","V33"]]},{"id":"tyre","page":"vehicle","place":"Laguna Seca","title":"车轮刚压过内弯","ref":"H4 · F2048","mode":"wipe","hint":"看车辆落点和红白块。靠远景无法排除轮胎穿入，需要接触距离复测。","frames":[["contact-clay","高位白模"],["contact-color","高位渲染"]]},{"id":"hood","page":"cycles","place":"Laguna Seca","title":"机盖反射里的天空","ref":"H3 · F1986","mode":"wipe","hint":"两张均为模型。先看坡顶及机盖位置，再看栏杆边缘与运动方向。","frames":[["hood-clay","车载白模"],["hood-color","车载渲染"]]},{"id":"profile","page":"workshop","place":"虚构弯道","title":"低机位、数齿与俯视","ref":"LAB · 80 M","mode":"row","hint":"实验片段的三个视角。右侧短升长降，左侧一格五齿，上方看两段的起止。","frames":[["tooth","单齿"],["multi","密齿"],["wide","俯视与位置"]]},{"id":"backing","page":"workshop","place":"虚构弯道","title":"黄肩下方的黑缝","ref":"LAB · 37.2 M","mode":"wipe","hint":"放大看左上方的黄肩外缘。同一相机和灯光。底面沿 Z 轴进入支承面后，外缘的悬空黑缝消失。画幅右上方的空白处是练习切片边界。","frames":[["verge-open","固定底厚"],["verge-closed","沿竖直方向封边"]]}],"shots":[{"id":"01","subject":"同布局车载","views":"一圈连续原片，含分岔前后。保留原帧率和时间信息。","decision":"方向、分支及当期布置","priority":"先查","status":"待查"},{"id":"02","subject":"相机与车身","views":"固定机位安装照、镜头离地高度与左右偏移，注明视角和防抖。","decision":"画幅、光心和俯仰","priority":"先查","status":"待查"},{"id":"03","subject":"弯道首尾","views":"进弯、贴边、出弯，保留白线两侧。补一圈不同走线。","decision":"起点、收束与行车面","priority":"先查","status":"待查"},{"id":"04","subject":"路肩断面","views":"俯视与沿路低角度侧照，包含完整两格漆和已知长度。","decision":"齿数、横向高点和坡向","priority":"按需","status":"待查"},{"id":"05","subject":"铺装与积胶","views":"垂直漫射光近照、低角度侧光和带尺度中景各一张。","decision":"骨料、粗糙度和磨损","priority":"按需","status":"待查"},{"id":"06","subject":"桥楼与牌面","views":"正面拍全四角，加两侧斜照、檐下和墙脚。小字单独近摄。","decision":"校正透视与结构遮挡","priority":"按需","status":"待查"},{"id":"07","subject":"锥桶与护墙","views":"连续近帧看基座、标线和墙端。记录当日活动布局。","decision":"越界和固定物位置","priority":"按需","status":"待查"},{"id":"08","subject":"坡形与树群","views":"相近焦距从两站拍同一山脊，保留近处固定地标。","decision":"山脊、前坡与冠高","priority":"按需","status":"待查"},{"id":"09","subject":"草根与车辙","views":"同期拍坡脚到坡顶，再补叶片、被压倒的草与裸土。","decision":"季相、透光和轮迹","priority":"按需","status":"待查"},{"id":"10","subject":"天空与投影","views":"同一时段拍向阳和背光环境，保留直杆阴影和中性参照。","decision":"光向、云影及能见度","priority":"按需","status":"待查"},{"id":"11","subject":"车和反射","views":"同日全车侧照与车漆反射近景，保留胎面接地和画外环境。","decision":"车高、反光方向与接地","priority":"按需","status":"待查"},{"id":"12","subject":"独立复核","views":"另留相邻机位或不同光线的一圈，保留桥脚等固定点。","decision":"检验没参与建模的位置","priority":"先查","status":"待查"}],"files":{},"images":{"air-new":["assets/case/air-new.webp",1280,720,"新版车库和远坡逐层淡去，左侧窗框厚度可辨","case"],"air-old":["assets/case/air-old.webp",1280,720,"旧版车尾发灰，远处车库反而很实","case"],"asphalt-new":["assets/case/asphalt-new.webp",1920,948,"深色骨料之间保留微小反差，积胶弧线连续","case"],"asphalt-old":["assets/case/asphalt-old.webp",1920,948,"细碎亮点占据整块路面，胶痕难以分辨","case"],"cones-new":["assets/case/cones-new.webp",1440,810,"八只锥桶退回左墙旁的通道","case"],"cones-old":["assets/case/cones-old.webp",1440,810,"旧锥桶压在主路轮廓内","case"],"cones-ref":["assets/case/cones-ref.webp",1440,810,"沿分道白线观察锥桶底座，忽略机盖反光","case"],"contact-clay":["assets/case/contact-clay.webp",640,360,"拉古纳高位白模，车辆贴内弯","case"],"contact-color":["assets/case/contact-color.webp",1280,720,"同帧彩色，车辆压过路肩","case"],"corner-clay":["assets/lab/corner-clay.webp",1440,810,"练习弯道，白模沿光方向显出独立的短坡和长坡","lab"],"corner-color":["assets/lab/corner-color.webp",1440,810,"同一弯道的彩色路肩、白线与草带，远端是黄色凸脊","lab"],"crest":["assets/case/crest.webp",1440,810,"越过坡顶后驾驶位逐渐看到谷底","case"],"fork":["assets/case/fork.webp",1440,810,"前方柏油有胶痕，右支被黄色锥桶隔开","case"],"fork-wide":["assets/case/fork-wide.webp",1440,810,"俯视右边岔路，黄色锥桶沿分流口展开","case"],"grass-new":["assets/case/grass-new.webp",1440,810,"低草被压倒，车辙露出深色土壤","case"],"grass-old":["assets/case/grass-old.webp",1440,810,"左侧道路边缘原有的稀疏草毡","case"],"hill-new":["assets/case/hill-new.webp",1440,810,"新版本近坡有树簇遮挡、坡脚转折和阴影","case"],"hill-old":["assets/case/hill-old.webp",1440,810,"早期右侧坡地均匀发白，近山衔接偏软","case"],"hood-clay":["assets/case/hood-clay.webp",640,360,"车载白模里的机盖高度、坡顶和路肩","case"],"hood-color":["assets/case/hood-color.webp",1280,720,"车载渲染，机盖有天光反射，护墙沿运动方向拖开","case"],"island-new":["assets/case/island-new.webp",1440,810,"右岛出现杂色草根、磨损土和凸路肩","case"],"island-old":["assets/case/island-old.webp",1440,810,"右侧岛面偏亮，缺少可辨的草土起伏","case"],"laguna-clay":["assets/case/laguna-clay.webp",640,360,"拉古纳，迎面回拍白模，观察前铲下沿","case"],"laguna-color":["assets/case/laguna-color.webp",1280,720,"拉古纳，银漆反光和侧向投影","case"],"line-taper":["assets/case/line-taper.webp",1440,810,"Laguna Seca T11 俯视，末块红漆之后白带逐渐收细","case"],"multi":["assets/lab/multi.webp",1120,630,"同一块红漆下五个连续短齿","lab"],"pit-new":["assets/case/pit-new.webp",1440,810,"左侧多片红色单坡顶逐层出现，右侧计分塔底部有小遮棚","case"],"pit-old":["assets/case/pit-old.webp",1440,810,"左侧玻璃楼在圆形挑檐后很快结束","case"],"ridge-after":["assets/case/ridge-after.webp",1440,810,"重点看红杆后方浅沟和路左远坡明暗细分","case"],"ridge-before":["assets/case/ridge-before.webp",1440,810,"原有山脊，路边红杆后方可见缓坡","case"],"ridge-grey":["assets/case/ridge-grey.webp",1440,810,"阴天光下的柏油、反光杆和远山","case"],"ridge-sun":["assets/case/ridge-sun.webp",1440,810,"晴空积云下，右侧反光杆有短影，左侧建筑背光，远坡仍有层次","case"],"roadside":["assets/case/roadside.webp",1440,810,"桥影横过路面，左侧制动牌依次变小，右侧胎墙、立柱和斜网可分辨","case"],"sonoma-clay":["assets/case/sonoma-clay.webp",1280,720,"索诺玛，侧前方回拍，白模保留快门","case"],"sonoma-color":["assets/case/sonoma-color.webp",1280,720,"索诺玛，159 号车的门板、轮胎与路面","case"],"stand-new":["assets/case/stand-new.webp",1440,810,"看台沿坡向右逐排缩短，坡脚白墙接黑色轮胎墙","case"],"stand-old":["assets/case/stand-old.webp",1440,810,"左侧看台过早结束，露出大片坡面","case"],"sun-clean":["assets/case/sun-clean.webp",1280,720,"侧光，关掉磨耗后观察前铲端板","case"],"sun-front":["assets/case/sun-front.webp",1280,720,"偏前光，车标下亮带较白","case"],"sun-side":["assets/case/sun-side.webp",1280,720,"侧光，车门和轮圈变亮","case"],"surface-final":["assets/case/surface-final.webp",1440,810,"白线内侧出现顺走线散开的轮痕，路肩磨损跨过蓝白漆缝","case"],"surface-weather":["assets/case/surface-weather.webp",1440,810,"白线外的蓝白路肩和弯前大块补铺","case"],"teeth-laguna":["assets/case/teeth-laguna.webp",1440,711,"Laguna 弯心，红或白一个色块对应一个齿","case"],"teeth-sonoma":["assets/case/teeth-sonoma.webp",1152,536,"Sonoma 低角度下一个色块中有多道短齿","case"],"tooth":["assets/lab/tooth.webp",1120,630,"短坡确实抬起，长坡逐渐落回","lab"],"track-clay":["assets/case/track-clay.webp",1440,810,"Sonoma T4 白模，观察左墙、看台和路肩终点","case"],"track-new":["assets/case/track-new.webp",1440,810,"新版左侧露土与齿肩、围网、树丛和远坡","case"],"track-old":["assets/case/track-old.webp",1440,810,"旧版草色和路肩较整齐，远坡平滑","case"],"verge-closed":["assets/lab/verge-closed.webp",960,540,"锁定主路和峰顶，向下延伸后的黄肩外缘与草侧连续","lab"],"verge-open":["assets/lab/verge-open.webp",960,540,"黄肩尽头的草侧边缘有一道黑缝，阴影下可见悬空","lab"],"wide":["assets/lab/wide.webp",1120,630,"左侧平带和锥桶，右侧锯齿与黄肩均在白线外","lab"],"yellow-low":["assets/case/yellow-low.webp",1440,810,"低机位核对黄肩的起坡与峰顶，基准取同里程的主路右缘","case"],"yellow-new":["assets/case/yellow-new.webp",1440,810,"黄肩移至草侧，白线沿路缘连续通过","case"],"yellow-old":["assets/case/yellow-old.webp",1440,810,"旧版黄肩切入主路，白线突然折返","case"],"yellow-ref":["assets/case/yellow-ref.webp",1440,810,"车载视角中黄肩在连续白线的草地一侧","case"]},"inline":false,"license":"MIT License\n\nCopyright (c) 2026 Tailai Lihe\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"}</script>
+<script>'use strict';
+const Q=(s,p=document)=>p.querySelector(s), A=(s,p=document)=>Array.from(p.querySelectorAll(s))
+const book=JSON.parse(Q('#book').textContent)
+const {docs,chapters,images,plates,groups}=book
+const main=Q('main'), modal=Q('#light'), searchBox=Q('#searchbox')
+const title='Blender 赛道精细建模'
+const esc=v=>String(v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const pad=n=>('0'+n).slice(-2)
+const plate=id=>plates.find(it=>it.id===id)
+const indexOf=s=>chapters.findIndex(v=>v[0]===s)
+const label=s=>chapters[indexOf(s)]?.[1]||({notice:'配图与来源',readme:'仓库说明',license:'MIT 许可',skill:'Skill 入口',tools:'工具与模板',contents:'章节目录',gallery:'对照图版',home:'首页'}[s]||title)
+let page='', heroSlide=0, filter='全部', timer, modalID
+function photo(id,cls='',eager=false){
+ const [,w,h,alt,scope]=images[id]
+ return `<img draggable="false" width="${w}" height="${h}" alt="${esc(alt)}" class="${cls} ${scope}" data-key="${id}" loading="${eager?'eager':'lazy'}">`
+}
+function fill(el){
+ A('img[data-key]',el).forEach(im=>{if(!im.hasAttribute('src'))im.setAttribute('src',images[im.dataset.key][0])})
+}
+function type(id){return images[id][4]==='lab'?'教学渲染':id.endsWith('-ref')?'车载实拍':'Blender 渲染'}
+function credit(id){return images[id][4]==='lab'?'虚构练习图 · MIT':'案例图 © Tailai Lihe'}
+function say(t){clearTimeout(timer);Q('#msg').textContent=t;Q('#msg').classList.add('on');timer=setTimeout(()=>Q('#msg').classList.remove('on'),2300)}
+function armSliders(root){
+ A('.wipe input',root).forEach(r=>{
+  const on=()=>{r.parentElement.style.setProperty('--pos',r.value+'%');r.setAttribute('aria-valuetext','左图 '+r.value+'%，右图 '+(100-r.value)+'%')}
+  r.oninput=on;on()
+ })
+}
+function wipe(p, pos=45, notes=true){
+ const [left,right]=p.frames
+ return `<div class="wipe">
+  ${photo(right[0],'under',true)}${photo(left[0],'over',true)}
+  ${notes?`<span class="tag l">${left[1]}</span><span class="tag r">${right[1]}</span>`:''}
+  <i aria-hidden="true"><b><svg width="24" height="16" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 3-5 5 5 5M17 3l5 5-5 5"/></svg></b></i>
+  <input type="range" min="0" max="100" value="${pos}" aria-label="拖动比较${left[1]}和${right[1]}">
+ </div>`
+}
+function singleFigure(k,note){return `<figure class="one"><button data-image="${k}" aria-label="放大${esc(note)}">${photo(k)}<span class="tag l">${type(k)}</span><span class="zoom">↗</span></button><figcaption>${esc(note)}<a href="#notice">${credit(k)}</a></figcaption></figure>`}
+function examples(id){
+ if(id.startsWith('image:')){const key=id.split(':')[1];return singleFigure(key,images[key][3])}
+ const p=plate(id)
+ if(p.mode==='single')return singleFigure(p.frames[0][0],images[p.frames[0][0]][3])
+ return `<figure><div class="cap"><span><b>${esc(p.place)}</b>　${esc(p.ref)}</span>
+   <button class="look" data-open="${id}">${p.mode==='wipe'?'拉帘对比':'放大对照'} ↗</button></div>
+   <div class="pairs p${p.frames.length}">${p.frames.map(([k,n])=>`<button data-image="${k}" aria-label="放大，${n}">${photo(k)}<span class="tag l">${n}</span><span class="zoom">↗</span></button>`).join('')}</div>
+   <figcaption>${p.hint}<a href="#notice">${credit(p.frames[0][0])}</a></figcaption>
+ </figure>`
+}
+const primary=['chase','straight','valley','cut']
+function mountHero(){
+ const p=plate(primary[heroSlide])
+ const hero=Q('#hero')
+ hero.innerHTML=`<div class="stripe"><span><i></i> ${p.place.toUpperCase()}</span><span>${p.ref}　 /　${type(p.frames[1][0])}</span></div>
+ ${wipe(p,heroSlide===3?48:29)}
+ <div class="herocaption"><div class="heroleft"><b>${pad(heroSlide+1)} <small>/ 04</small></b><span>${p.title}</span></div>
+ <div class="traverse"><button data-hero="-1" aria-label="上一对">←</button><button data-hero="1" aria-label="下一对">→</button><button data-open="${p.id}" aria-label="放大这一组">↗</button></div></div>`
+ armSliders(hero);fill(hero)
+}
+function home(){
+ return `<section class="bound home">
+ <div class="heroGrid"><div class="intro">
+  <div class="index"><i></i> FIELD GUIDE　/　VOL. 01</div>
+  <h1><em>Blender</em><br>赛道精细建模</h1>
+  <p>从一圈车载开始，复原弯道的坡度、柏油的磨痕和远处的山脊。用同一机位，检验每一次修改。</p>
+  <div class="actions"><a class="go" href="#route">开始阅读 <b>→</b></a><a href="#workshop">动手做一个弯 <span>↗</span></a></div>
+  <div class="by">Tailai Lihe <i></i> 15 章　/　26 组图版　/　8 个脚本</div>
+ </div><div id="hero"></div></div>
+ <div class="titlebar"><h2><small>01—04</small> 从一个问题开始</h2><a href="#gallery">全部图版 ↗</a></div>
+ <div class="pick">${[
+   ['yellow','路肩为什么侵入了主路','实拍与修前、修后','yellow-ref'],
+   ['texture','柏油怎么去掉碎白点','同一测区的亮粒统计','asphalt-new'],
+   ['valley','怎样让远山有层次','阴晴两套光照','ridge-sun'],
+   ['paint','车漆不对，先改什么','从反射方向找光源','sun-side']
+ ].map(([id,q,b,k],i)=>`<button data-open="${id}"><div>${photo(k)}<span class="tag l">${pad(i+1)}</span></div><strong>${q}<i>↗</i></strong><small>${plate(id).place}　/　${b}</small></button>`).join('')}</div>
+ <div class="titlebar"><h2><small>01—15</small> 按制作顺序</h2><a href="#tools">工具和模板 ↗</a></div>
+ ${library()}
+ <div class="endnote"><b>用自己的素材跟做</b><span>离线阅读，独立工作区，保留原始工程。</span><a class="go" href="#readme">安装 Skill ↗</a></div>
+ </section>`
+}
+function lead(code,head,txt){return `<div class="lead"><div class="index"><i></i>${code}</div><h1>${head}</h1><p>${txt}</p></div>`}
+function library(){
+ return `<div class="library">${groups.map(([start,name],i)=>{
+  const end=groups[i+1]?.[0]||chapters.length
+  return `<div><h3>${name}</h3><div>${chapters.slice(start,end).map(([slug,t,sub],j)=>`<a href="#${slug}"><span>${pad(j+start+1)}</span><strong>${t}</strong><small>${sub}</small><b>↗</b></a>`).join("")}</div></div>`
+ }).join('')}</div>`
+}
+function contents(){
+ return `<section class="bound minor">${lead("CONTENTS　/　15","章节目录","从取证到交付。初次使用可先试第 05 章，做出第一段可编辑的弯道。")}${library()}
+ <div class="endnote"><b>附录</b><a href="#readme">仓库说明 ↗</a><a href="#skill">Skill 指令 ↗</a><a href="#notice">来源与许可 ↗</a></div></section>`
+}
+function filteredPlates(){
+ return plates.filter(p=>filter==='全部'||(filter==='实验'?p.place==='虚构弯道':filter==='有实拍'?p.frames.some(([k])=>k.endsWith('-ref')):p.place===filter))
+}
+function gallery(){
+ const list=filteredPlates()
+ return `<section class="bound minor">${lead('COMPARISONS　/　26','对照图版','共 48 张项目图、7 张虚构练习图。两处前摄实拍标在图上，其余均为 Blender 画面。')}
+ <div class="filters">${['全部','有实拍','Laguna Seca','Sonoma','Thunderhill','跨场对照','实验'].map(n=>`<button data-filter="${n}" aria-pressed="${n===filter}">${n}</button>`).join('')}</div>
+ <div class="pick gallery">${list.map(p=>`<button data-open="${p.id}"><div>${photo(p.frames.at(-1)[0])}<span class="tag l">${p.place}</span><span class="tag r">${p.frames.length} 张</span></div><strong>${p.title}<i>↗</i></strong><small>${p.ref}　 /　${p.mode==='wipe'?'可拖动对照':p.mode==='row'?'并排对照':'放大查看'}</small></button>`).join('')}</div></section>`
+}
+function side(slug){
+ return `<aside aria-label="章节导航"><a class="menuTop" href="#contents">全书目录 <b>↗</b></a>
+   ${chapters.map(([k,t],i)=>`<a ${slug===k?'aria-current="page"':''} href="#${k}"><small>${pad(i+1)}</small> ${t}</a>`).join('')}
+   <a class="rule" href="#readme">使用说明</a><a href="#notice">署名与图版</a>
+ </aside>`
+}
+function article(slug){
+ const [name,body]=slug==='license'?['MIT License','<pre class="copyright">'+esc(book.license)+'</pre><p>本许可覆盖原创教程、通用脚本和实验图。案例图请看<a href="#notice">单独的署名与展示范围</a>。</p>']:docs[slug]
+ const idx=indexOf(slug), tail=idx>=0?chapters[idx+1]:null, prior=idx>0?chapters[idx-1]:null
+ return `<section class="bound read">${side(slug)}
+  <article class="prose"><div class="index"><i></i>${idx<0?'APPENDIX　/　'+label(slug):'CHAPTER　'+pad(idx+1)+'　 /　'+label(slug)}</div>
+  <h1>${name}</h1><div class="pageTools"><button data-backtop>回到页首 ↑</button><a href="#contents">全书目录 ↗</a></div>
+  <div id="insert"></div><div id="lesson">${body}</div>
+  <div class="pager"><a href="#${prior?.[0]||'contents'}">←　${prior?.[1]||'目录'}</a><a href="#${tail?.[0]||'home'}">${tail?.[1]||'返回首页'}　→</a></div>
+  </article><div id="toc"></div></section>`
+}
+function nav(){
+ const items=A('article h2')
+ if(!items.length)return
+ Q('#toc').innerHTML='<h3>本章内容</h3>'+items.map((e,i)=>`<a href="#${page}/${i+1}" data-toc="${i}">${esc(e.textContent)}</a>`).join('')+'<button data-backtop>回到页首 ↑</button>'
+}
+function figureText(){
+ A('.examples').forEach(el=>el.innerHTML=examples(el.dataset.plate))
+ A('pre:not(.copyright)').forEach(el=>{
+   const b=document.createElement('button')
+   b.className='copy';b.textContent='复制';b.dataset.copy='1'
+   el.appendChild(b)
+ })
+}
+async function copyCode(b){
+ const c=b.closest('pre').querySelector('code')
+ try{await navigator.clipboard.writeText(c.innerText);say('命令已复制')}
+ catch{
+  const r=document.createRange();r.selectNodeContents(c)
+  const s=window.getSelection();s.removeAllRanges();s.addRange(r)
+  say('已选中，请用系统复制快捷键')
+ }
+}
+function sourceLink(path,txt){
+ if(path.endsWith('.csv')&&!path.endsWith('sections_by_id.csv'))path=path.slice(0,-4)+'.zh-CN.csv'
+ const src=book.inline?'data:text/plain;charset=utf-8,'+encodeURIComponent(path==='LICENSE'?book.license:book.files[path]):path
+ return `<a class="download" download="${path.split('/').pop()}" href="${src}">${txt} ↓</a>`
+}
+function tools(){
+ const rows=[
+  ["evidence.py","车载选帧与像素预算","capture"],["fit_grid.py","平面配准和残差检查","registration"],
+  ["solve_camera.py","单帧相机姿态","pose"],["circuit.py","断面与路肩几何","workshop"],
+  ["corner_lab.py","生成 Blender 练习工程","workshop"],["road_check.py","柏油亮粒比例","asphalt"],
+  ["review_board.py","离线实拍对照板","review"],["audit_scene.py","复开场景检查","audit"]]
+ return `<section class="bound minor">${lead('FIELD KIT　/　08','工具与模板','所有工具在本机运行。脚本放在同一个 scripts 目录中，按各章说明调用。练习输出使用新文件夹。')}
+  <div class="actions"><a class="go" href="#readme">安装与依赖 →</a><a href="#skill">查看 Skill 指令 ↗</a></div>
+  <h2>补拍清单</h2>${shotList()}
+  <h2>算一算原片够不够清楚</h2>${budgetTool()}
+  <h2>比较两种锯齿路肩</h2>${teethTool()}
+  <h2>检查路肩是否越线</h2>${sectionTool()}
+  <h2>脚本下载</h2>
+  <p class="note">工具原作 © Tailai Lihe。分发时保留 <a href="#license">MIT 许可</a>（${sourceLink("LICENSE","下载许可全文")}）。独立下载时 corner_lab.py 还需要同目录的 circuit.py，road_check.py 无参示例需要解压包中的图，亦可指定自己的对照图。</p>
+  <div class="filelist">${rows.map(([file,t,k])=>`<div>${sourceLink('scripts/'+file,file)}<span>${t}</span><a href="#${k}">使用说明 ↗</a></div>`).join('')}</div>
+  <h2>取证与检查表</h2>
+  <div class="filelist">${[['shots','现场补拍清单','capture'],['sources','来源与使用范围','route'],['stations','站位与证据','capture'],['sections_by_id','按点号接断面','registration'],['issues','问题与复测','review'],['renders','对照渲染条件','cycles'],['review','沿圈审片用表','review']].map(([s,t,k])=>`<div>${sourceLink('assets/templates/'+s+'.csv',s+'.csv')}<span>${t}</span><a href="#${k}">使用说明 ↗</a></div>`).join('')}</div></section>`
+}
+
+function budgetTool(){
+ return `<section class="instrument calc" aria-label="照片像素预算">
+ <div class="calcap"><b>物件像素预算</b><span>单个物件　/　像素</span></div>
+ ${measureBox()}
+ <div class="fields">${[['源宽',1317],['源高',256],['目标宽',1920],['目标高',360],['余量倍数',1.25]].map(([k,v],i)=>`<label>${k}<input type="number" value="${v}" min="1" max="${i===4?10:100000}" step="${i===4?.01:1}" inputmode="${i===4?'decimal':'numeric'}"></label>`).join('')}</div>
+ <output aria-live="polite"></output><div class="bars"><i></i><i></i></div>
+ <small>源宽高只量物件本身。比较最吃紧的方向，再回到原图看边缘有没有失焦或压缩痕。</small></section>`
+}
+function teethTool(){
+ return `<section class="instrument toothlab" aria-label="锯齿断面实验">
+ <div class="calcap"><b>锯齿沿程剖面</b><span>三格漆　/　高度夸张示意</span></div>
+ <div class="toothfields">
+  <label>每格齿数<select><option value="1">1 齿</option><option value="3">3 齿</option><option value="5">5 齿</option></select></label>
+  <label>漆块长 <b></b><input aria-label="每格漆块长，毫米" type="range" min="500" max="1800" step="10" value="790"></label>
+  <label>齿高 <b></b><input aria-label="齿面峰谷差，毫米" type="range" min="5" max="90" step="1" value="58"></label>
+  <label>升坡占比 <b></b><input aria-label="升坡百分比" type="range" min="5" max="75" step="1" value="12"></label>
+ </div>
+ <svg role="img" aria-label="沿行驶方向的短升长降示意" viewBox="0 0 840 152"></svg>
+ <output aria-live="polite"></output><small>沿路量齿距，横跨路面另做凸脊。示意图只画中段，未包含横坡、两端渐变和收尖。</small></section>`
+}
+function runWidgets(){
+ A('.calc').forEach(el=>{
+  const update=()=>{
+   const ins=A('.fields input',el), [x,y,u,v,m]=ins.map(e=>Number(e.value)), r=Q('output',el), bars=A('.bars i',el)
+   if(ins.some(e=>!e.value||!e.validity.valid)){r.textContent='请填写正整数像素，余量 1 到 10 倍。';bars.forEach(i=>i.style.width='0');return}
+   const f=Math.max(u/x,v/y), pct=Math.round(m*100)
+   const needU=Math.ceil(u*pct/100), needV=Math.ceil(v*pct/100)
+   r.innerHTML=`<span>最大放大 <b>${f.toFixed(2)}×</b></span><span>建议源物件至少 <b>${needU} × ${needV}</b></span><strong>${f>1?'补近照':(needU>x||needV>y)?'余量偏紧':'像素够用'}</strong>`
+   const basis=Math.max(1,f*m)
+   bars[0].style.width=100/basis+'%';bars[1].style.width=100*f*m/basis+'%'
+  }
+  el.oninput=update;measure(el,update);update()
+ })
+ A('.pickup').forEach(setupShots)
+ A('.crosslab').forEach(setupSection)
+ A('.toothlab').forEach(el=>{
+  const update=()=>{
+   const n=Number(Q('select',el).value),[len,h,p]=A('input',el).map(e=>Number(e.value))
+   A('.toothfields label b',el).forEach((b,i)=>b.textContent=[len+' mm',h+' mm',p+'%'][i])
+   const period=258/n,top=111-h*.97
+   let svg=`<path fill="none" stroke="#c8c7bf" stroke-dasharray="4 4" d="M45 111H823 M45 ${top}H823"/><g font-size="13" font-family="monospace" fill="#343631"><text x="1" y="${top+4}">${h}mm</text><text x="13" y="116">0</text>`
+   for(let i=0;i<3;i++){
+    const x=46+258*i
+    svg+=`<rect x="${x}" y="120" width="258" height="6" fill="${i===1?'#e7e5df':'#e34b2d'}"/><text x="${x+129}" y="145" text-anchor="middle">${len} mm</text>`
+    for(let j=0;j<n;j++){
+     const xx=x+j*period
+     svg+=`<path d="M${xx} 111L${xx+period*p/100} ${top}L${xx+period} 111Z" fill="${i===1?'#d7d6ce':'#f39883'}" stroke="#383b35" stroke-width="1.4"/>`
+    }
+   }
+   Q('svg',el).innerHTML=svg+'</g>'
+   Q('output',el).innerHTML=`<span>齿距 <b>${+(len/n).toFixed(1)} mm</b></span><span>升坡长 <b>${+(len*p/(n*100)).toFixed(1)} mm</b></span><span>三格漆共 <b>${n*3} 齿</b></span>`
+  }
+  el.oninput=update;el.onchange=update;update()
+ })
+}
+function loadPage(){
+ const lang=Q('.lang')
+ if(lang)lang.hash=location.hash
+ if(modal.open)modal.close()
+ if(searchBox.open)searchBox.close()
+ const [s,sub]=location.hash.slice(1).split('/')
+ const slug=Object.hasOwn(docs,s)||['home','gallery','tools','contents','license'].includes(s)?s:'home'
+ const built = page===slug && Q('article')
+ if(!built){
+  releasePhoto();releasePhoto=()=>{}
+  page=slug
+  main.innerHTML=({home,tools,contents,gallery}[slug]||(()=>article(slug)))()
+  document.title=slug==='home'?title+' · Tailai Lihe':label(slug)+' · '+title
+  A('[data-nav]').forEach(a=>{a.removeAttribute('aria-current');if(a.dataset.nav===slug||(a.dataset.nav==='contents'&&indexOf(slug)>=0))a.setAttribute('aria-current','page')})
+  if(slug==='home')mountHero()
+  if(Q('article')){
+   figureText();addWiring();nav()
+   if(page==='capture'){
+    Q('#lesson .figures').insertAdjacentHTML('beforebegin',budgetTool())
+    Q('#capture-s3').insertAdjacentHTML('beforebegin',shotList())
+   }
+   if(page==='workshop')Q('.figures').insertAdjacentHTML('afterend',teethTool())
+   if(page==='curbs'){
+    Q('#lesson h3').insertAdjacentHTML('afterend',teethTool())
+    Q('[data-plate="yellow"]').closest('.figures').insertAdjacentHTML('afterend',sectionTool())
+   }
+   A('a[data-file]').forEach(a=>{const path=a.dataset.file
+    a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(book.files[path])
+    a.download=path.split('/').pop()
+   })
+  }
+  runWidgets();exportLesson();fill(main)
+ }
+ const target=sub&&/^\d+$/.test(sub)?document.getElementById(slug+'-s'+(+sub)):null
+ main.focus({preventScroll:true})
+ if(target)target.scrollIntoView({block:'start'})
+ else window.scrollTo(0,0)
+ progress()
+}
+function progress(){
+ const height=document.documentElement.scrollHeight-innerHeight
+ Q('#line').style.width=(height<=0?0:Math.min(100,Math.max(0,scrollY/height*100)))+'%'
+ let h=-1
+ A('article h2').forEach((item,i)=>{if(item.getBoundingClientRect().top<160)h=i})
+ A('#toc [data-toc]').forEach(a=>a.classList.toggle('now',+a.dataset.toc===h))
+}
+let lightIndex=0, tabIndex=0, lightMode='', zoom=1
+function lightFrame(){
+ const frame=Q('#lightbody'), p=modalID?plate(modalID):null
+ const data=p?.frames||[[lightIndex,type(lightIndex)]]
+ const selected=data[tabIndex][0]
+ Q('#lighttitle').innerHTML=`<span>${p?esc(p.place)+'　/　'+esc(p.ref):type(selected)}</span><strong>${esc(p?p.title:images[selected][3])}</strong>`
+ const split= lightMode==='wipe'
+ const note=p?.hint||images[selected][3]
+ const link=p?`<a href="#${p.page}">读本章 →</a>`:''
+ const tab=(k,t)=>`<button data-pick="${k}" aria-pressed="${lightMode===String(k)}">${t}</button>`
+ frame.innerHTML=`<div class="lightacts"><div>
+ ${p?.mode==='wipe'?tab('wipe','拉帘'):''}${data.length>1?tab('pairs','并排'):''}${data.map((e,i)=>tab(i,e[1])).join('')}</div>
+ <div>${!split&&lightMode!=='pairs'?'<button data-zoom="1">适应</button><button data-zoom="2">2×</button><button data-zoom="4">4×</button><button data-zoom="0" title="图中一个像素对应一个 CSS 像素">原尺寸</button>':''}
+ ${p?'<button aria-label="上一组" data-group="-1">←</button><button aria-label="下一组" data-group="1">→</button>':''}</div></div>
+ <div class="lightstage mode-${lightMode}">
+ ${split?wipe(p,50):lightMode==='pairs'?data.map(([key,n])=>`<button class="cell" data-cell="${key}">${photo(key,'',true)}<span>${n}</span></button>`).join(''):photo(selected,'solo',true)}
+ </div>
+ <div class="lightnote"><span>${esc(note)}</span>${link}</div>
+ <div class="footnote"><a href="#notice">${credit(selected)}</a><span>${lightMode==='pairs'?data.length>2?'点图放大 · 窄屏可上下滚动看全部':'点图可单独放大':split?'拖动分界线，也可用方向键':'放大后滚动或拖动检查细节'}</span></div>`
+ armSliders(frame);fill(frame)
+ if(split){
+   const a=images[data[0][0]]
+   Q('.wipe',frame).style.setProperty('--ar',a[1]/a[2])
+ }
+ if(Q('.solo',frame)){
+   const area=Q('.lightstage',frame)
+   let drag
+   area.onpointerdown=e=>{
+    if(zoom===1||e.pointerType!=='mouse')return
+    drag=[e.clientX+area.scrollLeft,e.clientY+area.scrollTop];area.setPointerCapture(e.pointerId)
+   }
+   area.onpointermove=e=>{if(drag){area.scrollLeft=drag[0]-e.clientX;area.scrollTop=drag[1]-e.clientY}}
+   area.onlostpointercapture=()=>{drag=null}
+ }
+ zoom=1
+}
+function openLight(id, key=null){
+ modalID=id;lightIndex=key;tabIndex=0
+ lightMode=id?(plate(id).mode==='row'?'pairs':plate(id).mode==='wipe'?'wipe':'0'):'0'
+ lightFrame()
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+ const control=Q('.wipe input',modal);if(control)control.focus({preventScroll:true})
+}
+function travel(n){
+ if(!modalID)return
+ const list=page==='gallery'?filteredPlates():plates
+ const i=list.findIndex(p=>p.id===modalID)
+ if(list.length>1&&i>=0)openLight(list[(i+n+list.length)%list.length].id)
+}
+function enlarge(z){
+ const im=Q('.solo',modal), box=im.parentNode
+ const x=(box.scrollLeft+box.clientWidth/2)/box.scrollWidth
+ const y=(box.scrollTop+box.clientHeight/2)/box.scrollHeight
+ if(z===1){im.removeAttribute('style');box.classList.remove('big')}
+ else{
+  if(zoom===1)im.dataset.base=im.getBoundingClientRect().width
+  box.classList.add('big')
+  im.style.width=(z===0?im.naturalWidth:Number(im.dataset.base)*z)+'px';im.style.maxWidth='none';im.style.maxHeight='none'
+ }
+ box.scrollLeft=x*box.scrollWidth-box.clientWidth/2
+ box.scrollTop=y*box.scrollHeight-box.clientHeight/2
+ zoom=z
+}
+function searchDocs(){
+ const term=Q('input',searchBox).value.trim().toLowerCase(), list=[]
+ for (const [slug,[t,raw]] of Object.entries(docs)){
+  const f=document.createElement('template')
+  f.innerHTML=raw
+  const v=label(slug)+' '+t+' '+f.content.textContent.replace(/\s+/g,' ')
+  const i=v.toLowerCase().indexOf(term)
+  if(i<0)continue
+  const from=Math.max(0,i-19)
+  list.push(`<a href="#${slug}"><b>${esc(label(slug))}　↗</b><small>${from?'…':''}${esc(v.slice(from,from+104))}</small></a>`)
+ }
+ Q('#results').innerHTML=list.join('')||'<p>没有找到，试试「草」「贴图」或弯号。</p>'
+}
+function search(){
+ if(modal.open)return
+ Q('input',searchBox).value='';searchDocs();searchBox.showModal();Q('input',searchBox).focus()
+}
+document.addEventListener('click',evt=>{
+ const t=evt.target.closest('button,a')
+ if(!t)return
+ const d=t.dataset
+ if (t.getAttribute('href')==='#main'){evt.preventDefault();main.focus({preventScroll:true});scrollTo(0,0);return}
+ if('close' in d){t.closest('dialog').close();return}
+ if('backtop' in d){if(location.hash.includes('/'))location.hash=page;else scrollTo(0,0)}
+ if('copy' in d)copyCode(t)
+ if('hero' in d){heroSlide=(heroSlide+primary.length+Number(d.hero))%primary.length;mountHero();Q('[data-hero="'+d.hero+'"]').focus({preventScroll:true})}
+ if('open' in d)openLight(d.open)
+ if('image' in d){
+  const ref=t.closest('[data-plate]')?.dataset.plate
+  if(ref&&plate(ref)){modalID=ref;tabIndex=plate(ref).frames.findIndex(p=>p[0]===d.image);lightMode=String(tabIndex);lightFrame();modal.showModal()}
+  else openLight(null,d.image)
+ }
+ if('group' in d)travel(+d.group)
+ if('zoom' in d)enlarge(+d.zoom)
+ if('cell' in d){tabIndex=plate(modalID).frames.findIndex(f=>f[0]===d.cell);lightMode=String(tabIndex);lightFrame()}
+ if('pick' in d){
+  lightMode=d.pick;if(/^\d+$/.test(d.pick))tabIndex=Number(d.pick)
+  lightFrame();Q('[data-pick="'+lightMode+'"]',modal).focus({preventScroll:true})
+ }
+ if('filter' in d){filter=d.filter;main.innerHTML=gallery();fill(main);Q('[data-filter="'+filter+'"]').focus({preventScroll:true})}
+ if(t.tagName==='A'&&t.getAttribute('href')?.startsWith('#')){
+  if(modal.open)modal.close()
+  if(searchBox.open)searchBox.close()
+  if(t.hash===location.hash){evt.preventDefault();loadPage()}
+ }
+})
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return
+ if(e.key==='/'&&!modal.open&&!searchBox.open){e.preventDefault();search()}
+ if(modal.open&&['ArrowLeft','ArrowRight'].includes(e.key))travel(e.key==='ArrowLeft'?-1:1)
+})
+Q('#find').onclick=search
+Q('input',searchBox).oninput=searchDocs
+window.addEventListener('hashchange',loadPage)
+window.addEventListener('scroll',progress,{passive:true})
+window.addEventListener('resize',progress)
+if('scrollRestoration' in history)history.scrollRestoration='manual'
+function shotList(){
+ return `<section id="checklist" class="pickup">
+  <div class="calcap"><b>按缺口选要补的照片</b><span>只选仍需补证的项目</span></div>
+  <div class="boxbuttons"><button data-essential>先查四项</button><button data-clear>清空</button><button data-share>复制补拍请求</button><strong aria-live="polite"></strong></div>
+  <div class="asks">${book.shots.map(q=>`<label><input type="checkbox" value="${esc(q.id)}" ${q.priority==='先查'?'checked':''}><span><b>${esc(q.subject)}</b><small>${esc(q.views)}</small></span></label>`).join('')}</div>
+  <div class="shotdesk"><label>要补的弯号与位置 <input type="text" maxlength="100" placeholder="例如 T5 出弯右侧，接近桥前"></label><button data-show>预览文字</button><button data-print>打印选中项</button></div>
+  <textarea readonly aria-label="补拍请求预览" hidden rows="7"></textarea>
+  <small>仅在本页勾选。换页前请复制或打印，按钮不会发送消息。</small>
+ </section>`
+}
+function setupShots(el){
+ const picks=A('[type=checkbox]',el), place=Q('[type=text]',el), output=Q('textarea',el)
+ const make=()=>{
+  const list=picks.flatMap((opt,i)=>opt.checked?[book.shots[i]]:[])
+  Q('strong',el).textContent=`选了 ${list.length} / ${picks.length} 项`
+  output.value=(place.value.trim()?place.value.trim()+' · ':'')+'赛道补拍清单\n'+
+      (list.length?list.map((s,i)=>`${i+1}. ${s.subject}｜${s.views} 用来核对${s.decision}。`).join('\n')+
+      '\n请优先发已有原片，保留原始像素，并注明日期、赛道布局和行驶方向。只在获准的静态区域补拍。谢谢！':'还没选项目。')
+  Q('[data-share]',el).disabled=Q('[data-print]',el).disabled=!list.length
+ }
+ el.oninput=make
+ Q('[data-essential]',el).onclick=()=>{picks.forEach((v,i)=>v.checked=book.shots[i].priority==='先查');make()}
+ Q('[data-clear]',el).onclick=()=>{picks.forEach(v=>v.checked=false);make()}
+ Q('[data-show]',el).onclick=ev=>{output.hidden=!output.hidden;ev.currentTarget.textContent=output.hidden?'预览文字':'收起文字'}
+ Q('[data-share]',el).onclick=async()=>{
+  try{await navigator.clipboard.writeText(output.value);say('已复制补拍清单')}
+  catch{output.hidden=false;Q('[data-show]',el).textContent='收起文字';output.select();say('文字已选中，请用系统复制快捷键')}
+ }
+ Q('[data-print]',el).onclick=()=>{
+  Q('#sheet')?.remove()
+  const part=document.createElement('section')
+  part.id='sheet'
+  const printed=document.createElement('p')
+  printed.textContent=output.value
+  part.append(printed)
+  part.append('© 2026 Tailai Lihe　/　Blender 赛道精细建模　·　补拍记录')
+  document.body.append(part)
+  const reset=()=>{part.remove();window.removeEventListener('afterprint',reset)}
+  window.addEventListener('afterprint',reset)
+  try{window.print()}catch{reset();say('可复制清单，在系统中打印')}
+ }
+ make()
+}
+function measureBox(){
+ return `<div class="measure">
+  <div class="boxbuttons"><button data-cone>试量车载锥桶</button>
+  <button data-upload>选择本地照片</button><button data-clearphoto hidden>移除照片</button>
+  <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="选择一张照片" hidden></div>
+  <small>支持 JPEG、PNG、WebP。照片只在当前页面读取，既不上传也不写入手册。</small>
+  <div class="roiInfo" role="status"></div>
+  <div class="roimap" hidden><img alt="选择在照片中要测量的区域" draggable="false"><div></div></div>
+  <small class="roihint" hidden>从一角拖到对角，或直接在下方输入源宽高。缩略预览有取整误差。</small>
+ </div>`
+}
+let releasePhoto=()=>{}
+function measure(el,update){
+ const panel=Q('.measure',el), dest=Q('.roimap',panel), layer=Q('div',dest)
+ const file=Q('input[type=file]',panel), info=Q('.roiInfo',panel), fields=A('.fields input',el)
+ const clear=Q('[data-clearphoto]',panel), hint=Q('.roihint',panel)
+ let token=0, url, start, preview, box
+ function reset(){
+  ++token
+  if(url)URL.revokeObjectURL(url)
+  url=null;start=null;preview=null;box=null
+  dest.hidden=clear.hidden=hint.hidden=true
+  layer.hidden=true;info.textContent='';file.value=''
+  Q('img',dest).removeAttribute('src')
+ }
+ releasePhoto=reset
+ function select(x,y,w,h){
+  const a=preview.naturalWidth,b=preview.naturalHeight
+  box={x,y,w,h}
+  fields[0].value=w;fields[1].value=h
+  info.textContent=`${a} × ${b} px　/　x ${x}　y ${y}　/　选区 ${w} × ${h} px`
+  layer.style.cssText=`left:${100*x/a}%;top:${100*y/b}%;width:${100*w/a}%;height:${100*h/b}%`
+  layer.hidden=false;update()
+ }
+ async function load(localFile){
+  reset()
+  const turn=token
+  if(localFile&&(!['image/jpeg','image/png','image/webp'].includes(localFile.type)||localFile.size>40*1024*1024)){
+   info.textContent='请使用不超过 40 MiB 的 JPEG、PNG 或 WebP。';return
+  }
+  const im=Q('img',dest)
+  try{
+   info.textContent='读取像素中…'
+   im.src=localFile?(url=URL.createObjectURL(localFile)):images['cones-ref'][0]
+   await im.decode()
+   if(turn!==token)return
+   if(!im.naturalWidth||im.naturalWidth>100000||im.naturalHeight>100000)throw Error()
+   preview=im
+   dest.hidden=clear.hidden=hint.hidden=false
+   hint.textContent=(localFile?'':'Sonoma T11 前摄实拍 © Tailai Lihe，仅随教程展示。')+'在图上拖出新选区，也能手填源宽高。缩略预览有取整误差。'
+   if(!localFile&&im.naturalWidth===1440&&im.naturalHeight===810){
+    fields[2].value=72;fields[3].value=96;fields[4].value=1.25
+    select(458,485,52,71)
+   }else select(0,0,im.naturalWidth,im.naturalHeight)
+  }catch{
+   if(turn===token){reset();info.textContent='无法读取这张图。请改用普通 8 位静帧。'}
+  }
+ }
+ const coords=e=>{
+  const d=dest.getBoundingClientRect(), clamp=v=>Math.max(0,Math.min(1,v))
+  return [Math.round(clamp((e.clientX-d.left)/d.width)*preview.naturalWidth),
+          Math.round(clamp((e.clientY-d.top)/d.height)*preview.naturalHeight)]
+ }
+ const drag=e=>{
+  if(e.pointerId!==start?.pointerId||!preview)return
+  const [x,y]=coords(e),[u,v]=start.xy,w=Math.abs(u-x),h=Math.abs(v-y)
+  if(w>0&&h>0)select(Math.min(x,u),Math.min(y,v),w,h)
+ }
+ dest.onpointerdown=e=>{
+  if(e.button!==0||!preview||!e.isPrimary)return
+  dest.setPointerCapture(e.pointerId)
+  start={xy:coords(e),pointerId:e.pointerId}
+ }
+ dest.onpointermove=drag
+ dest.onpointerup=e=>{drag(e);start=null}
+ dest.onlostpointercapture=()=>{start=null}
+ Q('[data-cone]',panel).onclick=()=>load()
+ Q('[data-upload]',panel).onclick=()=>file.click()
+ file.onchange=()=>{if(file.files.length)load(file.files[0])}
+ clear.onclick=()=>{reset();fields.forEach(i=>i.value=i.defaultValue);update()}
+ for(const field of fields.slice(0,2))field.oninput=()=>{
+  if(preview&&box){
+   layer.hidden=true;box=null
+   info.textContent='已改用手填宽高。重新框选可同步尺寸。'
+  }
+ }
+}
+
+function sectionTool(){
+ return `<section class="instrument crosslab" aria-label="路肩相对路缘的横断面">
+  <div class="calcap"><b>右路缘是零点</b><span>Sonoma T5　/　毫米</span></div>
+  <div class="boxbuttons"><button type="button" data-profile="fixed">修订断面</button>
+  <button type="button" data-profile="fault">模拟越线</button></div>
+  <svg viewBox="0 0 780 255" role="img" aria-label="从车道指向草地，横断面高度夸张，正偏距朝右"></svg>
+  <div class="crossfields">
+   <label>白线退距 <b></b><input type="range" min="0" max="160" value="85" aria-label="白线退距，毫米"></label>
+   <label>起坡偏距 <b></b><input type="range" min="-300" max="80" value="9" aria-label="起坡相对路缘的偏距，毫米"></label>
+   <label>路缘到峰顶 <b></b><input type="range" min="0" max="140" value="100" aria-label="相对路缘的峰高，毫米"></label>
+  </div>
+  <output aria-live="polite"></output>
+  <small>宽度 1160 mm，白线宽 130 mm。朝草地为正，负的间隔代表搭接。以同里程路缘为高度零点，图中高度放大约 3 倍。模拟越线只演示偏距符号，未复原旧版全段。偏距为负的断面不可交给练习脚本。</small>
+  <div class="bendexport"><a data-bend download="guide-bend.json">下载练习参数 ↓</a><small data-expnote></small></div>
+  <details class="bendrun"><summary>把这两种路肩放进 Blender</summary><small>将下载的 guide-bend.json 放在练习副本的技能根目录，按顺序执行。脚本从零生成一段虚构弯道。先数齿，再看右黄肩。输出请用新目录。</small><pre><code></code><button class="copy" data-copy="1">复制</button></pre><small>练习方法和引擎路径见 <a href="#workshop">第 05 章</a>。控制尺寸按弧长取整，实际齿距以检查报告为准。</small></details>
+ </section>`
+}
+function setupSection(el){
+ const sliders=A('input',el), graph=Q('svg',el), answer=Q('output',el)
+ function set(v){sliders.forEach((s,i)=>s.value=v[i]);draw()}
+ const fmt=n=>n>0?'+'+n:String(n)
+ function draw(){
+  const [i,g,h]=sliders.map(s=>+s.value)
+  const start=180+.42*g, end=start+.42*1160, peak=start+.42*.6*1160
+  const Y=y=>201-1.21*h*y
+  const left=180-(130+i)*.42, right=180-i*.42
+  const edge=180, w=right-left
+  const points=shoulderProfile.map(([f,v])=>[start+f*(end-start),Y(v)].join(',')).join(' ')
+  A('.crossfields b',el).forEach((b,j)=>b.textContent=[i,fmt(g),h][j]+' mm')
+  const fsvg=`<rect x="0" y="201" width="180" height="25" fill="#3b4042"/>
+  <rect x="180" y="201" width="600" height="25" fill="#828e58"/>
+  <rect x="${left}" width="${w}" y="193" height="12" fill="#fffcf6" stroke="#8a8981"/>
+  <polygon points="${points}" fill="#efba54" stroke="#815c20" stroke-width="2"/>
+  <path d="M0 201H780 M180 28V229" fill="none" stroke="#49524f" stroke-dasharray="6 5" stroke-width="1.6"/>
+  <path d="M${peak} ${Y(1)}V201 M${peak-6} ${Y(1)}h12 M${peak-6} 201h12" stroke="#171815" fill="none" stroke-width="2"/>
+  ${g<0?`<rect x="${start}" y="192" width="${edge-start}" height="34" fill="#d7301180"/>`:''}
+  <path d="M${left+w/2} 191V130H17 M${start} 201V78H322" fill="none" stroke="#52534b"/>
+  <g fill="#202521" font-weight="550" font-size="19">
+  <text x="180" y="20" text-anchor="middle">路缘 0</text>
+  <text x="16" y="120">白线</text><text x="16" y="150" font-size="16">${fmt(-i-130)} 至 ${fmt(-i)}</text>
+  <text x="187" y="67">起坡 ${fmt(g)}</text>
+  <text x="${peak+11}" y="${h>50?Y(1)+42:145}">${h} mm</text>
+  <text x="16" y="249">← 主路</text><text x="763" y="249" text-anchor="end">草地 →</text></g>`
+  graph.innerHTML=fsvg
+  const gap=g+i, cross=Math.max(0,-g)
+  answer.innerHTML=`<span>白线外沿到起坡 <b>${fmt(gap)} mm</b></span><span>侵入铺装 <b>${cross} mm</b></span><strong>${g<0?gap<0?'越过白线外沿':'已侵入铺装':g===0?'恰好在路缘':'从草侧起坡'}</strong>`
+  for (const b of A('[data-profile]',el)) {
+   b.setAttribute('aria-pressed',String(i===85&&h===100&&g===(b.dataset.profile==='fixed'?9:-170)))
+  }
+ }
+ Q('[data-profile="fault"]',el).onclick=()=>set([85,-170,100])
+ Q('[data-profile="fixed"]',el).onclick=()=>set([85,9,100])
+ el.oninput=draw;draw()
+}
+const shoulderProfile=[[0,0],[.07,.13],[.32,.63],[.60,1],[.85,.80],[.96,.32],[1,0]]
+function syncExport(){
+ const strip=Q('.toothlab'), edge=Q('.crosslab')
+ if(!strip||!edge)return
+ const button=Q('[data-bend]',edge), note=Q('[data-expnote]',edge)
+ const [i,g,h]=A('input',edge).map(s=>+s.value)
+ const n=+Q('select',strip).value,[len,ampl,pct]=A('input',strip).map(e=>+e.value)
+ if(g<0||h===0){
+  button.removeAttribute('href')
+  button.setAttribute('aria-disabled','true')
+  note.textContent=g<0?'起坡点侵入主路。移回路缘或草侧后可下载。':'演示需要可见的凸脊。请把峰顶调高。'
+  return
+ }
+ const payload={
+  closed:false,line_m:.13,inset_m:i/1000,
+  curbs:[
+   {side:'R',start_m:6,end_m:32,kind:'saw',width_m:1.04,height_m:ampl/1000,
+    pitch_m:len/(n*1000),teeth_per_paint:n,taper_m:1.3,rise:pct/100},
+   {side:'R',start_m:34,end_m:54,kind:'raised',width_m:1.16,height_m:h/1000,
+    first:'Yellow',taper_m:1.55,pitch_m:1,gap_m:g/1000,height_base:'edge',profile:shoulderProfile}],
+  markers:[9,12,33,36].map(s=>({s_m:s,side:'L',outside_m:.53,size_m:.36}))
+ }
+ button.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(payload,null,2)+'\n')
+ button.removeAttribute('aria-disabled')
+ note.textContent='虚构右弯 · 每格 '+n+' 齿，黄肩峰高 '+h+' mm。只导出这两组练习参数。'
+}
+function exportLesson(){
+ if(!Q('.crosslab'))return
+ const base='blender -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 --python scripts/corner_lab.py -- --source work/guide'
+ Q('.bendrun code').textContent=['python3 scripts/circuit.py demo --layout guide-bend.json --out-dir work/guide',
+  'python3 scripts/circuit.py check work/guide',
+  base+' --out-dir work/view-saw --view profile --station 13.75',
+  base+' --out-dir work/view-yellow --view detail --station 37.2 --save'].join('\n')
+ for(const w of A('.toothlab,.crosslab')){
+  w.addEventListener('input',syncExport);w.addEventListener('change',syncExport)
+  w.addEventListener('click',syncExport)
+ }
+ syncExport()
+}
+
+const wiring={
+ asphalt:{
+  after:'#asphalt-s2', title:'柏油的四条接线', dest:'材质 · Laguna Seca',
+  paths:[
+   ['底色','c','Image Texture|底色图 · sRGB|Color','RGB to BW|Map Range 加色带|Color Ramp 颜色','Principled BSDF|Base Color|Metallic 0','先断开积胶和磨耗。映射亮度 0.021–0.115 后再上色，白线另做。','压低色带亮端。颗粒明暗还在，满地白点应该减少。'],
+   ['高光','v','Image Texture|粗糙度 · Non-Color|Color','Map Range|0.35–0.944|0.732–0.879','Principled BSDF|Roughness|结果限制在 0–1','映射后用 Math 节点叠加补丁和轮迹蒙版，再钳制。','固定底色，单独切换轮迹区的 −0.015，斜光下反射带应稍微变窄。'],
+   ['切线法线','n','Normal Map|Tangent · 指定 UV|Normal','Bump|Normal|Normal','Principled BSDF|Normal|只改着色','将 Non-Color 法线贴图接 Normal Map 的 Color。Bump 的另一个输入 Height 接细粒高度。','先把 Bump 的 Strength 归零，观察切线法线。再恢复细粒，检查掠射光有没有碎闪。'],
+   ['细粒高度','h','Image Texture|灰度图 · Non-Color|Color','Bump|Height|Normal','Principled BSDF|Normal|不改路肩几何','同一个 Bump 同时接收切线法线和高度。Distance 在米制场景试 0.000617，强度从低往上调。','转动侧光，检查颗粒明暗是否翻转。高差影响剪影和轮胎时，改网格。']
+  ]
+ },
+ vehicle:{
+  after:'#vehicle-s5',title:'银底和清漆分别接线',dest:'材质 · 159 GR Supra',
+  paths:[
+   ['银底 A','h','Voronoi Texture|3D · F1 · 951|Color','Bump|Height · 89 µm|Normal','Principled A|Normal|颗粒反射','在 Bump 填 Distance 0.000089 m、Strength 0.047。Normal 接银底，独立保留清漆法线。','把最终的 Mix Shader 系数设为 0，单独观察较窄的银底高光。'],
+   ['银底 B','h','Noise Texture|3D · Scale 191|Fac','Bump|Height · 105 µm|Normal','Principled B|Normal|颗粒反射','噪声 Detail 2.5、Roughness 0.589。Bump 用 0.000105 m、Strength 0.021。','把最终的 Mix Shader 系数设为 1。银底反射应比 A 宽，清漆里的窗框仍然清楚。'],
+   ['清漆','n','Geometry|平滑表面|Normal','Bump × 3|低 → 中 → 细|Normal','Principled A / B|Coat Normal|共用一条链','前一级的 Normal 输出接后一级的 Normal 输入。三层各自的 Noise Fac 进对应 Height。最后一个输出分接 A 和 B 的 Coat Normal。','临时把 Geometry 的 Normal 直通两个 Coat Normal。长亮带变直时，再逐档恢复。'],
+   ['合成','s','Principled A / B|各自带清漆|两路 BSDF','Mix Shader|先 A 后 B|Fac 0.515','Material Output|Surface|单层表面','用 Mix Shader 混两路着色器，A、B 的 Coat Weight 均为 0.91。','用侧面护墙作长反光。若高光断点始终固定在接缝，回查法线和拓扑。']
+  ]
+ },
+ landscape:{
+  after:'#landscape-s3',title:'草叶怎样接收背光',dest:'材质 · Sonoma',
+  paths:[
+   ['漫反射方向','n','Geometry|世界空间|Normal','Mix · Vector|混入世界向上|Normalize','Principled BSDF|Normal|仅反射分支','A 接法线，B 填 (0, 0, 1)。在案例中用 0.715 混合，再经过 Vector Math 的 Normalize。','将混合系数调回 0 看暗点是否增加。若整坡亮成一块，查叶片自发光与草底。'],
+   ['叶片透光','s','叶片底色|保留叶尖色差|Color','Translucent BSDF|Color|BSDF','Mix Shader|第二个 Shader|保留叶片法线','让 Translucent 的 Normal 保持默认，或接原本的叶片法线。上一路的向上混合仅给 Principled。','用同一簇草试正逆光。背光叶片应透出浅色，根部还能看见阴影。'],
+   ['合成','s','两路 BSDF|反射在前，透光在后|Shader','Mix Shader|Fac 0.266|Shader','Material Output|Surface|先关自发光','沿用同一草簇、种子和灯光，在 0 和 0.266 之间做对照。案例数字只适用于当时的光线。','查看放大原图的亮点与暗点数量，再看行驶时有没有一闪一闪的黑点。']
+  ]
+ },
+ air:{
+  after:'#air-s1',title:'世界节点里的天空与补光',dest:'世界 · Thunderhill',
+  paths:[
+   ['取样方向','n','Texture Coordinate|世界节点|Generated','Vector Rotate|绕 Z 旋转|Vector','Environment Texture|Vector|HDR 环境图','使用世界环境的取样方向。案例以 Z 轴旋转 0.71 rad。照明与可见天空共用同一方向。','在一颗镜面球和一根竖杆上检查太阳与影子方位，避免把取样角当太阳方位。'],
+   ['环境补光','c','环境图|线性 HDR|Color','Vector Math|Minimum 再 Multiply|线性颜色','Mix · Color|A|基础环境','Minimum 与 (6, 6, 6) 逐通道取小，再乘 (1.008, 0.983, 0.964)。B 接下一节的云天颜色。','暂时关闭额外 Sun。若地面还有很硬的第二道影子，先处理环境图中的直射亮区。'],
+   ['射线权重','v','Light Path|相机与光泽|两路标记','Math|光泽乘权再 Add|Clamp','Mix · Color|Factor|0 取 A，1 取 B','权重等于 Is Camera Ray 加 0.416 倍 Is Glossy Ray，最后限制到 0–1。','前摄应该能看到完整的云形。降低光泽权重时，留意漆面反射，别同时动太阳。'],
+   ['输出','w','Mix · Color|A 补光，B 天空|Result','Background|Color|Strength 0.948','World Output|Surface|世界输出','按上述支路连接，天空只输出一次。额外 Sun 属于场景灯物体，不接在世界节点里。','在同一张图同时看杆影、天空和玻璃反光。三者方向一致后再做薄雾。']
+  ]
+ }
+}
+
+function addWiring(){
+ const spec=wiring[page]
+ if(!spec)return
+ const label='wire-'+page
+ const title=esc(spec.title)
+ const target=Q(spec.after)
+ const el=document.createElement('section')
+ el.className='wiring'
+ el.setAttribute('aria-label',title)
+ el.innerHTML=`<div class="wirehead"><b>${title}</b><small>${esc(spec.dest)}</small></div>
+  <div class="wirectrl" role="group" aria-label="选择接线分支">${spec.paths.map(([txt],i)=>`<button data-wire="${i}" type="button" aria-controls="${label}">${esc(txt)}</button>`).join('')}</div>
+  <div id="${label}" aria-live="polite" aria-atomic="true" class="wireview"></div>`
+ target.after(el)
+ const draw=(i)=>{
+  const [txt,kind,a,b,c,link,test]=spec.paths[i]
+  const group=Q('.wireview',el)
+  const connector=`<svg aria-hidden="true" viewBox="0 0 40 18" width="40" height="18"><path d="M0 9H37M29 3L37 9 29 15" stroke="currentColor" stroke-width="2" fill="none"/></svg>`
+  group.innerHTML=`<div class="wirechain t-${kind}" role="list" aria-label="${esc(txt)}，按信号先后排列">
+   ${[a,b,c].map(node=>{
+    const [name,detail,pin]=node.split('|')
+    return `<div class="wirenode" role="listitem"><div><b>${esc(name)}</b></div><span>${esc(detail)}</span><em>${esc(pin)}</em></div>`
+   }).join(connector)}
+  </div>
+  <div class="testwire"><div><b>接线</b><span>${esc(link)}</span></div>
+  <div><b>试片</b><span>${esc(test)}</span></div></div>`
+  for(const b of A('[data-wire]',el))b.setAttribute('aria-pressed',String(+b.dataset.wire===i))
+ }
+ for(const b of A('[data-wire]',el))b.onclick=()=>draw(+b.dataset.wire)
+ draw(0)
+}
+
+loadPage()
+</script>
+</body>
+</html>

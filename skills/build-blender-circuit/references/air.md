@@ -1,26 +1,28 @@
-# 天空、自然光和空气透视
+# Sky, natural light and atmospheric perspective
 
-在坡顶选一个能同时看到近路面、中景楼房和几层远山的机位。锁住焦距、相机和地面材质，分别出阴天、晴天两张图。先遮住天空看地面，能否凭立杆阴影、草坡明暗和远山对比度分出天气。若只有天变蓝，先检查天空有没有参与照明和反射。
+[Chinese edition](air.zh-CN.md)
 
-| Thunderhill T9 · E037 阴天渲染 | 同一坡顶的晴天渲染 |
+Choose a crest with near pavement, buildings in the middle distance and layered hills. Lock lens, camera and ground material. Render overcast and clear views. Cover the sky and identify the weather from post shadows, grass slopes and distant contrast. If only the sky turns blue, check whether it contributes to lighting and reflections.
+
+| Thunderhill T9 · E037 overcast | Same crest in sun |
 | --- | --- |
-| ![阴天光下的柏油、反光杆和远山](../assets/case/ridge-grey.webp) | ![晴空积云下，右侧反光杆有短影，左侧建筑背光，远坡仍有层次](../assets/case/ridge-sun.webp) |
+| ![Asphalt, reflective posts and distant hills under overcast light](../assets/case/ridge-grey.webp) | ![Cumulus sky, short shadow on the right, backlit buildings on the left and layers in the distant hills](../assets/case/ridge-sun.webp) |
 
-两张都是模型渲染。阴天参考了车载当天的光线，晴天是另选的拍摄天气。下列数值用于复现这组实验。换环境图、太阳高度或色彩管理后，先拿灰球、镜面球和一根直杆重新标定。
+Both are renders. The overcast version follows the recorded day. The sunny version is an alternate shoot. Values below reproduce this experiment. Recalibrate with a gray sphere, mirror sphere and vertical pole after changing environment, solar elevation or color management.
 
-## 分开调直射光、补光与反射
+## Separate direct light, fill and reflections
 
-Thunderhill V03c 的晴天分支使用 [Poly Haven 的 Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) 4K HDR 环境。先在世界节点里复制出两条支路，共用同一组世界方向。将方向向量绕 Z 轴旋转 0.71 弧度，再送进 Environment Texture。这里转的是**取样方向**，不能把这个数字直接当成太阳方位角。
+Thunderhill V03c uses the 4K [Poly Haven Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) HDR environment for sun. Build two World branches sharing the same direction coordinates. Rotate the direction 0.71 radians about Z before Environment Texture. This rotates the **sampling direction**. Determine the sun's azimuth separately.
 
-1. **先单看太阳。** 在水平面放直杆，用杆影确定方向和高度。场景 X 向东、Y 向北、Z 向上。该机位使用的太阳方向从地面看，方位约为从格网北顺时针 165°，仰角约 47.7°。把 Sun 灯的局部正 Z 指向太阳，光沿局部负 Z 落下。Strength 取 6.44，Angle 为 0.018 弧度，约 1.03°。确认杆影朝反方向，再看树荫边缘的软硬。
-2. **再接补光。** 用场景线性的 HDR 颜色，将各通道上限截到 6，再逐通道乘 (1.008, 0.983, 0.964)。这是光照支路对极亮日盘的处理。世界 Background 强度取 0.948，AgX 搭配 Medium High Contrast，基础曝光 −0.432 EV。关掉 Sun 单看环境，若还能看见第二道很硬的杆影，继续压低或移除环境里的直射亮斑。也可只让原始 HDRI 提供直射光，关闭额外太阳灯。
-3. **给相机和反射分配天空。** 另一路生成可见的蓝天云层。Light Path 节点将相机射线权重设为 1，光泽射线权重设为 0.416，相加后钳制到 0–1，作为从补光支路到可见天空的 Mix 因子。这样相机看完整云层，车漆和窗玻璃的光泽反射保留部分云形。若天空的亮区和镜面球主高光分居两边，先对齐方位。
+1. **Isolate the Sun.** Set a vertical pole on level ground to read direction and altitude from its shadow. Scene X is east, Y north and Z up. The sun as seen from the ground is about 165° clockwise from grid north and 47.7° above the horizon. Aim the Sun's local +Z toward it. Light travels along local −Z. Use Strength 6.44 and Angle 0.018 radians, about 1.03°. Confirm that the shadow points away and inspect softness at tree-shadow edges.
+2. **Add fill.** Clamp each scene-linear HDR channel to a maximum of 6, then multiply by (1.008, 0.983, 0.964) componentwise. This limits the bright solar disc on the lighting branch. Set World Background strength to 0.948, AgX with Medium High Contrast and base exposure −0.432 EV. Disable the Sun and inspect the environment alone. For a second hard shadow, suppress or remove the direct spot in the map. Alternatively, use the original HDRI for direct light and disable the added Sun.
+3. **Route the sky to the camera and reflections.** The other branch generates visible blue sky and clouds. In Light Path weight camera rays at 1 and glossy rays at 0.416. Sum and clamp to 0–1 for a Mix from fill to visible sky. The camera sees full clouds while paint and glass pick up part of the cloud pattern. If the bright sky and the primary mirror-ball highlight sit on opposite sides, align their directions first.
 
-## 让云和草坡有联系
+## Connect clouds to the landscape
 
-蓝天底色近天顶深，靠地平线逐渐变浅。案例从环境图取线性通道比值 `R / max(B, 0.001)`，减去随仰角和向阳程度变化的晴空基线。用 Map Range 将剩余量拉到 0–1，得到云层遮罩。保留绿色通道的明暗变化来塑造云体，向阳侧稍暖、背光稍冷。该案例的基础混合上限为 0.582，单位视线的竖直分量从 0.057 到 0.251 逐渐放开遮罩，防止山脊边缘围出一圈白墙。红蓝比值法依赖这张图的色彩，换黄昏天空应重新取样。
+Use deeper blue at the zenith and lighten toward the horizon. This scene takes the linear ratio `R / max(B, 0.001)` from the environment and subtracts a clear-sky baseline that varies with elevation and sun alignment. Map the residual to 0–1 for a cloud mask. Preserve green-channel variation for cloud volume. Warm the sunward side slightly and cool the back. The base mix is capped at 0.582. Open the mask gradually as the unit ray's vertical component rises from 0.057 to 0.251 to avoid a white wall above the ridge. This red-blue ratio depends on the map. Resample for a sunset.
 
-复建这张天空的基础云层时，取世界单位视线的向上分量 z，限制在 0–1。用视线与指向太阳的单位向量做点积，记作 μ。下式中 M 表示勾选 Clamp 的线性 Map Range，mix 按权重插值。这个简化版本省去局部云带的降密度处理。
+To reconstruct the base cloud layer, clamp z, the up component of the world-space unit ray, to 0–1. Let μ be the dot product between that ray and the unit vector toward the sun. In the formulas M is a linear Map Range with Clamp enabled, and mix interpolates by weight. This simplified version omits thinning local cloud bands.
 
 ```text
 M(x,a,b) = clamp((x−a)/(b−a), 0, 1)
@@ -37,17 +39,17 @@ cloud = value × mix((0.864,0.973,1.134), (1.031,1.019,0.986), M(μ,−0.62,0.93
 sky = mix(clear_sky, cloud, alpha)
 ```
 
-需要地面云影时，可在场地上方做一层透明滤片。本例放在局部 Z 约 1044 m，只对阴影射线可见，关闭相机、漫反射、光泽和透射可见性。用滤片采样点相对场地原点的方向，沿用同一环境图和旋转，按云量把透明着色器的透过色从白色混至 (0.549, 0.570, 0.639)，边缘渐退。开关滤片检查路面和树冠阴影，确保云斑不会贴着相机移动。这个高度是视觉近似，不代表当天云底高度。
+For cloud shadows add a transparent filter plane above the venue. Here local Z is about 1044 m. Enable only shadow-ray visibility, disabling camera, diffuse, glossy and transmission. Use the direction from venue origin to the sample point on the plane with the same environment and rotation. By cloud coverage mix Transparent BSDF color from white to (0.549, 0.570, 0.639) and fade the edges. Toggle the plane to inspect road and canopy shadows. Cloud patches should stay independent of camera motion. This is an artistic height estimate without measured cloud-base data.
 
-## 当车和车库像两张拼图
+## When the car and garage feel disconnected
 
-| Sonoma E 镜头 · 第 234 帧 V32 | 同帧 V33 |
+| Sonoma shot E · Frame 234 V32 | Same frame V33 |
 | --- | --- |
-| ![旧版车尾发灰，远处车库反而很实](../assets/case/air-old.webp) | ![新版车库和远坡逐层淡去，左侧窗框厚度可辨](../assets/case/air-new.webp) |
+| ![The old tail looks washed out while the distant garage stays solid](../assets/case/air-old.webp) | ![Garage and hills recede in layers with visible depth to the window frames on the left](../assets/case/air-new.webp) |
 
-旧版 Mist 在 171 m 饱和，为保住天际线，又在 135–171 m 将光程乘数降到 0.42。结果是远处建筑受雾影响比前面的车还小。V33 让这一镜头里的车、地面和建筑共用一条距离曲线，同时补了玻璃、窗框与内凹阴影。这里是早期局部镜头，不能据此确定现版场地布局。
+The early Mist pass saturated at 171 m. To preserve the skyline, a path multiplier fell to 0.42 over 135–171 m. This left distant buildings less affected by haze than the nearer car. V33 applied one distance curve to vehicle, ground and buildings. It also added glazing, frames and recessed shadows. This early local shot cannot establish the current circuit layout.
 
-打开 Mist 通道，Start 取 0、Depth 取 560 m、Falloff 选 Linear。将通道乘以 560 换回距离 d。以下为该镜头的合成权重，可用 Math 和 Map Range 节点搭建。最后以 w 从原始场景色混向受太阳方向影响的空气颜色。
+Enable Mist with Start 0, Depth 560 m and Linear Falloff. Multiply the pass by 560 to recover distance d. Build the following compositing weights with Math and Map Range nodes. Mix the original scene toward sun-dependent air color by weight w.
 
 ```text
 x = max(0, min(d, 560) − 6.4)
@@ -57,12 +59,12 @@ g = u³ × (u × (6u − 15) + 10)
 w = 1 − exp(−0.00088 × p × (0.065 + 0.935 × g))
 ```
 
-| 相机射线命中位置 | 距离 | 旧散射权重 | 新散射权重 |
+| Camera ray hit | Distance | Old scatter weight | New scatter weight |
 | --- | --- | --- | --- |
-| 近处柏油 | 24.91 m | 0.45% | 0.30% |
-| 栏杆 | 101.18 m | 11.93% | 8.00% |
-| 车尾 | 129.30 m | 15.18% | 10.25% |
-| 车库 | 225.83 m | 8.85% | 17.24% |
-| 远坡 | 464.96 m | 8.06% | 22.54% |
+| Near asphalt | 24.91 m | 0.45% | 0.30% |
+| Railing | 101.18 m | 11.93% | 8.00% |
+| Tail | 129.30 m | 15.18% | 10.25% |
+| Garage | 225.83 m | 8.85% | 17.24% |
+| Far slope | 464.96 m | 8.06% | 22.54% |
 
-这些百分数是合成前的权重，不能从成片亮度直接读出。按 0.1 m 步长检查 0–560 m 的 5601 个样本，新曲线没有发生远近倒置。镜头跨到公里级山地时，要按实际可见范围重新定深度和衰减，单独检查天空、薄网和车身边缘。若画面有局部低云或雾团，再增加空间密度变化。案例图由 Tailai Lihe 提供，详见[图版署名与使用范围](../NOTICE.md)。
+These are pre-composite weights. They cannot be read directly from output brightness. Checking 5601 samples at 0.1 m steps over 0–560 m showed no depth inversions on the new curve. For kilometer-scale landscapes set depth and falloff to the actual visible range and inspect sky, fine fencing and car edges separately. Add spatial density variation for local fog or low clouds. Case plates by Tailai Lihe. See [credits and scope](../NOTICE.md).

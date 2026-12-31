@@ -16,7 +16,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED, ZIP_STORED, BadZipFile
 
 sys.dont_write_bytecode = True
 from release_files import (ATTACHMENTS, FILES, NAME, PLATES, REFERENCES, ROOT, read,
-                           reviewed_images, safe_text)
+                           reviewed_images, safe_text, edition)
 
 
 def inventory(root=ROOT):
@@ -51,7 +51,8 @@ def check_text(name, data):
             raise ValueError('Review table shape: '+name)
         if any(cell.lstrip().startswith(('=', '+', '@')) for row in rows for cell in row):
             raise ValueError('Review formula-like content: '+name)
-    if name in ('NOTICE.md','assets/case/NOTICE.md','LICENSE','README.md','index.html'):
+    canonical = name.replace('.zh-CN.', '.')
+    if canonical in ('NOTICE.md','assets/case/NOTICE.md','LICENSE','README.md','index.html'):
         if 'Tailai Lihe' not in s:
             raise ValueError('Missing credit: '+name)
     if name.endswith('.md'):
@@ -61,16 +62,16 @@ def check_text(name, data):
             dest = (ROOT/name).parent / target
             if not dest.is_file() or dest.resolve().relative_to(ROOT).as_posix() not in FILES:
                 raise ValueError(f'Bad link in {name}: {target}')
-    if name == 'SKILL.md':
+    if canonical == 'SKILL.md':
         if not s.startswith('---\nname: '+NAME+'\ndescription: "') or '\n---\n' not in s[4:]:
             raise ValueError('Check Skill name and frontmatter')
-        if any('references/'+ref+'.md' not in s for ref in REFERENCES):
+        if any(edition('references/'+ref+'.md', canonical != name) not in s for ref in REFERENCES):
             raise ValueError('A chapter is not reachable from SKILL.md')
-    if name == 'agents/openai.yaml' and '$'+NAME not in s:
+    if canonical == 'agents/openai.yaml' and '$'+NAME not in s:
         raise ValueError('Check Skill default prompt')
 
 
-def inspect_book(page, blobs, inline=False):
+def inspect_book(page, blobs, inline=False, zh=False):
     marker = '<script type="application/json" id="book">'
     if page.count(marker) != 1:
         raise ValueError('Missing or duplicate lesson data')
@@ -96,7 +97,7 @@ def inspect_book(page, blobs, inline=False):
             raise ValueError('Check picture path: '+name)
     if used != PLATES:
         raise ValueError('Image manifest differs')
-    expected = {n:blobs[n].decode().replace('\r\n', '\n') for n in ATTACHMENTS} if inline else {}
+    expected = {n:blobs[n].decode().replace('\r\n', '\n') for n in (edition(k, zh) for k in ATTACHMENTS)} if inline else {}
     if book['files'] != expected:
         raise ValueError('Check reader downloads')
 
@@ -109,17 +110,20 @@ def check(standalone=None):
         check_text(name, data)
         blobs[name] = data
     from build_guide import render
-    folder = blobs['index.html'].decode().replace('\r\n', '\n')
-    if render(False) != folder:
-        raise ValueError('Stale index.html. Run tools/build_guide.py first.')
-    inspect_book(folder, blobs)
+    for zh in (False, True):
+        name = edition('index.html', zh)
+        folder = blobs[name].decode().replace('\r\n', '\n')
+        if render(False, zh) != folder:
+            raise ValueError(f'Stale {name}. Run tools/build_guide.py first.')
+        inspect_book(folder, blobs, zh=zh)
     if standalone is not None:
         if standalone.is_symlink() or not standalone.is_file() or standalone.stat().st_size > 32_000_000:
             raise ValueError('Use a regular standalone HTML file.')
         page = standalone.read_text(encoding='utf-8')
-        if render(True) != page:
+        zh = '<html lang="zh-CN">' in page
+        if render(True, zh) != page:
             raise ValueError('Standalone HTML differs from sources')
-        inspect_book(page, blobs, True)
+        inspect_book(page, blobs, True, zh)
         print('Verified all embedded figures and downloads in the standalone HTML.')
     print(f'Checked {len(blobs)} files. {len(PLATES)} reviewed stills, '
           f'{len(REFERENCES)} chapters, {len(ATTACHMENTS)} source downloads.')

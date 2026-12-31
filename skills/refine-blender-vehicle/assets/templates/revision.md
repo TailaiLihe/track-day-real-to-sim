@@ -1,27 +1,27 @@
-# 单次改动记录
+# Single revision log
 
-复制到自己的项目，写一件能单独撤销的改动。每条证据写明照片编号、配置和支持范围。
+Copy into your project. Describe one reversible change. Record photo ID, configuration and scope for each piece of evidence.
 
-| 项目 | 本轮记录 |
+| Item | This revision |
 |---|---|
-| 车型、代际、年款、市场、左右舵、变速箱、改装阶段 | |
-| 要看的机位、输出尺寸、像区及最小可见细节 | |
-| 原档与工作副本标识、Blender 版本、当前帧 | |
-| 可改的对象、材质和范围 | |
-| 已确认且必须保护的对象、共享材质、绑定 | |
-| 修改假设与反例 | |
-| 原片和依据，区分实测、车主确认、厂标、图估、艺术设定 | |
-| 与同状态照片冲突之处、留出照片 | |
-| 机位、内参、灯位、曝光、种子、可见性 | |
-| 改前与改后，白模、光泽素面、材质图 | |
-| 通过条件及实际读数，注明单位、分母、残余最大点 | |
-| 开口边、穿插、法线、UV、遮挡与运动极限 | |
-| 轮组变更时记轮胎、车高、垫片、前后内衬、转角和中性外倾所在层级 | |
-| 压缩和回弹的资料来源、坐标轴、轮心 XYZ、轮轴姿态、限位、运动比定义与单位 | |
-| 每轮与内外轮拱、轮胎与路面、前铲与路面的最紧时刻，采样间隔、相交件和未覆盖范围 | |
-| 保护区复核与必要例外 | |
-| 是否通过、遗留不确定性、最小补拍需求 | |
-| 回退路径与下次唯一变量 | |
-| 公开范围、授权记录和署名 | |
+| Model, generation, year, market, steering side, gearbox and build stage | |
+| Intended view, output dimensions, region and smallest visible detail | |
+| Original and working copy IDs, Blender version and frame | |
+| Editable objects, materials and boundaries | |
+| Approved objects, shared materials and rigs to protect | |
+| Hypothesis and potential counterexample | |
+| Photos and evidence, separating measurements, owner confirmation, factory data, image estimates and artistic settings | |
+| Conflicts with same-state photos and reserved views | |
+| Camera, intrinsics, light, exposure, seed and visibility | |
+| Before and after clay, gloss and material renders | |
+| Pass conditions, readings, units, denominator and worst residual | |
+| Boundaries, intersections, normals, UVs, occlusion and motion limits | |
+| For wheel changes, log tires, ride height, spacers, front and rear liners, steering and where neutral camber is applied | |
+| Compression and rebound sources, axes, hub XYZ, axle pose, stops, ratio convention and units | |
+| Closest approach per wheel to both arch surfaces, tires to road and splitter to road, step size, contacts and uncovered intervals | |
+| Protected region checks and necessary exceptions | |
+| Acceptance, remaining uncertainty and minimum extra photos | |
+| Rollback location and single next variable | |
+| Publication scope, permissions and credits | |
 
 © 2026 Tailai Lihe · MIT

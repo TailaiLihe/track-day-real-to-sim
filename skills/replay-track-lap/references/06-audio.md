@@ -1,73 +1,75 @@
-# 06　同一条时间轴，九条独立音轨
+# 06 · One timeline, nine independent stems
 
-目标是让人闭眼也能听出松油、降挡、磕肩、反打和重新加速的顺序。先剪一段直线与一段过弯，用每层静音、独听和慢速画面核对。最终主混音只取程序生成的效果声。示例不读取车载音频，也不需要音色库。
+[Chinese edition](06-audio.zh-CN.md)
 
-## 从录音识别事件，独立生成新声音
+The goal is to hear the lift, downshift, kerb strike, steering correction and return to power in order with your eyes closed. Cut a straight and a corner first. Mute and solo each layer against slow-motion footage. The final mix uses only synthesized effects. The example reads no onboard audio and needs no sample library.
 
-有原片录音时，可以在私有工作区用它检验时刻。先按第 02 章把声音换到圈内秒。对单声道副本做短时傅里叶分析，起点可用 40 ms Hann 窗、10 ms 步长。48 kHz 下为 1920 点、480 点。注意帧时间是窗中心还是左边。保留未压缩分析副本，避免自动增益和去噪抹掉瞬态。
+## Identify events in a recording and synthesize fresh audio
 
-1. 把发动机阶次画到谱图上。在邻域留保护带，急变转速和延迟不确定时加宽。随转速移动的窄带优先判为动力系统。匀速的宽带底噪用相邻直线估计。
-2. 对剩余部分看低频冲击、短时频谱变化、中高频宽带摩擦和窄带啸叫。用按频带的局部中位数和 MAD（偏差绝对值中位数）标异常。保留超过阈值前后的完整窗口。先看时频图，后查其他通道和画面，记录不同证据有无冲突。
-3. 匹配事件窗，容差由视频周期、采样周期、时钟残差和窗中心不确定度共同决定。查压肩处轮子、垂向 G、车内异响是否同时出现。制动中若尖峰跟 RPM 同步扫频，先排除降挡。直道上突然出现外车要单独标记。
-4. 用同速、相似转速但没有目标动作的一段作负例。麦克风限幅、相机固定架、风噪、座舱共振都可能制造假阳性。频谱掩膜分出来的轨道常串音。不要把录音里的分层直接混进要求纯合成的成片。
+If the original recording is available, use it privately to verify timing. Convert audio time to lap seconds as in Chapter 02. Run a short-time Fourier transform on a mono copy. Start with a 40 ms Hann window and a 10 ms hop, or 1920 and 480 samples at 48 kHz. Check whether time stamps refer to the window center or its left edge. Keep an uncompressed analysis copy. Automatic gain and noise reduction can erase transients.
 
-推荐记录 `start,end,channel,evidence,conflict,confidence,design_only,review`。例如“压力充足、车速非零、原声无尖啸、为了表达刹车加入、design_only=1”。刹车灯、制动载荷和是否尖叫分开决定。
+1. Plot engine orders on the spectrogram. Allow a guard band around each order and widen it for rapid RPM changes or uncertain delays. Treat narrow bands that track RPM as likely powertrain sounds. Estimate the steady broadband floor on a nearby straight.
+2. Inspect the residual for low-frequency impacts, rapid spectral changes, broadband friction in the mids and highs, and narrow squeals. Flag outliers using a local median and median absolute deviation (MAD) per band. Keep full windows before and after each threshold crossing. Inspect the spectrogram first, then the other channels and video. Log conflicting evidence.
+3. Match event windows with a tolerance that accounts for the video frame period, sensor sample period, clock residual and uncertainty in the window center. Check that wheel contact on a kerb, vertical G and a cabin rattle coincide. If a peak sweeps with RPM under braking, rule out a downshift first. Tag passing cars separately.
+4. Use a negative control at similar speed and RPM without the target action. Mic clipping, camera mounts, wind and cabin resonance all produce false positives. Spectral masks often leak other sounds into an isolated track. Keep those recordings out of a fully synthetic mix.
 
-## 听一次动作里的不同声音
+Log `start,end,channel,evidence,conflict,confidence,design_only,review`. For example, the car was moving under brake pressure with no audible squeal, so an added brake cue gets `design_only=1`. Set brake lights, braking load and squeal independently.
 
-打开 [合成分轨试听](../index.html#earLab)。每个片段都从公开练习的 48 kHz 分轨切出，首尾各淡化 8 ms，单独试听时使用页面标出的固定倍率。切到混音会跳到同一时窗，保持视频中的相对电平。波形把左右声道的绝对峰值每段分成 200 格，各图按自身峰值缩放。比较绝对大小请读右上角放大前的 dBFS，或直接量原始 WAV。
+## Hear the layers in a single maneuver
 
-| 圈内练习时刻 | 先独听 | 再核对画面 |
+Open the [stem listening lab](../index.html#earLab). Each excerpt comes from the public exercise's 48 kHz stems and has 8 ms fades at both ends. Solo playback uses the fixed multiplier on the page. Switch to the mix to hear the same window at the relative levels in the video. Each waveform shows the absolute peaks of both channels in 200 bins, normalized to its own peak. Compare the unamplified dBFS readings at the top right or measure the original WAVs for absolute levels.
+
+| Exercise time | Solo first | Check the picture |
 |---|---|---|
-| 4.04 s | brake | 在尾灯亮着时找制动压力，分别验证灯光和声音的两个开关 |
-| 6.52 s | tire | 驾驶者右修方向时横摆仍向左。区分峰值与整个滑移候选窗口 |
-| 7.00–7.80 s | body、kerb_FL、kerb_RL | 用同一时间范围比较。左前轮 7.18 秒进入，左后轮 7.28 秒进入，车身冲击另外起伏 |
-| 8.40 s | engine | 在俯拍中听三升四，观察转速下落和挡位切换 |
-| 9.44 s | kerb_FL 的凸肩段 | 前轮离开凸肩时出现短低音。与早先锯齿段同为 4 倍试听，比较声音长短和响度 |
+| 4.04 s | brake | Look up brake pressure while the tail lamps are lit. Verify the light and sound gates separately. |
+| 6.52 s | tire | The driver corrects right while yaw is still left. Distinguish the peak from the full possible-slip window. |
+| 7.00–7.80 s | body, kerb_FL, kerb_RL | Compare the same interval. The front left enters at 7.18 s and the rear left at 7.28 s. Body impacts follow their own envelope. |
+| 8.40 s | engine | Listen for the shift from third to fourth in the overhead shot. Watch RPM fall and the gear change. |
+| 9.44 s | kerb_FL, raised section | Listen for a short thump as the front tire drops off the crest. Compare duration and level with the earlier serrated section, both at 4× gain. |
 
-需要复做这组教材时，按第 09 章复制 `cut_listener.csv` 为 `listener.csv` 并重新跑 `sound.py`，在包根目录运行 `python scripts/lesson.py trial trial/lesson`。输出到新建的 `trial/lesson/`。其中 `ear/` 和 `practice-signals.csv` 可与公开素材逐项核对。脚本仅供本章虚构练习使用，实车文件不能复制到公开目录。
+To reproduce this lesson, follow Chapter 09 to copy `cut_listener.csv` to `listener.csv` and rerun `sound.py`. From the package root run `python scripts/lesson.py trial trial/lesson`. Use a new `trial/lesson/` directory. Compare `ear/` and `practice-signals.csv` with the public assets. This script is for the fictional exercise only. Keep real session files out of public directories.
 
-## 通用代码怎么读
+## How the shared code works
 
-`python scripts/sound.py work` 读取 replay.json、motion.csv、contacts.csv，外景可加 listener.csv。令 T 为最后边界，N=round(T·Fs)，音频样点 n 对应 n/Fs，范围 [0,T)。连续量线性插值，开关由原始触发时刻生成包络。不要先把控制量降成 24 fps。示例噪声种子固定，按整段离线合成。长素材分块时保存相位、滤波器状态、噪声发生器、窗口尾巴和前后轮未结束的事件。
+`python scripts/sound.py work` reads replay.json, motion.csv and contacts.csv. Exterior shots can include listener.csv. With final boundary T, N=round(T·Fs) and sample n at n/Fs, the interval is [0,T). Interpolate continuous values linearly and generate envelopes from the original switch times. Keep the controls at their native rate before rendering at 24 fps. The example fixes the noise seed and synthesizes the full sequence offline. When processing long sessions in blocks, carry phase, filter states, noise generator state, window tails and unfinished front and rear contact events across blocks.
 
-| 输出 | 驱动 | 需要核对 |
+| Output | Inputs | Check |
 |---|---|---|
-| engine | rpm、cylinders、gas、gear | 基频升降、换挡卸载及转速落点 |
-| brake | brake、squeal_on/off、speed | 起响、松开尾音与低速衰减 |
-| tire | tire、ay、speed | 轻微擦滑与激烈反打是否可区分 |
-| body | az_high | 车内冲击与振动，包括没有路肩的接缝 |
-| road | speed | 连续的风路噪底，不随换挡消失 |
-| kerb_FL、FR、RL、RR | 四轮表面、距离与齿距 | 左右正确，前后轮错开，平漆安静 |
+| engine | rpm, cylinders, gas, gear | Pitch movement, torque cut during shifts and RPM after engagement |
+| brake | brake, squeal_on/off, speed | Onset, release tail and low-speed attenuation |
+| tire | tire, ay, speed | Can you tell mild scrub from a strong correction? |
+| body | az_high | Cabin impacts and vibration, including seams away from kerbs |
+| road | speed | Continuous wind and road bed through each shift |
+| kerb_FL, FR, RL, RR | Surface, distance and tooth pitch at each wheel | Correct side, staggered axles and silence on flat paint |
 
-### 引擎和换挡
+### Engine and shifts
 
-四冲程均匀点火可从平均点火频率 `f = rpm × cylinders / 120` 起步。六缸 6000 rpm 对应 300 Hz。对每个采样递推 `φ[n]=φ[n−1]+2π f[n]/Fs`。直接写成 `sin(2π f(t) t)` 会把转速变化率也算入瞬时音高。示例叠加基音、二三倍频和半频，油门提升响度和带通气流，软饱和控制峰值。升挡中心暂时降低约 48%，高斯宽度参数 32 ms。降挡跟随实际升转，避免在已有补油上再制造一次跃迁。
+For an even-firing four-stroke, start at the mean firing frequency `f = rpm × cylinders / 120`. A six-cylinder engine at 6000 rpm gives 300 Hz. Accumulate `φ[n]=φ[n−1]+2π f[n]/Fs` at each sample. Writing `sin(2π f(t) t)` directly introduces the rate of change of RPM into the instantaneous pitch. The example combines the fundamental with the second and third harmonics and a subharmonic at half frequency. Throttle raises level and band-passed intake noise. Soft saturation manages peaks. The upshift dip is about 48% at its center with a Gaussian width parameter of 32 ms. Follow the measured rise in RPM on downshifts so an existing throttle blip only happens once.
 
-要细化，另积曲轴角 `θ=∫2π rpm/60 dt`，每 4π 为一个循环。给每缸标出实际发火相位和少量固定振幅差异，使用带限脉冲激发进气与排气共振。转速决定周期，负载决定强度、谐波比例、涡轮惯性和收油衰减。涡轮转速未知就标作设计。高次谐波在接近 Nyquist 前淡出。用稳态转速、全油、收油和换挡各一段校准。不要用换挡次数强行改写测到的转速。
+For more detail, integrate crank angle separately as `θ=∫2π rpm/60 dt`, with a cycle every 4π. Give each cylinder its actual firing phase and a small fixed amplitude variation. Excite intake and exhaust resonances with band-limited pulses. RPM sets the period. Load sets intensity, harmonic balance, turbo inertia and lift-off decay. Mark unknown turbo speed as sound design. Fade higher harmonics before Nyquist. Calibrate on steady RPM, full throttle, lift-off and a shift. Preserve measured RPM regardless of the number of shifts.
 
-### 制动尖啸与轮胎擦滑
+### Brake squeal and tire scrub
 
-- 压力上越开启阈值，下越较低释放阈值。示例为 4/2 bar，起音 36 ms，释放 132 ms。`clip(v/7,0,1)` 压低停车声。基础窄带约 2750 + 3v Hz，叠轻微随机漂移和 1.63 倍共振。此处 v 用 m/s。示例只用压力开关，精细版再乘 `sqrt(clamp((P−Poff)/(P95−Poff),0,1))`，分母非正则停用。短暂松刹再补刹应从当前包络平滑接回。
-- 复用自有刹车音色时，在单独、获准使用的声音中避开发动机谐波，跨多个稳定窗量峰值频率、相对幅度、带宽和衰减。把若干窄带振子参数存配置，压力和速度控制激励。音高可乘 `2^(cents/1200)`，电平乘 `10^(dB/20)`。拉长制动时只延长控制曲线。这个包只含独立生成的演示振子。
-- tire 值来自第 04 章。示例将驱动轮超速、横 G 与油门相乘，还将持续反打候选作为强调开关。其后在约 635 Hz 上方调频，叠相邻非整数频率和 670–3650 Hz 噪声。横 G 另加较轻的 scrub。反打本身也可能是正常修正，生产时必须先审查候选，再降低或禁用误报。锁死、空转与横滑的触发要分开。
-- body 用垂向残差绝对值激励低频与内饰杂振。可另加“嘎吱”层，用侧倾速率、载荷换向和垂向冲击的短包络激励两三个阻尼振子。用一次安静转弯校零，避免所有横 G 峰都响。缺少证据时保留为可关闭的艺术层。
+- Use a high pressure threshold for onset and a lower one for release. The example uses 4/2 bar with a 36 ms attack and a 132 ms release. `clip(v/7,0,1)` attenuates the sound near a stop. Start with a narrow band around 2750 + 3v Hz, slight random drift and a resonance at 1.63 times that frequency. Use v in m/s. The example uses a pressure gate. For finer control multiply by `sqrt(clamp((P−Poff)/(P95−Poff),0,1))` and disable that factor for nonpositive denominators. Resume smoothly from the current envelope when the driver briefly releases and reapplies the brakes.
+- To match a brake timbre you own, isolate an authorized recording, avoid engine harmonics and measure peak frequencies, relative amplitudes, bandwidths and decay over several stable windows. Store narrow-band oscillator parameters in the configuration. Pressure and speed control excitation. Multiply pitch by `2^(cents/1200)` and level by `10^(dB/20)`. For a longer stop extend only the control curve. This package ships independent demo oscillators.
+- The tire value comes from Chapter 04. The example multiplies driven-wheel overspeed, lateral G and throttle. A sustained possible countersteer also activates an emphasis gate. It modulates frequency above roughly 635 Hz and adds nearby inharmonic tones and 670–3650 Hz noise. Lateral G drives an additional light scrub. Normal corrections can look like countersteer. Review each candidate and reduce or disable false triggers before final delivery. Give lockup, wheelspin and lateral slip separate triggers.
+- The body layer uses absolute vertical residuals to excite bass impacts and interior rattles. For creaks, excite two or three damped oscillators with short envelopes from roll rate, load reversal and vertical impulse. Set the baseline with a quiet corner so every lateral G peak doesn't trigger a creak. Keep unsupported detail on an optional sound-design layer.
 
-### 路肩的形状决定发声方式
+### How kerb geometry drives sound
 
-`contacts.csv` 每轮同一时间栅格。取同类连续区间 [a,b)，保存接触前后各一行。主路和宽平漆面不触发独立路肩声。凸肩 crest 在下落时给一次轻微低频冲击，示例 78 Hz，指数时间常数 45 ms。若区间止于片尾且未离开，不额外猜一次下落。
+`contacts.csv` uses a shared time grid for all four wheels. Group consecutive contacts of the same class into [a,b) and keep one row on either side. The main surface and wide painted flats generate no separate kerb cue. A raised crest produces one light thump on the way down. The example uses 78 Hz with a 45 ms exponential time constant. If contact continues past the end of the clip, omit the unobserved drop.
 
-锯齿 teeth 及响度参照 reference 按每轮已行驶距离驱动，`φ = 2π (s轮(t)−s轮(a))/齿距`。示例以正弦加周期门控噪声表现齿响，起落 7/20 ms。40 m/s、0.20 m 一齿，对应约 200 Hz。2.6 m 轴距下同侧前后轮约隔 65 ms，取实际接触为准。不能从 50 Hz 垂向信号反推 200 Hz 波形。示例只从接触类别和距离重建节奏，垫块本身没有每道齿。
+For serrated teeth and the loudness reference, drive phase from each wheel's travel, `φ = 2π (s_wheel(t)−s_wheel(a))/pitch`. The example uses sine plus periodically gated noise with 7/20 ms attack and release. At 40 m/s and 0.20 m per tooth, the rate is about 200 Hz. With a 2.6 m wheelbase the same-side wheels arrive about 65 ms apart. Use the actual contact times. A 50 Hz vertical channel cannot recover a 200 Hz waveform. The example rebuilds the rhythm from contact type and distance. The proxy strips have no individual teeth.
 
-精细版按条带局部切向投影计算有效滚过的长度，保留齿的空间零相位，交叉角大时降低频率。按覆盖胎宽、接触时间、估计载荷限幅。防止一个采样的错误标签重复触发，合并前先看扫掠几何。整胎压上与擦边可能差很多。车身层也有冲击时检查低频是否叠加过量。
+For greater precision project travel onto the local strip tangent and retain a spatial phase origin for the teeth. A steep crossing angle lowers the rate. Limit level by tire width in contact, duration and estimated load. Guard against repeat triggers from a single mislabeled sample and inspect the swept geometry before merging events. A full tire on the kerb can sound very different from a graze. Check for excessive bass when the body stem has its own impact.
 
-相对响度由项目决定。若规定其他路肩低于参照的一半，在相同听点的独立路肩总轨上分别测绝对采样峰值和最大 50 ms RMS。后者用滑窗内平方均值开方。两项比例都要低于 0.5，等价于幅度差低于约 −6.02 dB。参照为零时不能计算。脚本只提供增益旋钮，默认 0.09 / 0.025 / 0.007，不能代替逐事件实测。
+Set relative levels per project. To keep other kerbs below half the reference, use the same listener and measure both absolute sample peak and maximum 50 ms RMS on the isolated sum of the kerb stems. For RMS take the square root of the mean square in each sliding window. Both ratios must be below 0.5, a difference of about −6.02 dB or lower in amplitude. You cannot compute the ratio if the reference is silent. The script supplies gain controls with defaults of 0.09 / 0.025 / 0.007. Measure each event to confirm.
 
-![后方跟拍能同时看到两只尾灯与下坡。核对压力过门限的那一帧，再独听刹车分轨。](../assets/stills/f0535.jpg)
+![A rear chase view shows both tail lamps and the descent. Check the pressure threshold frame, then solo the brake stem.](../assets/stills/f0535.jpg)
 
-## 听点、镜头和输出
+## Listener, camera and output
 
-`view` 选 `inside` 或 `outside`，默认外景。车内层以座舱为中心，压肩按轮侧小幅偏移。外景的 body、tire、kerb 相对乘 0.17、1.65、1.2。镜头拉远时，记录相机与车的距离和车在画面中的水平位置。可选文件如下，t 单调递增，pan 左负右正，建议覆盖整个时间范围。
+Set `view` to `inside` or `outside`. The default is exterior. The cabin mix centers the body sound with a small pan toward each wheel on contact. Outside, multiply body, tire and kerb levels by 0.17, 1.65 and 1.2 respectively. As the camera pulls away, record distance to the car and its horizontal position in frame. In the optional file below, t increases monotonically and pan runs from negative on the left to positive on the right. Cover the entire interval.
 
 ```csv
 t,distance_m,pan
@@ -76,6 +78,6 @@ t,distance_m,pan
 2,22,0.50
 ```
 
-外景增益 `(1+d/12)^−0.65` 为试听曲线。左右分别乘 √(1−pan)、√(1+pan)，保持左右能量之和恒定。剪切点前后各写一个听点，按镜头分别处理后短交叉淡化。`director.py` 导出逐帧的 `cut_listener.csv`。试听时复制成 `listener.csv`，声音脚本在线性插值中把上一镜末帧平滑过渡到下一镜首帧。车载轮侧近景声像居中，其他镜头以车身中心在画面中的位置估算，限制在 ±0.8。这个方法沿用一种内外景混音设置，未实现两套混音交叉淡化、遮挡、传播延迟和多普勒。若做物理路旁听点，按接收时刻反求 `t收=t发+距离(t发)/声速` 并重采样，勿再重复做变调。跟拍和剪辑版可以选择保持动作同步，注明选择。
+The exterior audition curve is `(1+d/12)^−0.65`. Multiply left and right by √(1−pan) and √(1+pan) for constant combined energy. Place a listener key on each side of a cut. Process shots individually and crossfade briefly. `director.py` exports `cut_listener.csv` per frame. For an audition copy it to `listener.csv`. The audio script interpolates linearly from the last frame of one shot to the first of the next. On-car wheel close-ups stay centered. Other views estimate pan from the car center on screen, capped at ±0.8. This uses one interior or exterior mix setting throughout. Crossfading between two mixes, occlusion, propagation delay and Doppler are outside the demo. For a physical trackside listener solve `t_receive=t_emit+distance(t_emit)/sound_speed` for emission time and resample once. A chase camera or edited sequence may keep sound locked to action. Document the choice.
 
-分轨是未经总线淡入淡出和限幅的浮点 WAV。重合成需重施 25/55 ms 首尾淡化和 mix.json 的 gain。主轨按峰值最多 0.85 输出 16 位立体声。交付前检查非有限值、削波、单声道相消、压缩编码后的真峰值和头尾时长。若出现刺耳的连续啸叫，先降低高频窄带增益，再复核事件时长。任何需要原始录音的参考步骤都与成片音轨隔离。
+Stems are floating-point WAVs before bus fades and limiting. To rebuild the mix reapply the 25/55 ms head and tail fades and the gain in mix.json. The master is 16-bit stereo with a sample peak of at most 0.85. Before delivery check for nonfinite values, clipping, mono cancellation, true peaks after lossy encoding and correct start and end times. If a sustained squeal hurts, lower narrow-band treble gain and recheck the event duration. Keep every step that needs the original recording separate from the final audio.

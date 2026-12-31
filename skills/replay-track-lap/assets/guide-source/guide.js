@@ -5,14 +5,14 @@ const file=s=>media[s]||s;
 const num=(n,l=2)=>String(n).padStart(l,'0');
 const fid=n=>'F'+num(n,4), src=n=>file('assets/stills/f'+num(n,4)+'.jpg');
 const timer=x=>num(Math.floor(x/60))+':'+(x%60).toFixed(3).padStart(6,'0');
-const modeLabel={track:"水平跟车",mount:"车身固定",flight:"高位跟随",top:"垂直俯拍",pass:"路旁摇摄"};
+const modeLabel={track:"Level chase",mount:"Body mount",flight:"High chase",top:"Overhead",pass:"Trackside pan"};
 const pictures=shots.flatMap(s=>s.stills);
 const snap=(el,press)=>el.setAttribute('aria-pressed',String(press));
 function listen(node,fn){node.addEventListener('click',ev=>{let button=ev.target.closest('button');if(button && node.contains(button))fn(button)})}
 function showBig(pic,txt){$('#big').src=pic.src;$('#big').alt=txt;$('#alttext').textContent=txt;$('#modal').showModal()}
 all('dialog').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.close()}));
 all('.chapters img').forEach(img=>{
- img.tabIndex=0;img.role='button';img.title='点击放大';img.onclick=()=>showBig(img,img.alt);
+ img.tabIndex=0;img.role='button';img.title='Enlarge';img.onclick=()=>showBig(img,img.alt);
  img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();img.click()}};
 });
 let visible=1808;
@@ -39,11 +39,11 @@ function exhibit(f){
  write('#cut','CUT '+num(i+1)+' / 33');
  write('#shotTitle',s.title);write('#shotMode',s.turn+'  /  '+modeLabel[s.mode]+' · '+s.mode.toUpperCase());
  write('#mm',s.mm+' mm');write('#iris','f/'+s.fstop.toFixed(1));write('#ms',(1000*s.shutter/24).toFixed(2)+' ms');
- $('#shuter').title=s.shutter+' 帧 × 1000 / 24';
+ $('#shuter').title=s.shutter+' frame × 1000 / 24';
  write('#why',s.why);write('#how',s.how);write('#count',num(pictures.indexOf(f)+1)+' / 37');
- write('#interval',fid(s.in)+' – '+fid(s.out)+'   ·   '+(s.out-s.in+1)+' 帧   ·   '+s.shutter+' 帧快门');
+ write('#interval',fid(s.in)+' – '+fid(s.out)+'   ·   '+(s.out-s.in+1)+' frames   ·   '+s.shutter+'-frame shutter');
  $('#recipe').href=[14,15,16].includes(i+1)?'#t6':[18,19].includes(i+1)?'#t7':[25,26,27].includes(i+1)?'#t10':([4,8].includes(i+1)?'#angles':'#modes');
- $('#recipe').textContent=$('#recipe').hash==='#modes'?'查看机位坐标系 ↘':'读这段拆解 ↘';
+ $('#recipe').textContent=$('#recipe').hash==='#modes'?'Camera coordinates ↘':'Read the breakdown ↘';
  $('#pick').value=i;
  $('#samples').replaceChildren();
  if(s.stills.length>1)for(let n of s.stills){
@@ -65,32 +65,32 @@ exhibit(1808);
 let groundCar=(x,y,scale,angle=0)=>'<g transform="translate('+x+' '+y+') rotate('+angle+') scale('+scale+')">'+
 '<g fill="#0b1112" stroke="#91a09d" stroke-width="1"><rect x="-72" y="-44" width="34" height="12" rx="3"/><rect x="-72" y="32" width="34" height="12" rx="3"/><rect x="39" y="-44" width="34" height="12" rx="3"/><rect x="39" y="32" width="34" height="12" rx="3"/></g>'+
 '<path fill="#aeb8b6" d="M-87-37 H64 Q89-37 89-20 V20 Q89 37 64 37 H-87 Q-94 32-94 0 T-87-37"/><path fill="#516362" d="M-58-26 L25-30 44-20 44 20 25 30-58 26Z"/><rect x="-34" y="-24" width="49" height="48" rx="3" fill="#cfd7d2"/><path stroke="#1e2d2c" stroke-width="5" d="M-86-42v84"/><path stroke="#e27f57" stroke-width="5" d="M-94-30v14m0 32v14"/></g>';
-const svgBase='<svg viewBox="0 0 600 301" role="img" aria-label="机位在水平面中的相对位置示意，非工程尺寸图" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#21302f" stroke-width="1" fill="none"/></pattern><marker id="head" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0 0 5 3 0 6" fill="#a8efd0"/></marker></defs><rect x="0" y="14" width="600" height="270" fill="url(#grid)" opacity=".7"/>';
+const svgBase='<svg viewBox="0 0 600 301" role="img" aria-label="Relative camera positions in plan view, diagram only" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#21302f" stroke-width="1" fill="none"/></pattern><marker id="head" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto"><path d="M0 0 5 3 0 6" fill="#a8efd0"/></marker></defs><rect x="0" y="14" width="600" height="270" fill="url(#grid)" opacity=".7"/>';
 const mark=(x,y,color,label,dx,dy,draw)=>'<g transform="translate('+x+' '+y+')" fill="'+color+'">'+draw+'<text x="'+dx+'" y="'+dy+'" font-size="17" font-family="system-ui">'+label+'</text></g>';
-const cam=(x,y,txt='相机',dx=15,dy=6)=>mark(x,y,'#abe9c9',txt,dx,dy,'<circle r="7"/><circle r="13" fill="none" stroke="#abe9c9" stroke-width="1.5"/>');
-const aim=(x,y,txt='瞄点',dx=14,dy=4)=>mark(x,y,'#ffb474',txt,dx,dy,'<circle r="8" fill="#101314"/><path d="M-10 0h20 M0 -10v20" stroke="#ffb474" stroke-width="3"/>');
+const cam=(x,y,txt='Eye',dx=15,dy=6)=>mark(x,y,'#abe9c9',txt,dx,dy,'<circle r="7"/><circle r="13" fill="none" stroke="#abe9c9" stroke-width="1.5"/>');
+const aim=(x,y,txt='Aim',dx=14,dy=4)=>mark(x,y,'#ffb474',txt,dx,dy,'<circle r="8" fill="#101314"/><path d="M-10 0h20 M0 -10v20" stroke="#ffb474" stroke-width="3"/>');
 const arr=(d,arrow=true)=>'<path d="'+d+'" stroke="#a8efd0" stroke-width="1.8" stroke-dasharray="6 5" fill="none" '+(arrow?'marker-end="url(#head)"':'')+'/>';
 const fill=d=>'<path d="'+d+'" fill="#96eaca" fill-opacity=".16" stroke="#648781" stroke-width="1.3"/>';
 const textAt=(x,y,txt)=>'<text x="'+x+'" y="'+y+'" fill="#d8e5e2" font-size="16" font-family="system-ui">'+txt+'</text>';
 const lane='<path stroke="#536160" stroke-width="2" d="M20 48 H580 M20 210 H580"/><path stroke="#62706b" stroke-dasharray="35 18" d="M20 128 H580"/>';
-const forward=arr("M460 117h93")+textAt(464,103,'行进方向');
+const forward=arr("M460 117h93")+textAt(464,103,'Travel');
 const diagrams={
- mount:[1024,'MOUNT  /  24 mm','翼子板要留在画面里','把相机挂在簧上车身，放在右前轮后方。轮子可以自己转向，机身只继承悬架和车身的运动。','眼点  (0.32, −1.36, 0.57) m  ·  瞄点  (1.40, −0.91, 0.33) m',
-  groundCar(258,124,1.78)+forward+fill('M282 229 L396 104 L456 265Z')+arr('M282 229L365 194',false)+cam(282,229,'相机',-56,10)+aim(365,194,'右前轮',62,19)+textAt(68,47,'+Y 左')+textAt(68,222,'−Y 右')],
- track:[535,'TRACK  /  53 mm','跟着车走，给点头留参照','在车后先高后低，瞄准车身中部。相机沿水平航向追车，保留尾灯与路面。车身点头时，地平线仍然稳定。','后方偏距 11.4 → 8.0 m  ·  高度偏移 3.0 → 1.16 m',
-  lane+fill('M120 154 L382 72 L392 182Z')+groundCar(358,132,.8)+arr('M120 154L355 132',false)+cam(120,154)+aim(358,132,'',0,0)+forward+arr('M95 245h130')+textAt(248,250,'机位与车同向移动')],
- pass:[230,'PASS  /  77 mm','让车经过固定的一段滑轨','冻结通过时的坐标系。相机只在这段轨道上移动，视线追随车辆。若要原地摇摄，就让两端眼点相同。','以 9.54 s 为基准  ·  侧向偏距约 18–19 m',
-  lane+groundCar(316,108,.62)+forward+fill('M265 246 L208 78 L430 123Z')+arr('M265 246 L322 109',false)+arr('M124 246 H455')+cam(265,246,'机位滑轨',-40,32)+aim(322,109,'',0,0)+textAt(76,105,'通过位置')],
- flight:[985,'FLIGHT  /  37 mm','把俯跟铺满整段弯道','先把起、中、末三个眼点接成一条曲线，再让特写盖住中间的一段。切回来时，相机已经靠近车尾中线。图中三个机位相对行进方向标出。','F0972 → F1079   ·   高度偏移 6.38 → 6.50 → 4.10 m',
-  groundCar(421,72,.83)+arr('M495 72h53')+fill('M136 244 L376 38 L486 111Z')+arr('M136 244L418 72',false)+arr('M136 244Q166 172 108 125')+cam(136,244,'起点',15,16)+cam(143,179,'中点',17,5)+cam(108,125,'终点',-55,-16)+aim(421,72,'',0,0)+textAt(325,227,'前轮特写覆盖 41 帧')+textAt(325,255,'F0998 – F1038')],
- top:[1201,'TOP  /  25 mm','固定画面朝向，别锁死车位','垂直向下，画面正上方锁定一个世界方向。允许车从右下角驶进，转过弯进入上半幅。图中光心投影位于画面中心。','50.000 s  ·  宽 248.2 m  ·  高 124.1 m',
-  '<rect x="52" y="27" width="496" height="248" fill="#1a2929" stroke="#759892"/><path d="M548 205H180 Q115 205 117 127 Q120 57 198 74 L548 135" stroke="#4c5b5b" stroke-width="42" fill="none"/>'+groundCar(430,206,.21,180)+cam(300,151,'光轴 ⊗',17,5)+aim(430,206,'车',16,6)+arr('M300 136 V52')+textAt(316,62,'固定上方')+textAt(65,261,'有效画幅 2∶1')]
+ mount:[1024,'MOUNT  /  24 mm','Keep the fender in frame','Mount on the sprung body behind the right front wheel. The wheel steers independently while the camera inherits body and suspension motion.','Eye (0.32, −1.36, 0.57) m · Aim (1.40, −0.91, 0.33) m',
+  groundCar(258,124,1.78)+forward+fill('M282 229 L396 104 L456 265Z')+arr('M282 229L365 194',false)+cam(282,229,'Eye',-56,10)+aim(365,194,'Front right',62,19)+textAt(68,47,'+Y Left')+textAt(68,222,'−Y Right')],
+ track:[535,'TRACK  /  53 mm','Give nose dive a reference','Descend behind the car, aiming at mid-body. Follow horizontal heading with the road and tail lamps in frame. The horizon stays stable as the nose dips.','Behind 11.4 → 8.0 m · Height 3.0 → 1.16 m',
+  lane+fill('M120 154 L382 72 L392 182Z')+groundCar(358,132,.8)+arr('M120 154L355 132',false)+cam(120,154)+aim(358,132,'',0,0)+forward+arr('M95 245h130')+textAt(248,250,'Parallel travel')],
+ pass:[230,'PASS  /  77 mm','Let the car pass a fixed rail','Freeze the coordinate frame as the car passes. The camera moves only on this rail and aims at the car. Use identical eye endpoints for a fixed pan.','Anchor 9.54 s · Lateral offset about 18–19 m',
+  lane+groundCar(316,108,.62)+forward+fill('M265 246 L208 78 L430 123Z')+arr('M265 246 L322 109',false)+arr('M124 246 H455')+cam(265,246,'Rail',-40,32)+aim(322,109,'',0,0)+textAt(76,105,'Pass')],
+ flight:[985,'FLIGHT  /  37 mm','Carry the chase through the turn','Connect start, middle and end with one curve. Cover the middle with a close-up. On return, the camera has moved closer to the tail centerline. Positions are relative to travel.','F0972 → F1079 · Height 6.38 → 6.50 → 4.10 m',
+  groundCar(421,72,.83)+arr('M495 72h53')+fill('M136 244 L376 38 L486 111Z')+arr('M136 244L418 72',false)+arr('M136 244Q166 172 108 125')+cam(136,244,'Start',15,16)+cam(143,179,'Mid',17,5)+cam(108,125,'End',-55,-16)+aim(421,72,'',0,0)+textAt(325,227,'41-frame insert')+textAt(325,255,'F0998 – F1038')],
+ top:[1201,'TOP  /  25 mm','Hold the frame as the car turns','Aim straight down with a fixed world direction at screen top. Let the car enter at lower right and turn into the upper half. The optical center projects to the middle.','50.000 s · Width 248.2 m · Height 124.1 m',
+  '<rect x="52" y="27" width="496" height="248" fill="#1a2929" stroke="#759892"/><path d="M548 205H180 Q115 205 117 127 Q120 57 198 74 L548 135" stroke="#4c5b5b" stroke-width="42" fill="none"/>'+groundCar(430,206,.21,180)+cam(300,151,'Axis ⊗',17,5)+aim(430,206,'Car',16,6)+arr('M300 136 V52')+textAt(316,62,'Up')+textAt(65,261,'Active 2∶1')]
 };
 function diagram(mode){
  const [f,tag,title,copy,note,draw]=diagrams[mode];$('#diagramTitle').textContent=tag;$('#refFrame').textContent=fid(f);
  $('#diagramText').innerHTML='<h3>'+title+'</h3><p>'+copy+'</p>';$('#diagramNote').textContent=note;
  $('#plot').innerHTML=svgBase+draw+'</svg>';$('#showAngle').onclick=()=>exhibit(f);
- $('.legend').innerHTML=mode==='top'?'<span>● 光轴投影</span><span>✚ 车辆位置</span><span>仅示意构图</span>':'<span>● 光心</span><span>✚ 瞄点</span><span>车头朝右 · 俯视示意</span>';
+ $('.legend').innerHTML=mode==='top'?'<span>● Axis</span><span>✚ Car</span><span>Framing diagram</span>':'<span>● Eye</span><span>✚ Target</span><span>Top view · Nose right</span>';
  all('#diagramTabs button').forEach(b=>snap(b,b.dataset.mode===mode))
 }
 listen($('#diagramTabs'),b=>diagram(b.dataset.mode));diagram('mount');
@@ -104,7 +104,7 @@ let lampIndex=1,lampRender=1;
 function showLamp(){
  const f=[81,82,118,119][lampIndex],s=controlAtFrame(f);
  const pic=$('#lampFrame'),engine=lampRender?'cycles':'fast';
- const label=fid(f)+'　/　'+((f-1)/24).toFixed(3)+' s　·　'+(s.light?'制动灯亮':'制动灯灭')+'　·　'+s.brake.toFixed(2)+' bar　·　'+(lampRender?'Cycles':'Workbench');
+ const label=fid(f)+'　/　'+((f-1)/24).toFixed(3)+' s　·　'+(s.light?'Lamps on':'Lamps off')+'　·　'+s.brake.toFixed(2)+' bar　·　'+(lampRender?'Cycles':'Workbench');
  pic.src=file('assets/switch/'+engine+'-'+num(f,4)+'.jpg');
  pic.alt=label;$('#lampCap').textContent=label;
 }
@@ -112,28 +112,28 @@ steps('#lampSteps',1,i=>{lampIndex=i;showLamp()});
 steps('#lampRenderer',1,i=>{lampRender=i;showLamp()});
 $('#lampPic').onclick=()=>showBig($('#lampFrame'),$('#lampFrame').alt);
 steps('#wheelSteps',1,i=>{
- let f=[1009,1024,1036][i];let t=['42.000 s   /   手轮 +67.4°   ·   横摆 +31.7°/s','42.625 s   /   邻近手轮 −103.0°   ·   横摆 +9.6°/s','43.125 s   /   手轮约 +10°   ·   回正'][i];
- $('#wheel').src=src(f);$('#wheelStats').textContent=fid(f)+'   '+t;$('#wheel').alt='右前轮 · '+t
+ let f=[1009,1024,1036][i];let t=['42.000 s   /   Steering +67.4°   ·   Yaw +31.7°/s','42.625 s   /   Steering near −103.0°   ·   Yaw +9.6°/s','43.125 s   /   Steering about +10°   ·   Recovering'][i];
+ $('#wheel').src=src(f);$('#wheelStats').textContent=fid(f)+'   '+t;$('#wheel').alt='Right front · '+t
 });
 steps('#skySteps',0,i=>{
  let [f,h,x,y]=[[1201,172.35,76.3,72.2],[1268,125.7,49.1,81.2],[1321,80.71,40.5,53.3],[1359,64.32,50.9,31.5]][i];
  $('#sky').src=src(f);$('#dot').style.left=x+'%';$('#dot').style.top=((40+6.4*y)/720*100)+'%';
- $('#skyStats').textContent=fid(f)+'   高差 '+h.toFixed(2)+' m   ·   覆盖宽 '+(h*36/25).toFixed(1)+' m';
- $('#sky').alt='T7 俯拍 · '+$('#skyStats').textContent
+ $('#skyStats').textContent=fid(f)+'   Height '+h.toFixed(2)+' m   ·   Width '+(h*36/25).toFixed(1)+' m';
+ $('#sky').alt='T7 overhead · '+$('#skyStats').textContent
 });
 const studies=[
- ['onboard-start','起点前摄　/　早期对照版','#ch07',[
-  [966,479,'右侧先认墙脚，再认白线','白线与墙脚之间有一道窄缝。实拍和白模要选同一条边，再按相同图像高度量偏差。把墙脚当白线会让车位看似偏了。'],
-  [345,389,'用另一侧交叉检查','把左右边界一起投影。两侧都向外张时，先核对焦距、裁切和道路宽度。只为右侧贴墙而横移整圈，可能把左侧误差带到下一个弯。'],
-  [516,315,'远处计分塔用来查朝向','近处偏差大、塔楼却对齐时，先查横向位置、墙体和相机安装偏置。案例首帧复核将模型中的相机到墙距离从 5.618 m 调至 3.015 m。轮胎净距还要另算。']]],
+ ['onboard-start','Start / Early onboard check','#ch07',[
+  [966,479,'Find the right wall base, then the white line','A narrow gap separates the line from the wall. Mark the same edge in the recording and clay at the same image height. Swapping edges creates an apparent position error.'],
+  [345,389,'Cross-check the opposite side','Project both boundaries. If they fan out, check lens, crop and road width first. Shifting the whole lap to close the right gap can carry a left-side error into the next turn.'],
+  [516,315,'Use the distant tower for heading','When the tower aligns but the foreground misses, check lateral position, wall and camera mount offset. The first-frame camera-to-wall gap changed from 5.618 to 3.015 m in the model. Measure tire clearance separately.']]],
  ['f1808','F1808　/　75.292 s　/　25 mm','#t10',[
-  [612,551,'左前胎到底压了多深','镜头贴近接地点，同时留出路肩外沿。轮心在色带上仍不足以证明整胎压肩。关掉模糊，用轮胎内、中、外三道采样先检查，再按接地斑统计。'],
-  [1017,440,'左后胎得晚一点到','前后轴有距离。对照左后轮的独立接触时间，检查轮胎何时开始爬齿。沿行车方向直过同一接缝时，可用轴距除以车速粗估延时。弯中要按轮迹复查。'],
-  [418,585,'前铲近地，先排查穿模','白模能暴露前铲与路面相交的风险。另开侧视图查看前铲下缘与地面三角面的最小距离。若只看到重叠像素，别据此加刮擦声。']]],
+  [612,551,'How far onto the kerb?','Keep the contact patch and outer kerb edge visible. The wheel center on the stripe cannot prove full-tread contact. Disable blur, check inner, middle and outer tire samples, then measure the footprint.'],
+  [1017,440,'The left rear follows later','Check when the rear tire starts climbing the teeth against its own contact time. For a straight crossing, divide wheelbase by speed for a rough delay. In a corner, inspect the separate wheel paths.'],
+  [418,585,'Check the splitter for intersection','Clay can reveal a possible clash. In a side view measure minimum distance from the lower lip to road triangles. Overlapping pixels alone do not warrant scrape audio.']]],
  ['f1881','F1881　/　78.333 s　/　97 mm','#t10',[
-  [405,330,'弯心换到了车的右侧','近景中的左前胎和这里的弯心凸肩位于车辆两侧。先顺着红白带追到车头，再看车头朝向。此时靠路肩的右轮被车身遮住。'],
-  [582,419,'可见的是左前轮','从这一侧能看到两轴与车身姿态。要验证右轮抬升，用右侧低机位或正交剖面，再叠加右前、右后的轮心高度和接触类别。'],
-  [859,464,'声音跟着接触类型走','检查两轴先后离开凸肩时的轻响。案例中这段路肩声的最大 50 ms 均方根幅度只有入弯锯齿肩的 7.4%。切成长焦不应凭空改变触发时刻。']]]
+  [405,330,'The apex is now on the right','The preceding left-front close-up and the raised apex are on opposite sides. Follow the stripe to the nose and read its heading. The body hides the right tire near the kerb.'],
+  [582,419,'You can see the left front','Both axles and body attitude are visible here. Verify right-side lift with a low view from the right or an orthographic section. Overlay both right wheel heights and contact classes.'],
+  [859,464,'Let contact type drive sound','Check the light thumps as each axle leaves the crest. Peak 50 ms RMS here was just 7.4% of the entry rumble. A cut to telephoto should preserve trigger time.']]]
 ];
 function focusPin(k){
  all('#pins button,#pinNotes button').forEach(b=>snap(b,+b.dataset.k===k));
@@ -142,9 +142,9 @@ function focusPin(k){
 for(const q of ['#pins','#pinNotes'])listen($(q),b=>focusPin(+b.dataset.k));
 steps('#studyTabs',1,i=>{
  const [name,desc,dest,points]=studies[i];$('#study').dataset.tab=i;
- $('#studyImage').src=file('assets/stills/'+name+'.jpg');$('#studyImage').alt='白模检查 · '+desc;
+ $('#studyImage').src=file('assets/stills/'+name+'.jpg');$('#studyImage').alt='Clay check · '+desc;
  $('#studyId').textContent=desc;$('#studyLink').href=dest;
- $('#studyLink').textContent=i?'看 T10 的镜头与声音 ↘':'看白模对照和标点方法 ↘';
+ $('#studyLink').textContent=i?'T10 cameras and sound ↘':'Clay comparison and marking ↘';
  $('#pins').replaceChildren();$('#pinNotes').replaceChildren();
  points.forEach(([x,y,topic],k)=>{
    for(const id of ['#pins','#pinNotes']){
@@ -165,7 +165,7 @@ function setWipe(v){
 listen($('#wipeSteps'),b=>setWipe(+b.dataset.p));
 $('#slider').oninput=e=>setWipe(+e.target.value);
 steps('#insertSteps',1,i=>{
- const [fileName,f,label]=[['frame_0143',143,'最后一帧俯跟'],['frame_0155',155,'短暂切到右翼子板'],['hidden_0155',155,'俯跟轨迹仍然连续'],['frame_0167',167,'第一帧回到俯跟']][i];
+ const [fileName,f,label]=[['frame_0143',143,'Last high chase frame'],['frame_0155',155,'Right fender insert'],['hidden_0155',155,'Chase continues behind the cut'],['frame_0167',167,'First frame back']][i];
  $('#insertView').src=file('assets/insert/'+fileName+'.jpg');
  $('#insertCap').textContent=fid(f)+'   /   '+((f-1)/24).toFixed(3)+' s   ·   '+label;
  $('#insertView').alt=$('#insertCap').textContent
@@ -174,7 +174,7 @@ $('#insertPic').onclick=()=>showBig($('#insertView'),$('#insertCap').textContent
 steps('#lensSteps',0,i=>{
  const files=['45-near','70-near','70-far'];
  $('#optic').src=file('assets/optics/'+files[i]+'.jpg');
- $('#opticCaption').textContent='F0132   /   '+['45 mm   ·   水平视角 43.6°   ·   基准构图','70 mm   ·   水平视角 28.8°   ·   同机位放大约 1.56 倍','70 mm   ·   水平视角 28.8°   ·   拉远后比较透视'][i];
+ $('#opticCaption').textContent='F0132   /   '+['45 mm · 43.6° horizontal field · Baseline','70 mm · 28.8° horizontal field · 1.56× at the same spot','70 mm · 28.8° horizontal field · Compare perspective after moving back'][i];
  $('#optic').alt=$('#opticCaption').textContent
 });
 ['wheel','sky','optic'].forEach(x=>$('#'+x+'Pic').onclick=()=>showBig($('#'+x),$('#'+x).alt));
@@ -187,9 +187,9 @@ function sync(t=vid.currentTime){
  const idx=f,s=controlAtFrame(f);
  const j=plan.findIndex(q=>q.out>=f);
  $('#dt').textContent=timer(t);$('#df').textContent=fid(f);
- $('#demoName').textContent=num(j+1)+'　'+['车前回拍','追车看灯','定机摇摄','右前轮反打','左前轮压肩','垂直俯拍','车后拉远'][j]+'  ·  '+plan[j].mm+' mm';
+ $('#demoName').textContent=num(j+1)+'　'+['Look back','Chase lamps','Fixed pan','Correction','Left kerb','Overhead','Pull away'][j]+'  ·  '+plan[j].mm+' mm';
  if(idx!==prevIdx){
-  let values=[['转速',s.rpm+' rpm'],['挡位',s.gear],['制动压力',s.brake.toFixed(1)+' bar'],['手轮',s.steer.toFixed(1)+'°'],['前轮',s.front_deg.toFixed(1)+'°'],['横摆',s.yaw.toFixed(1)+'°/s']];
+  let values=[['RPM',s.rpm+' rpm'],['Gear',s.gear],['Pressure',s.brake.toFixed(1)+' bar'],['Steering',s.steer.toFixed(1)+'°'],['Wheels',s.front_deg.toFixed(1)+'°'],['Yaw',s.yaw.toFixed(1)+'°/s']];
   $('#readout').innerHTML=values.map(([a,b],i)=>'<div><small>'+a+'</small><b class="'+(s.light&&i===2?'hot':'')+'">'+b+'</b></div>').join('');prevIdx=idx
  }
  $('#playhead').setAttribute('transform','translate('+t*30+' 0)');$('#seek').value=Math.round(t*1000);
@@ -219,16 +219,16 @@ steps('#earSteps',3,i=>{
  $('#soundFile').textContent=clip.stem+'.wav';$('#soundLevel').textContent=clip.peak_db.toFixed(1)+' dBFS';
  $('#earAt').textContent=clip.at.toFixed(2)+' s   /   '+fid(Math.floor(clip.at*24)+1);
  $('#earNote').textContent=clip.note;
- $('#monitorGain').textContent='试听 ×'+clip.mult;
+ $('#monitorGain').textContent='Gain ×'+clip.mult;
  $('#earStart').textContent=clip.start.toFixed(2)+' s';$('#earEnd').textContent=clip.stop.toFixed(2)+' s';
  $('#wave').innerHTML='<path d="M0 50H600" stroke="#495653"/><path d="'+clip.wave.map((v,i)=>'M'+(i*3+1)+' '+(50-48*v).toFixed(2)+'v'+(96*v).toFixed(2)).join('')+'" fill="none" stroke="#91d8b3" stroke-width="2.1"/><rect width="2" height="100" id="cursor" fill="#ffb36b"/>';
  soundTime()
 });
-solo.onplay=()=>{vid.pause();until=0;$('#hear').textContent='Ⅱ 暂停';cancelAnimationFrame(soloRAF);hearTick()};
-solo.onpause=()=>{$('#hear').textContent='▶ 听分轨';cancelAnimationFrame(soloRAF);soundTime()};
+solo.onplay=()=>{vid.pause();until=0;$('#hear').textContent='Ⅱ Pause';cancelAnimationFrame(soloRAF);hearTick()};
+solo.onpause=()=>{$('#hear').textContent='▶ Solo stem';cancelAnimationFrame(soloRAF);soundTime()};
 solo.onseeked=solo.ontimeupdate=soundTime;
 $('#audioscrub').oninput=e=>{solo.currentTime=(clip.stop-clip.start)*e.target.value/1000;soundTime()};
-$('#hear').onclick=()=>{if(solo.paused){if(solo.ended)solo.currentTime=0;solo.play().catch(()=>{$('#hear').textContent='请重试'})}else solo.pause()};
+$('#hear').onclick=()=>{if(solo.paused){if(solo.ended)solo.currentTime=0;solo.play().catch(()=>{$('#hear').textContent='Try again'})}else solo.pause()};
 $('#whole').onclick=()=>{
  solo.pause();until=0;vid.pause();vid.currentTime=clip.start;until=clip.stop;
  $('.lab').scrollIntoView({block:'center'});vid.play().catch(()=>{until=0;vid.controls=true})
@@ -242,14 +242,14 @@ window.addEventListener('hashchange',showCredits);showCredits();
 all('pre').forEach(pre=>{
  let wrap=document.createElement('div');wrap.className='codewrap';pre.before(wrap);
  const label=document.createElement('div');label.className='codelabel';label.textContent=((pre.querySelector('code')?.className||'text').replace('language-','')||'text').toUpperCase();
- const copy=document.createElement('button');copy.textContent='复制';
+ const copy=document.createElement('button');copy.textContent='Copy';
  copy.onclick=async()=>{
     let ok=false;
     try{await navigator.clipboard.writeText(pre.textContent);ok=true}catch(e){
       const r=document.createRange();r.selectNodeContents(pre);window.getSelection().removeAllRanges();window.getSelection().addRange(r);
       try{ok=document.execCommand('copy')}catch(e){}
     }
-    copy.textContent=ok?'已复制':'已选中，可手动复制';setTimeout(()=>copy.textContent='复制',2000)
+    copy.textContent=ok?'Copied':'Selected, copy manually';setTimeout(()=>copy.textContent='Copy',2000)
  };
  label.append(copy);wrap.append(label,pre)
 });
@@ -275,7 +275,7 @@ function results(){
    let p=document.createElement('p');p.textContent=(i>25?'…':'')+copy.substring(Math.max(0,i-25),Math.max(0,i-25)+80)+'…';
    a.append(p);a.onclick=()=>$('#find').close();root.append(a)
  }
- if(!root.children.length)root.textContent='没找到相关段落，可尝试“反打”“机位”或“声像”。'
+ if(!root.children.length)root.textContent='No matching section. Try “countersteer”, “camera” or “pan”.'
 }
 $('#search').onclick=()=>{$('#find').showModal();results();$('#query').focus();$('#query').select()};
 $('#query').oninput=results;$('#query').onkeydown=e=>{if(e.key==='Enter')$('#hits a')?.click()};
@@ -284,3 +284,12 @@ document.addEventListener('keydown',e=>{
  if(e.key==='/'){e.preventDefault();$('#search').click()}
  if($('#shots').getBoundingClientRect().bottom>window.innerHeight*.5 && ['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();relative(e.key==='ArrowLeft'?-1:1)}
 });
+
+// Keep the same chapter or exercise when switching language offline.
+const languageLink = document.querySelector('.locale');
+if (languageLink) {
+ const target = languageLink.getAttribute('href');
+ const syncLanguage = () => { languageLink.href = target + location.hash; };
+ syncLanguage();
+ window.addEventListener('hashchange', syncLanguage);
+}

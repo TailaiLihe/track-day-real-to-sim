@@ -12,14 +12,14 @@
   const time = n => ((n - 1) / fps).toFixed(3);
   const cases = {
     vp: {
-      title: "VP 桥 → T6", start: 1014,
-      angles: [[1014,"车侧并行"],[1062,"车尾追拍"],[1122,"左前低机位"]],
-      cues: [[1040,"上坡"],[1074,"过桥"],[1162,"压路肩"]]
+      title: "VP Bridge → T6", start: 1014,
+      angles: [[1014,"Side tracking"],[1062,"Rear chase"],[1122,"Low front left"]],
+      cues: [[1040,"Uphill"],[1074,"Bridge"],[1162,"Kerb"]]
     },
     carousel: {
       title: "T6 · Carousel", start: 913,
-      angles: [[913,"弯外横移"],[972,"高位俯跟"],[998,"低位追车"],[1039,"高位俯跟"],[1080,"迎面回拍"]],
-      cues: [[940,"入弯"],[985,"弯心"],[1019,"出弯"]]
+      angles: [[913,"Outside pan"],[972,"High chase"],[998,"Low chase"],[1039,"High chase"],[1080,"Head-on"]],
+      cues: [[940,"Entry"],[985,"Apex"],[1019,"Exit"]]
     }
   };
   const contexts = list(".sync-panels canvas").map(x => x.getContext("2d", { alpha:false }));
@@ -44,7 +44,7 @@
   }
   function controls() {
     const state = video.paused || video.ended;
-    play.setAttribute("aria-label", state ? "播放" : "暂停");
+    play.setAttribute("aria-label", state ? "Play" : "Pause");
     play.querySelector("use").setAttribute("href", state ? "#go" : "#pause");
   }
   function currentIndex() {
@@ -59,11 +59,11 @@
     for (const [i, ctx] of contexts.entries()) {
       ctx.drawImage(video, 640*i, i && exterior ? 400 : 40, 640, 320, 0, 0, 640, 320);
     }
-    const angle = exterior ? clip.angles.filter(([at]) => at <= frame).at(-1)[1] : "前摄";
+    const angle = exterior ? clip.angles.filter(([at]) => at <= frame).at(-1)[1] : "Onboard";
     for (const node of shots) node.textContent = angle;
     frames.textContent = "F" + pad(frame) + "   " + time(frame) + " s";
     slider.value = shown;
-    slider.setAttribute("aria-valuetext", "第 " + frame + " 帧，圈内 " + time(frame) + " 秒");
+    slider.setAttribute("aria-valuetext", "Frame " + frame + ", lap time " + time(frame) + " seconds");
     for (const b of jumps.children) b.classList.toggle("here", Number(b.dataset.at) === frame);
     for (const b of list("[data-jog]")) b.disabled = shown + Number(b.dataset.jog) < 0 || shown + Number(b.dataset.jog) > limit;
   }
@@ -96,7 +96,7 @@
   function start() {
     if (video.ended || (shown === limit && pending === null)) video.currentTime = 0;
     video.play().catch(e => {
-      if (modal.open && e.name !== "AbortError") status("请点播放继续，也可以打开完整五画面。");
+      if (modal.open && e.name !== "AbortError") status("Press play to continue or open the full five-panel clip.");
     });
   }
   function toggle() {
@@ -132,7 +132,7 @@
     });
     jumps.replaceChildren(...buttons);
     slider.value = 0;
-    frames.textContent = "加载中";
+    frames.textContent = "Loading";
     for (const ctx of contexts) ctx.clearRect(0,0,640,320);
     video.preload = "auto";
     video.src = link.href;
@@ -186,7 +186,7 @@
   video.addEventListener("play", () => { controls(); tick(); });
   video.addEventListener("pause", () => { cancel(); controls(); });
   video.addEventListener("ended", () => { draw(limit); controls(); });
-  video.addEventListener("error", () => { if (modal.open) status("短片未加载。请完整解压文件，或打开完整五画面。"); });
+  video.addEventListener("error", () => { if (modal.open) status("Clip unavailable. Extract the entire archive or open the full five-panel clip."); });
   modal.addEventListener("keydown", e => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (["ArrowLeft","ArrowRight"].includes(e.key)) {

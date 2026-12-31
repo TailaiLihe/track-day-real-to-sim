@@ -9,7 +9,7 @@ import re
 import stat
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
-from build_guide import MEDIA, PROSE, TEXT, local, render
+from build_guide import MEDIA, PROSE, TEXT, TRANSLATED, local, render, source
 
 NAME = "refine-blender-vehicle"
 EXTRA = {
@@ -17,7 +17,7 @@ EXTRA = {
     "index.html", "tools/guide.html.in", "tools/build_guide.py", "tools/check_examples.py",
     "tools/release.py", "tools/images.sha256",
 }
-FILES = sorted(set(TEXT).union(PROSE, MEDIA, EXTRA))
+FILES = sorted(set(TEXT).union(PROSE, MEDIA, EXTRA, (source(p, True) for p in TRANSLATED)))
 PLAIN = {".txt", ".md", ".css", ".js", ".html", ".csv", ".py", ".yaml", ".in", ".sha256"}
 SUSPICIOUS = re.compile(
     r"/(?:Users|private|Volumes|tmp|home)/|[A-Z]:[\\/]Users[\\/]|file[:][/][/]|"
@@ -53,6 +53,8 @@ def check():
         raise ValueError("An illustration changed. Review content, rights and metadata before release.")
     if render(False) != blobs["index.html"].decode("utf-8").replace("\r\n", "\n"):
         raise ValueError("Stale index.html. Run tools/build_guide.py first.")
+    if render(False, True) != blobs["index.zh-CN.html"].decode("utf-8").replace("\r\n", "\n"):
+        raise ValueError("Stale Chinese handbook. Run tools/build_guide.py first.")
     for rel in ("SKILL.md", "NOTICE.md", "LICENSE", "assets/case/NOTICE.md", "index.html"):
         if b"Tailai Lihe" not in blobs[rel]:
             raise ValueError("Missing credit: " + rel)

@@ -1,31 +1,33 @@
 <!-- Copyright (c) 2026 Tailai Lihe | SPDX-License-Identifier: MIT -->
 
-# 开孔后，亮带为什么拐弯？
+# Why does a reflection bend around a hole?
 
-先看孔口正上方和正下方。两张图的网格、机位、材质和灯光完全相同。试片由脚本生成，孔边刻意用了较宽的一圈四边面，便于看清差异。
+[Chinese edition](normal-lab.zh-CN.md)
 
-**自动法线。** 孔缘少了内侧相邻面，平滑着色用来估算法线的面只剩一侧。两条亮带都向孔口挤，像是板面被压出了一圈折痕。
+Look directly above and below the opening. Both pictures share the same mesh, camera, material and lights. The scripted coupon deliberately uses a broad ring of quads around the opening to make the difference easy to see.
 
-![自动法线下，两条反射带在孔缘弯折并变宽](../assets/lab/automatic.png)
+**Automatic normals.** Removing neighbors on one side leaves only the outer faces to estimate a smooth normal. Both highlights squeeze toward the cut as if the panel had a pressed crease around it.
 
-**恢复母面法线。** 两条亮带顺着板面延伸，和孔缘之间重新露出蓝色间隙。孔壁仍有自己的反射，孔口保留硬边。
+![Automatic normals bend and broaden both reflection bands at the rim](../assets/lab/automatic.png)
 
-![恢复外表面面角法线后，亮带平顺地从孔口两侧经过](../assets/lab/restored.png)
+**Restored parent normals.** Both highlights follow the panel. A blue gap returns between the bands and the opening. The wall still has its own reflection and the rim retains a hard edge.
 
-## 自己试一次
+![Restored outer corner normals let highlights travel smoothly past the opening](../assets/lab/restored.png)
 
-在包根目录运行，给 `--out` 指定一个尚不存在的目录。已用 Blender 5.2.1 LTS、Cycles CPU 四线程测试。
+## Try it
+
+Run from the skill root. Give `--out` an unused directory. Tested with Blender 5.2.1 LTS and four Cycles CPU threads.
 
 ```sh
 blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python scripts/normal_lab.py -- --out ./normal-study --save-lab
 ```
 
-打开 `normal-study/normal-lab.blend`，选中试片，在**物体数据属性**顶部的网格下拉框切换 `01 Automatic` 和 `02 Restored`，各按一次 F12。去掉 `--save-lab` 则只输出两张 PNG。脚本拒绝载入已有工程后运行，也拒绝已有输出目录。
+Open `normal-study/normal-lab.blend`, select the sample and switch between `01 Automatic` and `02 Restored` in the mesh selector at the top of **Object Data Properties**. Press F12 for each. Omit `--save-lab` for just two PNGs. The script refuses loaded projects and existing output directories.
 
-## 只改外表面
+## Change only the exterior
 
-试片来自曲面 `z = −0.36x² − 0.86y²`。脚本将 `(0.72x, 1.72y, 1)` 归一化，赋给外表面的每个面角。孔口同一个顶点在外板和孔壁各有独立的面角。调用 `normals_split_custom_set` 时，孔壁传入零向量，让 Blender 沿用自动法线。
+The coupon comes from `z = −0.36x² − 0.86y²`. The script normalizes `(0.72x, 1.72y, 1)` and assigns it to each exterior corner. At a shared rim vertex the skin and wall have independent face corners. In `normals_split_custom_set` the script supplies zero vectors for wall corners so Blender retains automatic normals there.
 
-脚本核对顶点、边、面和硬边。此次实测中，外表面法线相对母面的最大偏角从 2.470° 降到 0.031°，孔壁 768 个面角的法线全部未变。
+The script checks vertices, edges, faces and hard edges. In this run maximum exterior normal deviation from the parent fell from 2.470° to 0.031°. All 768 wall corner normals stayed unchanged.
 
-在其他模型上，先对照开孔前的备份检查轮廓与截面。**如果截面真的凹了，先修几何。** 只有形状正确时，才从未开孔的母面取样法线，限制到外板，避开孔壁、倒角和设计折线。
+For other models, compare silhouette and sections to the pre-cut backup first. **If the section is dented, repair geometry first.** Once shape is right, sample the uncut parent only for the outer panel. Exclude walls, bevels and designed creases.

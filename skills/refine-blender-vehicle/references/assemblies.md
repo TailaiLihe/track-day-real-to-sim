@@ -1,71 +1,73 @@
-# 做到装上去也说得通
+# Make the assembly work when installed
 
-先写每个零件靠什么固定、会挡住什么、会不会跟着转。真实装车有遮挡。把零件在工作台上摆清楚后，还要回到**装车状态和真正要拍的角度**再看一次。
+[Chinese edition](assemblies.zh-CN.md)
 
-## 翼子板上的两条金线
+List what holds each part, what it hides and what turns with it. Real assemblies occlude one another. After laying out the components on the bench, revisit the **installed configuration from the intended camera**.
 
-![旧轮拱仍然鼓满](../assets/case/arch-before.jpg)
-![修后的白模能看到轮后的凹面和平台](../assets/case/arch-clay.jpg)
-![在水平三角台上铺膜，侧面读出两条线](../assets/case/arch-weave.jpg)
+## Two gold lines on the fender
 
-*159 · 同一近景。先遮住下图，只看前两张能否辨认出切口。*
+![The earlier arch still bulges outward](../assets/case/arch-before.jpg)
+![The revised clay shows a recess and shelf behind the tire](../assets/case/arch-clay.jpg)
+![Film on the horizontal triangular shelf reads as two stripes in profile](../assets/case/arch-weave.jpg)
 
-1. 沿前轮后缘取上、中、下截面，保留门缝端点、轮眉和已批准的机盖面。在轮胎后方真正向内收，建立向轮腔开放的切口。由立面转入接近水平的三角台，再接回后端外皮。
-2. 切向低视角检查平台深度与门板过渡。关掉所有贴纸和碳纹后，仍要能看出内凹和边界。前轮左右转向时复查胎肩间隙、百叶与内衬。
-3. 金色薄膜沿平台边缘拐弯。从侧面看像两道线，到上方看才知道它们是同一处贴膜的边。单独铺展平台纹理或者给薄带独立 UV，不能把侧视读数直接画成两条隆起的圆管。
-4. 先查每个车轴有没有内衬。装有内衬时让它贴紧轮拱。159 的赛道状态只拆了两边前轮内衬，保留后内衬和金属轮罩。若车主已切掉百叶下的遮板，剖开核对是否直通胎面，保留百叶和格网的实际遮挡。仅挖一块黑色材质会留下错误的内壁。
+*No. 159 · Same close-up. Cover the last image. Can you identify the opening in the first two?*
 
-## 轮子拆掉，才看得见装配次序
+1. Take upper, middle and lower sections along the rear edge of the front wheel. Preserve door gap endpoints, arch lip and approved hood. Recess the panel behind the tire and open it into the wheel well. Turn the vertical face into a nearly horizontal triangular shelf and rejoin the outer skin aft.
+2. Inspect shelf depth and the door transition from a low grazing angle. The recess and boundaries must still read with decals and carbon disabled. Check shoulder clearance, louvers and liners while steering both ways.
+3. The film turns along the shelf edge. Its two visible lines in profile are edges of the same film when viewed from above. Unwrap the shelf separately or give the strip its own UVs. Keep this film flat instead of modeling two raised tubes.
+4. Check liner state per axle. Seat fitted liners against the arch. The No. 159 track setup removes both front liners and retains rear liners and metal wheel housings. If the owner cut away a panel below the louvers, inspect a section to check for a direct view of tread. Keep the louvers and grille as actual occluders. A black material alone leaves a false wall.
 
-![拆轮镜头的排演白模](../assets/case/brake-clay.png)
-![拆轮后，垫片随轮拆下](../assets/case/brake-off.webp)
-![同机位，保留一片 10 mm 垫片](../assets/case/brake-on.webp)
+## Remove the wheel to reveal the assembly order
 
-*E2 · F958。排演和精修图的细节层级不同。最后两张切换垫片，盘帽、卡钳和轮拱保持定位。*
+![Clay rehearsal of the wheel-off shot](../assets/case/brake-clay.png)
+![Spacer removed with the wheel](../assets/case/brake-off.webp)
+![Same view with a 10 mm spacer installed](../assets/case/brake-on.webp)
 
-- **轴向堆叠。** 从轴承和轮毂开始，做刹车盘帽、摩擦环、轮毂定位凸缘、独立可切换垫片与紧固件，再装轮圈。沿轮轴看剖面，外凸的大部分来自盘帽。E2 旧特写采用盘径 355.6 mm、盘帽突出约 38.8 mm。车主确认垫片是 **10 mm**。后续整车按[原厂 3.0 规格表第 42 页](https://engage.toyota.com/static/files/ebrochures/2021_gr_supra_eBrochure.pdf#page=42)的前盘 348 × 36 mm 整理。别把旧特写数值复制到新底盘。其他车型另核实版本。
-- **运动层级。** 用转向节作为共同基准，转向和外倾后分出两支。卡钳随转向节，刹车盘与轮圈、轮胎一起绕本地轮轴自转。试转 90°，气嘴与盘一起动，卡钳相对转向节静止。再查左右满舵和压缩时的穿插，单独处理变形的软管。仅有静态模型时说明尚未检查的行程。每次变更车高、轮距或轮胎后，按[轮胎与悬挂行程](suspension.md)在车身坐标系复查。核对压缩时的横移、前后移、外倾和转向，再回原镜头看回弹。
-- **质感。** 摩擦带有同心磨痕，边缘留一圈未被刹车片扫过的暗边。盘帽、摩擦环、卡钳和螺柱分材质。脏污优先落在粉尘、热循环与接缝实际出现的区域。先决定是刚装新盘还是跑完赛道，再定磨耗量。
+*E2 · F958. Rehearsal and detailed images differ in fidelity. The last two switch the spacer while the hat, caliper and arch stay fixed.*
 
-## 机舱里看不见的塔顶
+- **Axial stack.** Start at bearing and hub. Add hat, friction ring, centering lip, switchable spacer and fasteners, then fit the rim. Section along the axle. The hat supplies most of the protrusion. The older E2 close-up used a 355.6 mm rotor and about 38.8 mm hat projection. The owner confirmed a **10 mm** spacer. The later complete car uses a 348 × 36 mm front rotor from [page 42 of the stock 3.0 specifications](https://engage.toyota.com/static/files/ebrochures/2021_gr_supra_eBrochure.pdf#page=42). Keep the old shot dimensions separate. Verify each variant independently.
+- **Motion hierarchy.** Use the knuckle as the common reference. Branch after steering and camber. The caliper follows the knuckle. The rotor spins with rim and tire about the local axle. Test a 90° rotation. The valve should move with the disc and the caliper should stay fixed to the knuckle. Check both steering locks and compression. Treat flexible hoses separately. On a static model report untested travel. After ride height, track or tire changes, follow the [suspension guide](suspension.md) in body space. Check lateral and fore-aft displacement, camber and steering during compression, then rebound from the original view.
+- **Finish.** Add concentric wear to the swept band and a dark unswept rim. Give hat, friction ring, caliper and studs distinct materials. Place dirt where dust, heat cycles and seams produce it. Choose between fresh discs and a completed track session before setting wear.
 
-![整装时饰板盖住中心孔，露出外侧固定点](../assets/case/tower-dressed.jpg)
-![相同机位移除饰板，能看清圆形塔顶](../assets/case/tower-open.jpg)
+## The hidden strut tower
 
-*两张都是模型渲染。比较左下角的圆孔，再看铝撑杆下方的空滤盒。*
+![Installed trim hides the center hole and exposes the outer fasteners](../assets/case/tower-dressed.jpg)
+![Same camera with trim removed to reveal the circular tower](../assets/case/tower-open.jpg)
 
-- 先定防火墙、前横梁、左右轴线与塔顶中心。以车身中面镜像复核左右固定点，核对轴向和高度，再建圆弧塔身、环形加强筋、冲压过渡与紧固件。进气、储液壶和线束按实车左右分布，不要整舱镜像。
-- 定好两端螺栓才拉铝制撑杆，沿中心线用扁圆截面扫掠，端部过渡到压扁的耳片。给足空滤盒容积，在上盖真实下陷一条让位槽。看装车间隙。若杆还穿过盒盖，先查塔位和两端高度。
-- 发动机装饰盖先定大轮廓和边缘厚度，再切加油口、斜肋、侧边缺口与探出的管子。冷却器上沿、风扇、管路、电器盒与防火墙从前向后建立遮挡。只要外表面时不建看不见的缸内件。
-- 装回饰板。按几张清晰的整装原图检查塔中心应否可见，再用拆件近照看里面的筋。项目复核过 72 对镜像部件。对塔心区域做多机位采样，统计从相机射出的线先撞到饰板还是塔顶。这比把塔往下移到看不见更好查错。
-- 机盖中心的排风路径在这台车上从散热器后上方通到现有出口。外观获批后保留外壳，只查内侧孔、内衬和挡板。轮腔百叶另查一条通路。观察资料见[机舱取证示例](evidence.md)。
+*Both are renders. Compare the circular opening at lower left, then the airbox under the aluminum brace.*
 
-## 前铲、隔热瓦和扩散器
+- Locate firewall, front crossmember, left and right axes and tower centers first. Mirror-check mounting points across the body center plane. Verify axis and height, then build the curved tower, reinforcing ring, stamped transitions and fasteners. Place intake, reservoirs and wiring on their actual sides. Keep the engine bay asymmetric.
+- Locate both end bolts before sweeping an oval aluminum brace along its centerline. Flatten the ends into tabs. Leave volume for the airbox and cut a real clearance channel into the lid. Check the installed gap. If the brace crosses the lid, revisit tower position and bolt heights first.
+- Block out the engine cover and edge thickness. Add filler opening, diagonal ribs, side reliefs and projecting pipes. Build occlusion from front to back through cooler top, fan, pipes, electronics box and firewall. Skip hidden internal engine parts for exterior work.
+- Refit the trim. Check tower center visibility against clear installed photos and internal ribs against detached close-ups. This project verified 72 mirrored pairs. Sample the tower center from several cameras and count rays hitting trim or tower first. These counts help diagnose an incorrectly hidden tower without moving it downward.
+- On this car the center hood exhaust path runs from behind and above the radiator to the existing outlet. Once approved, preserve the shell and inspect only inner openings, lining and baffles. Trace a separate path for the wheel louvers. See the [engine bay evidence example](evidence.md).
 
-- 车主描述的前铲板厚约 20 mm。上表面保持平直，只有前缘最后约 30 mm 的底面以小圆弧向上收，迎风处留厚度。正侧局部剖面检查最有用。左右前轮前方各保留一个导风坡道。区分未抛光的压制编织碳底面、较亮的上面及端板，以及带细层纹的 3D 打印 air dam。
-- 扩散器先按安装面整体定位，检查与保险杠原鳍片、尾管附近和靠胎一侧的侧面投影。要消灭侧视漏光，也要保留部件各自的实体和需要的间隙。没有测量依据时不把排气和扩散器穿在一起。
+## Splitter, heat shields and diffuser
 
-![U01 双排气之间有一处异常暗洞](../assets/case/floor-before.jpg)
-![U02 加回中央隔热瓦并修正相邻护板](../assets/case/floor-after.jpg)
+- The owner described a splitter about 20 mm thick. Keep its top flat. Curve only the last 30 mm of the underside upward toward the nose and leave a substantial leading edge. Inspect a local profile section. Retain one air ramp ahead of each front wheel. Distinguish unpolished pressed woven carbon underneath, brighter top and endplates, and fine print layers on the 3D-printed air dam.
+- Locate the diffuser from its mounting surface. Inspect side projections at the bumper fins, tailpipes and tire ends. Close unintended light leaks in profile while preserving separate solids and necessary gaps. Keep exhaust and diffuser clear of each other unless measurements support another arrangement.
 
-*U01 与 U02 的 B10 底视。注意两条排气管之间大块暗区和隔热瓦压筋。*
+![U01 shows an unexpected dark cavity between exhausts](../assets/case/floor-before.jpg)
+![U02 adds the center heat shield and corrects adjacent panels](../assets/case/floor-after.jpg)
 
-底视朝上布一组检查线，看首先命中护板、隔热瓦、排气还是本应被遮挡的舱内地板。159 的这组 309 条抽样线中，提前暴露地板的从 273 条降到 0。它只能验证这处遮挡。
+*B10 underside views of U01 and U02. Watch the broad dark area between the pipes and the pressed ribs in the shield.*
 
-## 方向盘拿下来，什么还留在车上
+Cast inspection rays upward and classify first hits on undertray, shield, exhaust or cabin floor that should be hidden. Of 309 sampled rays on No. 159, premature floor hits fell from 273 to 0. This verifies that local occlusion only.
 
-![300 mm 方向盘装上](../assets/case/steering-on.jpg)
-![卸下盘圈，原厂按键与拨片仍在柱端](../assets/case/steering-off.jpg)
+## What stays on the column when the wheel comes off?
 
-方向盘外径 300 mm 来自车主确认。盘圈、辐条、喇叭中心与可取下的一侧快拆作为一组。两组原厂按键、拨片、红钮、底座与另一侧快拆分别建模。切换装与卸时，复核了 **173 个**柱端件的世界变换。这里的“固定”只指两种装卸状态。六孔分布圆按约 70 mm 估计，不能据此加工。
+![300 mm steering wheel installed](../assets/case/steering-on.jpg)
+![Wheel removed with factory buttons and paddles still at the column](../assets/case/steering-off.jpg)
 
-同一配置的两张照片统一到 1200 × 900，各取九个可重复定位的点。平均误差为 2.60 px 和 6.14 px。看两张比只展示更接近的那张更有用。斜视残差较大时，先查相机畸变、盘面倾角和盘圈厚度。
+The owner confirmed a 300 mm outside diameter. Group rim, spokes, horn center and removable quick-release half. Model both original button clusters, paddles, red button, base and remaining coupling separately. We checked world transforms of **173 column parts** across the two states. Fixed here refers only to removal and installation. The six-hole pitch circle is an estimate of about 70 mm. Do not use it for fabrication.
 
-![EVO 桶椅与银色六点式安全带的渲染复核](../assets/case/seat.jpg)
-![拆空尾箱的结构、线束和电瓶](../assets/case/cargo.jpg)
+Scale two photos of one configuration to 1200 × 900 and pick nine repeatable points in each. Mean errors were 2.60 px and 6.14 px. Show both results. If the oblique view has larger residuals, check distortion, wheel plane tilt and rim thickness first.
 
-先锁原厂仪表台、中央风口、屏幕、踏板与 ZF 八速挡杆。两座按车主最终指定采用同型 EVO，别把旧照里不同的副驾照搬过去。座椅先做壳、肩耳、侧翼、带孔和软垫分缝，再加六点带、调节扣、标签与缝线。尾箱等座舱确认后再做裸钣金起伏、横杆、支架、线束和电瓶，保持前舱与外观不动。
+![Render check of EVO bucket and silver six-point harness](../assets/case/seat.jpg)
+![Stripped trunk with structure, wiring and battery](../assets/case/cargo.jpg)
 
-**等宽带的检查。** 用中心线生成连续的局部横向方向，避免弯折处翻转。沿横向放若干点，允许截面弯曲。逐排相加 `Σ |pᵢ₊₁ − pᵢ|` 得到展开宽度。投影宽度和两端直线距离会随视角与折叠变化。目标自始至终 2 英寸，即 50.8 mm。28 段、2610 个截面在本模型中均约 50.80 mm。带尾堆叠仍是静态近似，调节扣和旋扣相对实拍仍有偏移。这些读数只验证视觉模型。
+Lock the original dash, center vents, display, pedals and ZF eight-speed selector. Use matching EVO seats per the owner's final specification, even if an older photo shows a different passenger seat. Build shell, shoulder wings, bolsters, harness slots and cushion seams first. Add six-point belts, adjusters, labels and stitching. After cabin approval, add trunk sheet contours, crossbar, brackets, wiring and battery. Preserve the front compartment and exterior.
 
-工作流与本章全部 159 插图 © Tailai Lihe · [署名与使用范围](../NOTICE.md)
+**Constant belt width.** Generate a continuous transverse direction along the centerline to avoid flips at bends. Allow the section to curve through multiple points. Sum `Σ |pᵢ₊₁ − pᵢ|` across each row for the unfolded width. Projected width and endpoint distance vary with view and folding. The target is 2 inches or 50.8 mm throughout. Across 28 segments and 2610 sections, the model measured about 50.80 mm. Stacked tails remain a static approximation. Adjusters and rotary buckle still deviate from the photographs. These readings validate only the visual model.
+
+Workflow and all No. 159 images in this chapter © Tailai Lihe · [Credits and usage](../NOTICE.md)

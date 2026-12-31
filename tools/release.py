@@ -66,8 +66,11 @@ def check_embedded(files):
     base = "skills/replay-track-lap/"
     bundles = [(name, blob) for name, data in files.items() if name.endswith(".html")
                for blob in ZIP_HREF.findall(data)]
-    if len(bundles) != 1 or bundles[0][0] != base + "index.html":
-        raise ValueError("Expected one exercise download in the replay manual.")
+    expected = {base + "index.html", base + "index.zh-CN.html"}
+    if len(bundles) != 2 or {name for name, _ in bundles} != expected:
+        raise ValueError("Expected one exercise download in each replay manual.")
+    if bundles[0][1] != bundles[1][1]:
+        raise ValueError("The two replay manuals must distribute the same exercise.")
     allowed = {"assets/try-shots.json", "assets/clay-map.json", "assets/flight-insert.json", "LICENSE"}
     allowed.update(name[len(base):] for name in files if name.startswith(base + "scripts/") and
                    name.endswith(".py") and not name.endswith("build_guide.py"))
@@ -97,15 +100,16 @@ def check_content(files):
             compile(txt, name, "exec")
         if ext == ".json":
             json.loads(txt)
-        if ext == ".html" and name != "skills/replay-track-lap/assets/guide-source/template.html":
+        canonical = name.replace(".zh-CN.", ".")
+        if ext == ".html" and canonical != "skills/replay-track-lap/assets/guide-source/template.html":
             # Validate link targets in built handbooks, not in the unexpanded template.
             page = Links()
             page.feed(txt)
             ids[name] = page.ids
-            if name == "skills/refine-blender-vehicle/index.html":
+            if canonical == "skills/refine-blender-vehicle/index.html":
                 # The vehicle reader opens article-NAME in a dialog at #doc-NAME.
                 ids[name] = page.ids | {"doc-" + n[8:] for n in page.ids if n.startswith("article-")}
-            if name == "skills/build-blender-circuit/index.html":
+            if canonical == "skills/build-blender-circuit/index.html":
                 book = json.loads(txt.split('<script type="application/json" id="book">', 1)[1].split("</script>", 1)[0])
                 ids[name].update(book["docs"])
                 ids[name].update(("home", "gallery", "tools", "contents", "license"))
@@ -128,10 +132,13 @@ def check_content(files):
         raise ValueError("Broken links:\n" + "\n".join(bad[:32]))
     for skill in SKILLS:
         path = "skills/" + skill
-        if "\nname: " + skill + "\n" not in files[path + "/SKILL.md"].decode("utf-8"):
-            raise ValueError("Skill and folder names differ: " + path)
-        if "$" + skill not in files[path + "/agents/openai.yaml"].decode("utf-8"):
-            raise ValueError("Check default prompt for " + skill)
+        for suffix in ("", ".zh-CN"):
+            instructions = files[path + "/SKILL" + suffix + ".md"].decode("utf-8")
+            if "\nname: " + skill + "\n" not in instructions:
+                raise ValueError("Skill and folder names differ: " + path)
+            prompt = files[path + "/agents/openai" + suffix + ".yaml"].decode("utf-8")
+            if "$" + skill not in prompt:
+                raise ValueError("Check default prompt for " + skill + suffix)
     if files["web/practice.js"] != build().encode("utf-8"):
         raise ValueError("Run python tools/build_demo_data.py and inspect the new preview.")
     check_gallery(files)

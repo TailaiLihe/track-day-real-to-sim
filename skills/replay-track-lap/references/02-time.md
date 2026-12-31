@@ -1,23 +1,25 @@
-# 02　先让同一件事落在同一秒
+# 02 · Put the same event on the same clock
 
-## 建立时钟表
+[Chinese edition](02-time.zh-CN.md)
 
-选一条可信计时边界。以圈内物理时间 t 为主轴，保存 session_time = lap_start + t。起终点来自本次记录器或赛事定义。不要按视频标题、GPS 最近点或模型上的格子线猜边界。数据内有重置时分段检查，排除进站圈、缺段和无效圈，再选用户指定的圈。
+## Build a clock table
 
-| 源 | 正向映射 | 逆向检查 |
+Choose a trustworthy timing boundary. Use physical lap time t as the master axis and preserve session_time = lap_start + t. Use the logger's or event's start and finish definition. A video title, nearest GPS point or painted grid line is insufficient. Check each segment after clock resets. Exclude pit laps, gaps and invalid laps before selecting the requested one.
+
+| Source | Forward map | Reverse check |
 |---|---|---|
-| 原片画面 | pts = a × t + b | t = (pts − b) / a，按相邻 PTS 最近值取景 |
-| 原片声音 | source_sample ≈ (a_s × t + b_s − audio_start) × sr | 解码后检查起始静音、编解码延迟和容器起点 |
-| 旧仪表合成 | 分别拟合 HUD 与画面自己的 a,b | 仪表可能来自同一份日志，不能当独立物理证据 |
-| 控制样点 | i 对应真实 t[i] | 不规则时间先用原始时间，重采样时保留映射 |
-| Blender | frame = 1 + fps × t | t = (frame − 1) / fps，含小数帧 |
-| 新合成音频 | sample = round(sr × t) | 独立按绝对时间取整，切镜时不重置 |
+| Original picture | pts = a × t + b | t = (pts − b) / a, select the nearest adjacent PTS |
+| Source audio | source_sample ≈ (a_s × t + b_s − audio_start) × sr | Decode to check leading silence, codec delay and container start |
+| Previous dashboard edit | Fit a and b independently for HUD and picture | The HUD may reuse the same log. Treat it as dependent evidence |
+| Control samples | i maps to actual t[i] | Keep irregular source time and the resampling map |
+| Blender | frame = 1 + fps × t | t = (frame − 1) / fps, including subframes |
+| New synthesized sound | sample = round(sr × t) | Round each absolute time independently and keep the clock through cuts |
 
-对 29.97、30 和 24 fps 的素材，不要按帧编号一一对应。帧数 = ceil(T × fps)，以 [0,T) 采样。末端控制点 t=T 仅供插值。记录输出是否让末帧占满一个帧周期。注意相机曝光中心相对解码 PTS 可能有偏差。
+Map 29.97, 30 and 24 fps sources by time. Frame count = ceil(T × fps), sampled over [0,T). The endpoint t=T supports interpolation only. Record whether output holds the final image for a full frame period. Exposure center may be offset from decoded PTS.
 
-## 提取视频时间
+## Extract presentation times
 
-可用 ffprobe 导出每帧时间并生成 work/pts.csv。这里的 frame0 从零开始，含首帧。若文件从非零 PTS 开始，时钟锚点也用同一参考系。
+Use ffprobe to export times for every frame and create work/pts.csv. Here frame0 includes the first frame and starts at zero. If source PTS starts above zero, use that same reference for clock anchors.
 
 ```sh
 ffprobe -v error -select_streams v:0 -show_frames -show_entries frame=best_effort_timestamp_time -of json onboard.mp4 > work/pts.json
@@ -31,32 +33,32 @@ with open("work/pts.csv","w",newline="") as target:
 PY
 ```
 
-有旋转元数据、裁切、电子防抖、镜头自动缩放时，确认标定和标注用同一个解码方向和尺寸。长 GOP 或 VFR 文件随机定位可能偏一帧，按 PTS 顺序解码复查关键点。帧号与时间索引保持一一对应，不能删除无效帧后重编号。掉帧在报告中记录时间间隙。
+With rotation metadata, cropping, stabilization or automatic zoom, confirm that calibration and annotation use the same decoded orientation and dimensions. Long GOP or VFR seeking can be off by a frame. Decode in PTS order to recheck critical events. Maintain a one-to-one frame and time index. Never renumber around invalid frames. Log gaps from dropped frames.
 
-没有 ffprobe 时，改用 PyAV。两条路径任选一条。以下命令通过解码顺序读出每帧的显示时间，保留原始起点。输出路径存在时脚本会停下，避免混用两次索引。
+Without ffprobe, use PyAV instead. Choose one method. The command below decodes sequentially and records presentation times with the original start. It stops if the destination exists to prevent mixing indices.
 
 ```sh
 python -m pip install av
 python scripts/source_pts.py onboard.mp4 work/pts.csv --stream 0
 ```
 
-`--stream` 从视频流 0 开始。多机位文件先选定一条前摄。将该流单独提供给后续的 OpenCV 步骤，核对首中尾的帧号、画幅和起始 PTS。中途变分辨率或时间戳回退时，分段核实标定与时钟。若只知道名义帧率，先标出时间近似的部分。
+`--stream` counts video streams from 0. For multi-camera files choose a front stream and supply that stream alone to subsequent OpenCV steps. Check frame numbers, dimensions and PTS origin at start, middle and end. For resolution changes or backward timestamps, verify calibration and clocks per segment. Flag portions timed only from nominal frame rate as approximate.
 
-### 把源片的第几帧写明白
+### Identify the source frame explicitly
 
-从右到左倒推一次。练习中 Blender 的 F0157 落在 6.500 s，时钟拟合给出的原片时刻是 `1 + 6.5 × 1.0004 = 7.5026` s。30 fps 原片最近帧为从 0 数的 225，PTS 为 7.5000 s，差值为 −2.6 ms。在 `frame_map.csv` 找到同一行。音轨仍从第 312000 个零基样本对这幅画面取时，不能因为原片只到 7.5000 s 就跟着挪。
+Work backward through the example. Blender F0157 is at 6.500 s. The clock fit places the source at `1 + 6.5 × 1.0004 = 7.5026` s. At 30 fps the nearest zero-based source frame is 225, PTS 7.5000 s, giving −2.6 ms. Find this row in `frame_map.csv`. The audio still uses zero-based sample 312000 for this image. Keep the audio clock independent of rounding to 7.5000 s.
 
-`vision.py` 读到 `lap.csv` 和 `replay.json` 才写这份转换表。时间差的定义是 `1000 × (实际源帧 PTS − 目标 PTS)`。`vision.json` 的 `residual_ms` 反映输入时钟锚点的拟合误差，`frame_map.p95_abs_ms` 反映量化到源帧的差。二者还没有算上人工标注偏差或曝光时间。未覆盖首尾判为失败。中间的掉帧要复查 `max_source_gap_s`、重复索引数与最大绝对差。
+`vision.py` writes this map once it has `lap.csv` and `replay.json`. Define timing error as `1000 × (actual source PTS − target PTS)`. In `vision.json`, `residual_ms` measures clock anchor fit and `frame_map.p95_abs_ms` measures source-frame quantization. Neither includes annotation bias or exposure duration. Missing endpoint coverage fails the check. For interior drops inspect `max_source_gap_s`, repeated indices and maximum absolute error.
 
-## 找独立锚点
+## Find independent anchors
 
-1. 从圈首、中、末选择方向变化、制动、桥影、轮过明显路肩等可重复事件。每个事件注明来源和可能的延迟。踏板动作可能比车身响应早，把响应延迟作为误差。
-2. 有旧合成时，从原片与合成片裁去 HUD、引擎盖和四角遮挡，按相似帧配对。分别对齐数字车速、转速、挡位。先比较 GPS 和 CAN 的误差，确定旧表实际用哪一路。
-3. 给原片固定背景的角位移与车载横摆积分做校核。首轮搜宽偏移，再在最佳邻域细搜。用不同路段的多次转向破除重复弯引起的相关峰。仅匀速直线时不要估漂移。
-4. 将人工配对写入 clock.csv。训练用 3 个以上跨度足够的事件，另留独立检查点。先估成对斜率中位数，再剔除明显错配重拟合。vision.py 默认残差门限 80 ms，需随帧率、快门与证据精度调整。报告 a、b、(a−1)×10⁶ ppm、各段残差和 P95。残差成阶跃时分段确认暂停或剪接，禁止在一个断点两侧强拉时间。
-5. 音轨独立核对。取约 40–100 ms 窗的频谱，跟踪发动机主要阶次附近的能量和换挡下落。按候选时间差累计多段一致性，另用路肩敲击复核。多谐波、风噪、限幅或他车声会导致误峰。即使最终不混原声，也可这样检查转速和时间轴。
+1. Choose repeatable direction changes, braking, bridge shadows or visible kerb contacts near the beginning, middle and end. Record source and possible latency per event. Pedal input may precede body response. Include this delay in uncertainty.
+2. For a previous composite, mask HUD, hood and corner occlusions from both originals and edit, then pair similar frames. Align numeric speed, RPM and gear independently. Compare GPS and CAN errors to identify the channel used by the old overlay.
+3. Cross-check angular displacement of static background against integrated vehicle yaw. Search a wide offset range first and refine near the best match. Use several steering changes from different sectors to disambiguate correlation peaks from repeated bends. A constant-speed straight gives too little information for drift fitting.
+4. Put manual pairs in clock.csv. Train on at least 3 widely spaced events and reserve independent checks. Start with median pairwise slopes, remove obvious mismatches and refit. Adjust the vision.py default 80 ms gate for frame rate, shutter and evidence quality. Report a, b, (a−1)×10⁶ ppm, per-segment residuals and P95. If residuals jump, check for pauses or edits by segment. Avoid stretching time across a discontinuity.
+5. Check sound independently. Use roughly 40–100 ms spectral windows to track energy near main engine orders and the drops during shifts. Score consistency across several segments for each offset. Cross-check kerb impacts. Harmonics, wind, limiting and other cars can yield false peaks. This can verify RPM and time even when the mix excludes original audio.
 
-## 四份标定输入
+## Four calibration inputs
 
 ```csv
 t,pts
@@ -65,7 +67,7 @@ t,pts
 10.0,11.004
 ```
 
-上面是 clock.csv。pts.csv 另存完整源帧索引。camera.json 采用 OpenCV 针孔模型，图像坐标右、下，光轴向前。camera_in_cv_m 表示从车体参考点指向相机光心的向量，在相机坐标中表达。sigma_m 是位置观测权重尺度，受标注和场地质量影响。
+The example above is clock.csv. Keep the complete source index in pts.csv. camera.json uses the OpenCV pinhole model with image right, down and optical axis forward. camera_in_cv_m is the body reference to optical center vector expressed in camera coordinates. sigma_m scales position observation weights according to annotation and site quality.
 
 ```json
 {
@@ -79,21 +81,21 @@ t,pts
 }
 ```
 
-marks.csv 表头为 `frame0,u,v,X,Y,Z,split`。每行一个同名点，u,v 为像素，后三个坐标是模型米制地标。每帧至少 6 个空间分布良好且不共面的静物点，尽量 10–20 个，左右远近都要有，优先墙顶角、桥脚、台阶端部和固定标志。移动锥桶、车影、前车和季节变化的树不适合作为精确控制点。每帧统一填 fit 或 test，按路段整体留出。标注示例由 demo.py 生成。
+Use `frame0,u,v,X,Y,Z,split` for marks.csv. Each row pairs a pixel u,v with a model landmark in meters. Use at least 6 well-distributed, noncoplanar static points per frame, ideally 10–20 across left, right, near and far. Favor wall corners, bridge supports, step ends and fixed signs. Avoid movable cones, shadows, cars ahead and seasonal trees for precision. Assign fit or test to an entire frame and reserve whole road sections. demo.py generates sample marks.
 
-vision.py 用 RANSAC PnP 初解，内点 LM 精化，确认深度为正。Xcv = R Xworld + tvec，相机中心 C = −Rᵀ tvec，车体参考点 P = C − Rᵀ lever。把 P 的 XY 交给轨迹求解。带 --video 时读取原帧并画出标注与重投影。必须看叠点图和被拒绝的帧。标注是人工输入，脚本不自行识别地标。遇到共面标志，采用路边线投影优化或增加高处标点，不能把路面平铺点冒充有深度的完整标定。鱼眼先按相应镜头模型去畸变，使用去畸变后的 K，避免重复矫正。
+vision.py uses RANSAC PnP, LM refinement on inliers and positive depth checks. Xcv = R Xworld + tvec, camera center C = −Rᵀ tvec and body reference P = C − Rᵀ lever. Send the XY of P to the trajectory solver. With --video the script reads the original frames and draws marks and reprojections. Inspect overlays and rejected frames. Supply landmarks manually. If points are coplanar, optimize road edge projections or add elevated landmarks. Flat pavement points cannot establish full depth. For fisheye sources undistort with the appropriate lens model and use the corrected K once.
 
-## 把内参和安装位置放进 Blender
+## Bring intrinsics and mount geometry into Blender
 
-![早期前摄白模。左肩红白交界、右墙和前方弯口可用来区分主点、姿态和横向误差。](../assets/stills/onboard-approach.jpg)
+![Early front clay. The left kerb transition, right wall and corner ahead help separate principal point, pose and lateral errors.](../assets/stills/onboard-approach.jpg)
 
-**先固定处理顺序。** 同一分辨率、同一镜头模式和防抖状态下，采集多个距离、角度、覆盖四角的标定板静帧。用已知尺寸做相机标定，另留几组未参与标定的画面看四角畸变。若手里只有录像，可用独立测量的高低地标和多个姿态估算，记录不确定性。只有一张平路图时，焦距、高度与俯角很容易互相补偿。
+**Lock the processing order.** In one resolution, lens mode and stabilization state capture calibration board stills at several distances and angles covering all four corners. Calibrate with known dimensions. Reserve frames to check corner distortion. With footage alone, estimate from independently measured high and low landmarks and multiple poses. Record uncertainty. A single flat road view lets focal length, height and pitch compensate for each other.
 
-1. `K` 存焦距 fx、fy 和主点 cx、cy，单位像素。勾画地标的底图、视频解码和目标相机应是同一裁切。裁掉左边 l、上边 t，再等比缩放 k 时，`fx′=k fx`、`cx′=k(cx−l)`，纵向同理。黑边只作交付画幅，别让它进入估计。
-2. 相机光轴和相机上方在车体坐标中分别是 `forward_body`、`up_body`。先量安装角，用远方静物修正。两向量需非零且不平行。先归一光轴 f，取右方 r=normalize(f×up)，再取上方 u=r×f。由车体原点指向光心的实测位移为 d，则 `camera_in_cv_m = [d·r, −d·u, d·f]`。正装且向前 0.50 m、向上 1.20 m 对应本章 JSON。脚本按刚性安装处理，不会自己估支架形变。
-3. Blender 相机沿局部 −Z 看，+Y 朝画面上方。采用横向 36 mm 片门、方像素，`lens_mm = 36 fx / 宽`。示例得到 27.5625 mm。偏移量为 `shift_x=(宽/2−cx)/宽`、`shift_y=(cy−高/2)/宽`。这是本工具的连续像素坐标约定。若其他标定器把像素中心定义在半格位置，先统一主点约定。
-4. `vision.py` 能用标准 OpenCV 畸变系数。`director.py --front` 只支持已校正的针孔图、fx=fy、零斜切和零畸变。可先将真实源帧重映射到选好的新 K，标点也转换到同一坐标系，再把新 K 和零畸变交给两边。仅把 dist 置零会让边缘错位。
-5. 在一张 **从零数的源帧** 上标像素。找到 Blender 中对应顶点，用 `obj.matrix_world @ vertex.co` 得米制世界坐标。模型有修改器时使用求值后的几何。练习里 `marks.csv` 的前两行是同一个桩位的底和顶，以下两行只示范格式，单独拿来不够解算。
+1. `K` stores focal lengths fx, fy and principal point cx, cy in pixels. Use the same crop for annotations, decoded footage and target camera. After cropping l from the left and t from the top, then scaling uniformly by k, `fx′=k fx` and `cx′=k(cx−l)`. Apply the same logic vertically. Add letterboxing only for delivery.
+2. Express camera optical axis and up in body space as `forward_body` and `up_body`. Measure the mount, then refine against distant static objects. Require nonzero, nonparallel vectors. Normalize the forward axis f, set right r=normalize(f×up) and up u=r×f. For measured body origin to optical center vector d, use `camera_in_cv_m = [d·r, −d·u, d·f]`. A level forward mount 0.50 m ahead and 1.20 m up matches this chapter's JSON. The script assumes a rigid mount and cannot estimate flex automatically.
+3. A Blender camera looks along local −Z with +Y toward image top. For a 36 mm horizontal gate and square pixels use `lens_mm = 36 fx / width`. The example gives 27.5625 mm. Set `shift_x=(width/2−cx)/width` and `shift_y=(cy−height/2)/width`. This follows the tool's continuous pixel convention. Reconcile principal point conventions for calibrators with half-cell centers.
+4. `vision.py` accepts standard OpenCV distortion coefficients. `director.py --front` requires a rectified pinhole image with fx=fy, zero skew and zero distortion. Remap the original frames to a chosen new K, transform marks to the same space and supply new K and zero distortion to both tools. Setting dist to zero alone misaligns the edges.
+5. Mark pixels on a **zero-based source frame**. For a matching Blender vertex use `obj.matrix_world @ vertex.co` for world coordinates in a metric scene. Use evaluated geometry for modifiers. The first two rows of the exercise's `marks.csv` are the base and top of a single pole. The two rows below illustrate format only. Supply more points to solve.
 
 ```csv
 frame0,u,v,X,Y,Z,split
@@ -101,41 +103,41 @@ frame0,u,v,X,Y,Z,split
 36,75.0,72.2,15.016969,5.000001,3.4,fit
 ```
 
-要区分两次检查。`check_*.jpg` 的小点是按该帧求出的 PnP 位姿投影，检查点对本身。`front.blend` 展示的是连续轨迹、悬架与安装参数合成后的投影，需要 [第 07 章](07-review.md) 另做并排检查。小点吻合也可能存在整段车线偏移。
+Separate two checks. Dots in `check_*.jpg` use that frame's PnP pose and test the correspondences. The projection in `front.blend` combines continuous path, suspension and mount. Compare it separately as in [chapter 07](07-review.md). A lap may have a systematic path offset even when the dots agree.
 
-## 光流增强方案
+## Optional optical flow refinement
 
-按原始 PTS 在固定背景做稀疏光流。分上、下、中央几个区，先检测角点，用金字塔 Lucas–Kanade 前后跟踪，用反向误差、贴边情况、纹理强度和 RANSAC 剔除不稳定点。低处近景有较大平移视差，优先远处。把像素通过 K 逆变换成归一化视线。估相邻帧小旋转时最小化对应视线角残差，保留内点数、分区一致性和残差的稳健统计。对于正装前摄，车头向左轻转时，远方固定点在画面中向右移动。按本书左转为正、图像向右为正，中央近似 Δu≈fx·Δyaw，角度用弧度。用已知转弯核符号。用实际时间间隔积分陀螺仪，与相同曝光间隔比较。遮挡、滚动快门、支架扭动和防抖应降低权重。下面的脚本实现其中的时间校正部分。全画面三轴光流与悬挂振动的融合还需要针对具体的相机支架、IMU 方向和标定做校验。
+Run sparse flow over static background at original PTS. Divide the image into upper, lower and central regions. Detect corners and track them both ways with pyramidal Lucas–Kanade. Reject unstable points by reverse error, border proximity, texture strength and RANSAC. Favor distant features to reduce nearby translational parallax. Back-project pixels through inverse K to unit rays. Estimate small inter-frame rotations by minimizing angular residuals between matched rays. Retain inlier counts, regional agreement and robust residual statistics. With a level front camera turning slightly left, distant objects move right. With left yaw and rightward pixels positive, the central approximation is Δu≈fx·Δyaw in radians. Verify signs on a known turn. Integrate gyro over actual exposure intervals. Downweight occlusion, rolling shutter, mount twist and stabilization. The script below implements the clock part. Full three-axis optical flow and suspension fusion require mount-specific calibration and IMU orientation checks.
 
-### 有前摄和横摆角速度，能不能重新找到这一圈的起点
+### Can the front camera and yaw rate recover lap start?
 
-可以做一次局部搜索。先在播放软件中找到大致起点，换成原片显示时间 PTS。选对圈，且确认两份资料中都有向左、向右的转弯。同步方法不要求旧的叠表视频或 RRP 工程，无法仅凭一小段直路认出圈号。
+Use a local search. Find an approximate start in a player and convert it to source PTS. Identify the correct lap first. Confirm left and right turns in both sources. No old HUD composite or RRP project is needed. A short straight alone cannot identify a lap.
 
-输入为同一圈的 `lap.csv`、全片 `pts.csv` 和原片。约定 `lap.csv` 中 `t` 从零起，`yaw` 单位为度每秒，左转为正。下面假设前摄的粗起点为 15.2 s，搜索左右各 0.6 s。换成自己录像的秒数。示例圆点录像只有稀疏标记和简化运动，缺少稳定的地平线特征，不适合这个分支。可用 `python scripts/check.py` 跑内置的图像平移和已知时差测试。
+Provide `lap.csv` for that lap, full `pts.csv` and the original. In `lap.csv` start `t` at zero with `yaw` in degrees per second, positive left. Here the coarse start is 15.2 s with a search of 0.6 s either side. Substitute your own times. The dot video has sparse marks, simplified motion and no stable horizon features. Use `python scripts/check.py` instead for built-in image translation and known-offset tests.
 
 ```sh
 python -m pip install av
 python scripts/optical_clock.py work onboard.mp4 --start 15.2 --radius 0.6 --step 5 --out work/sync
 ```
 
-1. 顺序解码并核对原始 PTS。每隔 5 个显示帧量一次运动。按约 0.16 s 设置跨距，30 fps 可取 5，60 fps 可取 10。画面缩到宽 960 像素，默认主点为画幅中心。偏心相机用 `--principal cx cy`，坐标也按宽 960 换算。原片镜头应正向、固定、未经防抖，前摄横移、急倾或畸变较重时结果只作线索。多路视频使用与索引相同的 `--stream`。
-2. 在图像上部用金字塔 Lucas–Kanade 前后跟踪。只取中点在主点左右 55 像素、上 80 到下 14 像素内，通过往返误差等检查的点。保留至少 6 个点且水平位移中位数绝对值不小于 7 像素的区间。看 `all_flow.csv` 的 tracks 和 dx。车窗贴纸、前车、雨水和近景遮住这个区域时会量错，画面颗粒也可能成为假特征。
-3. 用梯形法积分横摆，得到弧度制的 ψ(t)。令 `PTS = b + a × t`。每个视频区间的预测位移为 `f × [ψ((pts₂−b)/a) − ψ((pts₁−b)/a)]`。先固定 a 为 1，搜索 b 和有效像素尺度 f，再用稳健损失微调 b、时钟漂移和尺度。f 还吸收视差和摄像机方向误差，不应拿它直接替代三维标定。
-4. 默认按粗起点划分连续 4 秒块，块号从 0 起。2、6、10 等每隔四块的一整块只用于复核，边缘和跨块测量剔除。至少 30 个训练区间、8 个检查区间和两块有效检查窗。修改 `--block` 或 `--min-move` 前先查看纹理和转向覆盖。若警告频出，回到人工 `clock.csv`，检查是否换圈、视频中段剪接、转向符号错或有大范围防抖。
-5. 打开 `optical.json`。比较 `holdout_before` 和 `holdout_after`。前者是粗起点、速率 1 和重新拟合的像素尺度。两项都是每个间隔的**位移残差，单位像素**。还要看每个检查窗、`review` 提示，以及按时间依次去掉五分之一训练数据后首尾时刻的变化。微小的像素误差不能直接解释成米或毫秒。画面和横摆之间的有效时差也包含传感器延迟。
+1. Decode sequentially and verify original PTS. Measure motion every 5 displayed frames. Aim for roughly 0.16 s, such as 5 frames at 30 fps or 10 at 60 fps. Resize to 960 px width with principal point at center by default. For offset optics supply `--principal cx cy` scaled to width 960. Prefer a rigid forward-facing unstabilized camera. With strong translation, roll or distortion, treat the result as a clue. Use the indexed `--stream` for multistream files.
+2. Track both ways with pyramidal Lucas–Kanade in the upper image. Keep tracks passing round-trip and other checks with midpoints within 55 px either side of the principal point and between 80 px above and 14 px below. Require at least 6 points and absolute median horizontal displacement of at least 7 px per interval. Inspect tracks and dx in `all_flow.csv`. Windshield stickers, traffic, rain and nearby objects in this area can bias motion. Grain can produce spurious features.
+3. Integrate yaw by trapezoids to obtain ψ(t) in radians. Set `PTS = b + a × t`. Predicted interval displacement is `f × [ψ((pts₂−b)/a) − ψ((pts₁−b)/a)]`. Fix a at 1 to search b and effective pixel scale f. Refine b, clock drift and scale with a robust loss. The fit absorbs parallax and orientation error into f. Calibrate the 3D lens separately.
+4. Starting at the coarse origin, use consecutive 4-second blocks indexed from 0. Reserve blocks 2, 6, 10 and every fourth thereafter for checks. Exclude edge and cross-block measurements. Require at least 30 training intervals, 8 check intervals and two usable check windows. Inspect texture and steering coverage before adjusting `--block` or `--min-move`. For repeated warnings return to manual `clock.csv` and check for the wrong lap, mid-video edits, reversed steering sign or heavy stabilization.
+5. Open `optical.json`. Compare `holdout_before` and `holdout_after`. The baseline uses the coarse start, rate 1 and refitted pixel scale. Both report **displacement residual in pixels per interval**. Inspect individual windows, `review` warnings and the change at start and end when each sequential fifth of training is left out. Pixel residuals do not directly translate to meters or milliseconds. The effective offset also includes sensor latency.
 
-确认原片首中末的地标、转向、换挡和独立事件都合理后，可以把报告直接交给 `vision.py`。准备好 `replay.json`。若暂时没有地标与相机内参，先在新目录生成帧号映射。
+After confirming landmarks, turns, shifts and independent events at the beginning, middle and end, pass the report to `vision.py`. Prepare `replay.json`. Without landmarks or intrinsics, generate a frame map in a new directory first.
 
 ```sh
 python scripts/vision.py work --map-only --optical work/sync/optical.json
 ```
 
-此模式只写 `timing.json` 和 `frame_map.csv`，已有同名结果时停止。若另有 `clock.csv`，逐行给出其时间差，缺少时写 null。不要把光流拟合结果另抄成三个人工事件再验证自己。诊断报告绑定生成时的 `lap.csv` 与 `pts.csv` 内容，修改文件后重新计算。报告有警告时先分析原因，不直接使用。
+This mode writes only `timing.json` and `frame_map.csv` and stops on existing results. If `clock.csv` is present, it reports timing differences per row, otherwise null. Never repackage the optical fit as three manual events to validate itself. Reports are bound to the contents of `lap.csv` and `pts.csv`. Recompute after changes and investigate warnings before use.
 
-需要空间点和画面标记时备齐本章标定表，使用下面的命令。此步骤会重建帧表和空间观测。要比较不同解，分别保存在自己的工作目录。
+For spatial observations and frame overlays prepare the calibration tables and use the following command. It rebuilds the frame map and spatial observations. Use separate working directories to compare solutions.
 
 ```sh
 python scripts/vision.py work --video onboard.mp4 --optical work/sync/optical.json
 ```
 
-省略 `--optical` 时沿用人工时钟。用同一份实拍对比两种解的时间差，在圈首计算 b 的差，在圈尾计算 `Δb + T × Δa`。若差距小于一帧，取最近显示帧仍可能有一帧差，检查 `frame0` 和 `delta_ms` 后再决定是否重做剪辑。
+Omit `--optical` for the manual clock. Compare the same footage by the difference in b at the start and `Δb + T × Δa` at the finish. Even a subframe difference can select adjacent source frames. Check `frame0` and `delta_ms` before recutting.

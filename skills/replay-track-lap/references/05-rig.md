@@ -1,46 +1,48 @@
-# 05　四轮、悬架代理、振动和 Blender
+# 05 · Four wheels, suspension proxies, vibration and Blender
 
-## 先准备模型
+[Chinese edition](05-rig.zh-CN.md)
 
-自建或取得模型，保留来源和使用条件。检查模型总长、轴距、左右轮距、胎宽、轮胎外径、轮心和转向枢轴。1 Blender 单位 = 1 米。给网格本身做轴向和缩放修正，另建无约束控制空物体。按下列准确名称组织。控制器初始旋转为 0、缩放为 1、Parent Inverse 为单位阵。烘焙在副本中进行。不要直接覆盖收藏或采购来的资产。
+## Prepare the models
+
+Build or obtain models and save sources and terms. Verify length, wheelbase, track widths, tire width and diameter, hubs and steering pivots. Use 1 Blender unit = 1 meter. Correct axes and scale on the mesh and add unconstrained controller empties. Use these exact names. Initialize controller rotation at 0, scale at 1 and Parent Inverse at identity. Bake in a copy and preserve acquired assets.
 
 ```text
-LapRoot                          世界姿态，原点在前后轴中点的地面投影
-├─ Sprung                        车身局部起伏和侧倾
-│  ├─ 车身、翼子板、尾翼、固定式前摄
-│  └─ Handwheel                 可选，方向盘中心，局部 X 为转轴
-├─ Hub_FL                        左前轮心，局部 Z 转向，卡钳挂这里
-│  └─ Spin_FL                    同心，局部 Y 自转，轮辋与刹车盘
+LapRoot                          World pose, origin on ground midway between axles
+├─ Sprung                        Local body heave and roll
+│  ├─ Body, fenders, wing and fixed front camera
+│  └─ Handwheel                  Optional, wheel center, local X rotation
+├─ Hub_FL                        Left front hub, local Z steering, attach caliper here
+│  └─ Spin_FL                    Concentric, local Y spin, rim and rotor
 ├─ Hub_FR → Spin_FR
 ├─ Hub_RL → Spin_RL
 └─ Hub_RR → Spin_RR
 ```
 
-教学脚本在控制器上写入 Euler XYZ 关键帧。轮胎有烘焙的压扁接地面时，外形壳挂 Hub，花纹和轮辋单独动，避免压痕绕圈翻到顶部。车轮模型的外倾、前束、左右镜像在子层预先处理。真实手轮倾斜时在 Handwheel 下适配轴向或使用变换驱动。LapRoot 自定义通道 light、brake、rpm、gear、gas、ax、ay、steer、counter、tire 可接仪表或发光材质。真实场景灯可以用内置单变量驱动，变量目标为 LapRoot 的 `["light"]`，控制刹车材质 Emission Strength，保持尾灯常亮底值。检查运动模糊期间开关保持阶梯。代码仅为 demo 自建灯材质。
+The example writes Euler XYZ keyframes on the controllers. For a tire with a baked flat patch, parent the outer form to Hub and rotate tread pattern and rim separately. Keep the flat spot on the ground. Set camber, toe and mirroring on child layers. For a tilted steering column adapt axes below Handwheel or use a transform driver. LapRoot custom channels light, brake, rpm, gear, gas, ax, ay, steer, counter and tire can drive instruments or emission. For scene lamps use a single-property driver targeting LapRoot `["light"]` to drive brake Emission Strength above the running light baseline. Check stepped state throughout motion blur. Only the demo creates its own lamp material.
 
-## 把两份现有模型接入示例
+## Connect two existing models
 
-![前轮在红白交界处。转向节负责轮向，轮毂负责自转，固定在车身上的翼子板提供参照。](../assets/stills/f1612.jpg)
+![Front wheel at the red-white boundary. The knuckle steers, the wheel spins and the body-mounted fender gives a fixed reference.](../assets/stills/f1612.jpg)
 
-1. 以赛道副本为主场景，保留其世界原点。用 File → Append 从车模工程的 Collection 追加本地可写副本。先隐藏与车辆无关的灯光、旧机位和原动画。另存新工程，核实贴图和外链。模型只有一整个网格时，先按部件分离车身、轮胎、轮辋、刹车盘和卡钳。
-2. 在原点摆正一辆静态车，前后轴中心放在 X=±L/2，左、右轮心在 Y=±W/2，轮心高 R。实车几何不同应改接触偏移。给空物体取上面的名称。根、簧上和轮子转动控制器不留旋转、缩放、约束、驱动或旧动作。修正采购模型的轴向和静态前倾时改子网格或专门的中间层。
-3. 先建层级，再填局部位置。用 Python 设 `child.parent = parent`，令 `child.matrix_parent_inverse = Matrix.Identity(4)`。给 Hub 填相对 LapRoot 的轮心，给 Spin 填 (0,0,0)。若网格已经在正确世界位置，先存 `M = mesh.matrix_world.copy()`，设父子和单位逆矩阵，更新依赖图，再赋 `mesh.matrix_world = M`。不要对控制器保留一份额外 Parent Inverse。
-4. 将方向盘几何零位放到 Handwheel 下。手轮正数表示向左，在本地 +X 朝前、+Z 朝上的控制器中，轮顶要从 +Z 走向 +Y，所以绕 X 写 **负的手轮角**。前轮转向绕 +Z 写 **正的前轮角**。举例手轮左打 70°、转向比 14 时，手轮控制器为 −70°，两个前轮为 +5°。这一步先在静止帧试，便于识别镜像错误。
-5. 试转 Spin 一圈。轮胎与刹车盘转，卡钳留在 Hub，车身保持原位。轻压 Sprung 后轮心应留在地面。只把 LapRoot 转 90°，车、手轮、轮心和前摄应一起转。把试验复位，再保存为独立副本。若相机中看不到车外，先查不透明挡风玻璃与座舱遮挡，勿用移动相机来避障。
+1. Keep the circuit copy as the main scene and preserve its world origin. Use File → Append and select Collection in the vehicle project to create a writable local copy. Hide unrelated lights, old cameras and old animation. Save a new project. Verify textures and links. If the car is one mesh, separate body, tires, rims, discs and calipers by part.
+2. Align a parked car at the origin. Place axle centers at X=±L/2, left and right centers at Y=±W/2 and hub height R. Adjust contact offsets for actual geometry. Name the empties as shown. Clear rotation, scaling, constraints, drivers and prior actions from root, sprung and wheel rotation controls. Adapt imported axes and static rake on child meshes or a dedicated intermediate layer.
+3. Build the hierarchy before entering local positions. In Python set `child.parent = parent` and `child.matrix_parent_inverse = Matrix.Identity(4)`. Set Hub to its center relative to LapRoot and Spin to (0,0,0). For correctly positioned geometry first save `M = mesh.matrix_world.copy()`, parent it, use identity inverse, update the dependency graph and set `mesh.matrix_world = M`. Avoid an extra Parent Inverse on controllers.
+4. Put neutral steering geometry below Handwheel. Positive steering means left. With local +X forward and +Z up, the rim top must move from +Z toward +Y. Write **negative steering wheel angle** about X. Write **positive road wheel angle** around +Z. For a 70° left input at ratio 14, set the handwheel to −70° and both fronts to +5°. Test at rest to catch mirroring.
+5. Turn Spin once. Tire and rotor rotate. The caliper stays on Hub and the body stays still. Press Sprung down slightly and verify wheels remain grounded. Rotate only LapRoot by 90°. Car, steering, hubs and front camera should turn together. Reset and save separately. If the front view is blocked, inspect opaque glass and cabin occlusion before moving the camera.
 
-### 刹车灯在两种白模里都要能看见
+### Keep brake lights visible in both clay modes
 
-在车模的本地副本上，为刹车灯单独建一份材质。先按第 01 章烘焙，再从 `replay.blend` 另存灯光测试副本。选中 LapRoot，在自定义属性中找 `light`。来回拖过一次制动，确认值从 0 跳到 1 并在松开后回到 0。缺少该值时先检查状态列、压力单位、阈值和烘焙流程。防止亮度缓慢爬升的关键是将亮度当作开关处理，单独检查视口颜色和渲染材质。
+Give brake lamps a dedicated local material. Bake as in chapter 01 and save a lighting test copy from `replay.blend`. Select LapRoot and find custom property `light`. Scrub through braking and verify a jump from 0 to 1 and back to 0 after release. If absent, inspect status, pressure units, thresholds and baking. Treat brightness as a switch and inspect viewport color and render material separately to avoid gradual ramps.
 
-1. Cycles 用灯罩材质中 Principled BSDF 的发光强度。右键该输入添加驱动器，设置一个单一属性变量 `brake_lamp`，对象选 LapRoot，数据路径写 `["light"]`。用简单表达式 `5 * brake_lamp` 试灯。已有尾灯亮度时加上底值。发光颜色也要预先设为红色，数值按曝光调整。
-2. Workbench 选择按材质颜色显示。同样方法给材质视口颜色的红通道加驱动，表达式用 `0.12 + 0.78 * brake_lamp`，绿、蓝设为 0.003、0.002。白模映射里把这份材质列为 `keep`。同一材质被其他部件复用时先做独立副本。
-3. 找同一个机位的松刹和重刹帧，分别用两种渲染器各出两张。灯光不变时依次查看 light、驱动变量、材质槽和白模覆盖。两盏灯的开关应与 light 一致，尖啸允许晚到。公开练习直接写关键帧。用 F0081/F0082 和 F0118/F0119 分别检查亮灯和灭灯。可打开[前后帧对照](../index.html#lampLab)逐一切换。
+1. For Cycles use Principled BSDF emission strength in the lens material. Right-click the input, add a driver and set a single-property variable `brake_lamp` with object LapRoot and path `["light"]`. Try `5 * brake_lamp`. Add existing running light intensity where needed. Set emission color to red and tune for exposure.
+2. For Workbench choose material color. Drive the red viewport channel with `0.12 + 0.78 * brake_lamp` and set green and blue to 0.003 and 0.002. Mark this material `keep` in the clay map. Make a separate copy if shared.
+3. Render a released and a hard-braking frame from the same view in each renderer. For static lamps trace light, driver variable, slot and clay override in sequence. Both lamps should match light. Squeal may arrive later. The public fixture writes direct keyframes. Compare F0081/F0082 for on and F0118/F0119 for off in the [neighboring frames](../index.html#lampLab).
 
-`lighting.lamp_plan` 在每个输出采样时间取不晚于它的最后一个开关状态。若 F 是第一张新状态帧，关键帧放在 F−0.5，插值为 CONSTANT。居中快门短于一帧时，两侧曝光窗各自保持单一状态。保持连续变量原来的时间戳。偏置快门、长曝光或重新定帧率时重新算边界。检查每个灯的发光值和快门子帧。详见[第 10 章](10-reuse.md)。
+`lighting.lamp_plan` samples the most recent switch state at or before each output time. If F is the first new frame, put the CONSTANT key at F−0.5. With a centered shutter shorter than a frame each exposure then sees a single state. Keep continuous channel timestamps intact. Recompute boundaries after changing shutter offset, duration or frame rate. Inspect each lamp's emission at shutter subframes. See [chapter 10](10-reuse.md).
 
-## 道路代理
+## Road proxies
 
-复制可行驶表面，按用途拆成低开销的静态网格。不包含广告牌、看台、树、车、桥顶、透明遮罩。surfaces.json 的键是当前场景中可求值的 Mesh 对象名，值为 [分类, 相邻有效齿距米]。同一平面有两类标签时拆分面，避免完全重叠。
+Copy driveable surfaces into lightweight static meshes by use. Exclude signs, stands, trees, cars, bridge roofs and alpha masks. surfaces.json keys are evaluable Mesh object names in this scene. Values are [class, effective pitch between adjacent teeth in meters]. Split faces for different classes in one plane to avoid exact overlaps.
 
 ```json
 {
@@ -52,37 +54,37 @@ LapRoot                          世界姿态，原点在前后轴中点的地�
 }
 ```
 
-类别需依据现场和视频逐段确认。reference 表示有依据的响亮锯齿肩。齿距与红白色块长度需要分别量。无明显结构的漆面保持平坦。若 obj 有几何节点实例，先实现实例再核对网格。Blender 脚本在世界坐标建 BVH，并从前一时刻路面高度上下 search_m 内沿竖直方向查找最高有效面。默认 2 m。首点 start_z_m 默认为 0。分层道路或立交须限定段号与高度连续性，避免选到上层。只向物理表面发射射线，不能用 GPS 高度直接悬浮车身。
+Verify classes by site and footage per segment. reference denotes an evidenced loud sawtooth kerb. Measure tooth spacing independently of paint block length. Keep unstructured painted surfaces flat. Realize geometry node instances before checking the mesh. The Blender script builds a world BVH and searches vertically within search_m above and below the previous height for the highest eligible surface. Default 2 m. Initial start_z_m defaults to 0. On multilevel roads constrain segment and height continuity to avoid the upper deck. Cast only against physical surfaces and use them to ground the car independently of GPS altitude.
 
-## 四点落地与姿态合成
+## Four contacts and body pose
 
-1. 在每个 t 用 ψ 生成前向 f 和左向 l。从中心 p 沿 ±L/2、±W/2 求四个投影点。前后轮距、轴偏距不同的车应改成四组测量偏移。取接触高度 z_i 和表面类别。
-2. 令前向 F 为前轴两点之和减后轴两点之和再归一化。左向初值为左轮两点之和减右轮两点之和。U=normalize(F×L₀)，L=U×F。R=[F,L,U]。车身基准高度为四点平均。轮心世界位置近似为接地点加 U·R_static，乘 Rᵀ 回到车体局部。高坡度应在更新姿态后重算投影，并使用各接触点自己的法向。
-3. 演示直接使用四点平面。生产时至少分开裸道路高度与局部路肩抬升。道路决定慢变坡度和横坡，单轮抬升用于轮心、悬架响应和触发事件。四点平面直接带动整个刚体可能夸大冲击。真正的整车动力学需要弹簧、阻尼、防倾杆、轮胎刚度、非簧载质量等独立信息。
-4. 当接近路缘时，对胎宽采样内、中、外三线，按接地斑长度再采前、中、后。统计压肩宽度占比和高度跨度，避免只擦到一条边就当整胎压上。薄锯齿用跨时刻扫掠，与路肩三角形相交求事件时间。50 Hz 下，50 m/s 每个样点跨 1 m，可能完全跳过小齿。教学示例只查轮心下方一点，不能判定完整胎宽覆盖。
-5. contacts.csv 每时刻四行，列为 t,wheel,kind,pitch_m,x,y,z,distance_m。记录的是模型接触代理。若前后轮各自已经有接触时刻，声音不要再延时一次。前后轴跨越同一垂直边界的时间差约为 L/v，可作粗检。
+1. At each t derive forward f and left l from ψ. Offset center p by ±L/2 and ±W/2 to obtain four projected points. Substitute measured offsets per wheel for differing track widths or axle positions. Read each height z_i and surface class.
+2. Compute forward F by normalizing the sum of front points minus the sum of rear points. Set initial left to the sum of left points minus the sum of right points. U=normalize(F×L₀), L=U×F and R=[F,L,U]. Average the four heights for body datum. Approximate world hubs by contact plus U·R_static. Multiply displacements by Rᵀ for body space. On steep grades, update projections after pose changes and use individual contact normals.
+3. The demo uses the four-point plane directly. For production at least separate bare road height from local kerb lift. The road sets slowly changing grade and bank. Individual rises drive hubs, suspension response and events. Driving a rigid body directly from four points can exaggerate impacts. Full vehicle dynamics requires independent spring, damping, anti-roll, tire stiffness and unsprung mass data.
+4. Near edges, sample inner, middle and outer tread lines, then front, middle and rear along the patch. Record kerb coverage fraction and height range to distinguish a brush from full width. Sweep across times and intersect kerb triangles to recover thin tooth events. At 50 Hz and 50 m/s each step spans 1 m and can miss small teeth entirely. The example tests one point under each hub and cannot establish full tread coverage.
+5. contacts.csv has four rows per time with t,wheel,kind,pitch_m,x,y,z,distance_m. These are modeled contacts. If the front and rear already have separate times, avoid delaying sound twice. A rough check for crossing the same transverse edge is an axle delay of L/v.
 
-## 振动有三个来源
+## Three sources of vibration
 
-- 路面几何的高低和坡度。四轮有不同时间和位置。
-- 簧上车身因转弯、加速、制动产生的慢响应。左转时左侧抬高，制动时车头低。简单近似 roll=Kφ·LP(ay)，pitch=Kθ·LP(ax)。若用二阶滤波，写明固有频率、阻尼和相位，按前摄地平线验证。不能把纵向加速度和制动压力分别再做一次点头。
-- 高频残差。把校准后的角速度减去已建道路和慢姿态产生的角速度，在短窗积分，去掉低频漂移。垂向加速度先扣重力和慢趋势，转成 m/s²，积分为速度后去趋势，再积分为位移再次去趋势。检查限幅命中率。示例不估绝对悬架压缩量，rr/pr 只扣慢 G 分支，地形强烈时还需减道路旋转。
+- Road height and slope. Each wheel has its own location and timing.
+- Slow sprung response to turning, acceleration and braking. A left turn lifts the left side and braking lowers the nose. Approximate roll=Kφ·LP(ay) and pitch=Kθ·LP(ax). For second-order filtering specify natural frequency, damping and phase. Verify against the front-view horizon. Avoid adding dive twice from acceleration and brake pressure.
+- High-frequency residuals. Subtract modeled road and slow body rates from calibrated angular rates, integrate over short windows and remove low-frequency drift. Remove gravity and slow trend from vertical acceleration. Convert to m/s², integrate to velocity, detrend, integrate again and detrend displacement. Inspect clipping frequency. The example cannot recover absolute suspension compression. Its rr/pr branch removes only slow G response. Subtract road rotation too on pronounced terrain.
 
-### 生产增强的求解方式
+### An extended production solve
 
-从相邻基础姿态 R_iᵀR_{i+1} 的旋转向量除以 Δt，得到局部角速度。将 IMU 转到相机基底，取残差。令待求小角变化为 q，D 为一阶差分，M 把控制栅格映射到前摄曝光时刻的差分。按各轴最小化
+Divide the rotation vector of consecutive base poses R_iᵀR_{i+1} by Δt for local angular rate. Transform IMU data to the camera basis and form residuals. Let q denote unknown small angles, D the first difference and M the difference operator from control grid to front-camera exposures. Minimize per axis
 
 ```text
 ‖Wg (Dq − ωres)‖² + ‖Wo (Mq − optical_res)‖²
                  + λ‖q‖² + μ‖D²q‖²
 ```
 
-Wg 反映传感器噪声和安装，Wo 按内点数、残差和上下区域一致性变动。光流只约束可观测频段。前摄上半和下半一致、传感器单轴突跳时，需排查支架弹性。若只有下半部路面突然移动，优先怀疑近景视差。λ 抑制漂移，μ 太大将抹平冲击。回看每个大峰前后各一秒和没有冲击的对照片段。不要凭主观观感全程叠随机抖动。车载相机刚性跟随 Sprung，外景跟车相机可以滤掉高频，避免把相机抖动和车身抖动重复相加。
+Wg reflects mounting and sensor noise. Vary Wo by inlier count, residuals and agreement between upper and lower regions. Optical flow constrains observable bands only. If upper and lower flow agree but one sensor axis jumps, check mount flex. If only the lower road moves suddenly, investigate parallax. λ suppresses drift and excessive μ erases impacts. Inspect a second on either side of each large peak and a quiet control. Avoid adding arbitrary continuous shake. Attach the onboard camera rigidly to Sprung. Exterior chase cameras may filter high frequencies to prevent counting camera and body shake twice.
 
-## 车高和前铲
+## Ride height and splitter
 
-静态 lowering 与动态 G 分开建模。前后轴分别降低 dF、dR 时，中心下移 (dF+dR)/2，额外低头角约 atan((dF−dR)/L)。固定轮心和轮胎世界位置，只移动簧上层。检查前铲下缘、翼片和底盘最低点，对比道路、路肩及接缝。记录最小距离及其时间。需要视觉防穿时只做局部平滑修正，保留原始曲线和修正幅度。低于误差尺度的间隙标为无法判定，不能自动合成擦地火花或声音。
+Model static lowering separately from dynamic G response. Front and rear drops dF and dR lower the center by (dF+dR)/2 and add nose-down angle near atan((dF−dR)/L). Keep hub and tire world positions fixed. Move only sprung parts. Check the splitter edge, winglets and lowest underbody against pavement, kerbs and seams. Record minimum distance and time. For visual collision correction smooth only locally, retaining the raw curve and adjustment size. Label gaps below uncertainty as inconclusive. Avoid inventing scrape sounds or sparks.
 
-## 子帧与回读
+## Subframes and readback
 
-按 f=1+t·fps 写关键帧，保留采样间隔，禁止先四舍五入为整数。连续标量线性插值。挡位和事件信号阶梯插值，灯光使用上面的半帧边界。旋转用连续 Euler 或同半球四元数。快速轮转保留未取模的自转相位，若用四元数须增加子步避免最短弧反向。以快门覆盖区间复核运动模糊。重新打开工程，至少核对起点、中点、末点、极值及切镜相邻帧的世界变换。量化回读误差只说明动画和表格一致，不能代替镜头和实车对照。
+Key at f=1+t·fps and preserve fractional samples. Interpolate continuous scalars linearly. Step gears and states, with the half-frame lamp boundary above. Use continuous Euler rotations or same-hemisphere quaternions. Preserve unwrapped fast wheel spin. If using quaternions add substeps to prevent shortest-arc reversal. Review blur over the entire shutter. Reopen the project and inspect world transforms at start, middle, end, extrema and neighbors of cuts. A small readback error confirms agreement with the table. Compare the camera and real footage separately.

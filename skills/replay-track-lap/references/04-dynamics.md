@@ -1,59 +1,61 @@
-# 04　从通道到动作与事件
+# 04 · From channels to motion and events
 
-## 先建立信号账本
+[Chinese edition](04-dynamics.zh-CN.md)
 
-每个通道记录 source、原名、原单位、有效采样率、坐标轴、正负号、时间偏移、比例、偏置、滤波、来源级别及下游用途。保留原值与处理值。导出文件的 50 Hz 仅表示每 20 ms 有一行。检查重复段、相邻变化点、功率谱和记录器配置，确认每路的有效带宽。
+## Create a signal log
 
-| 输入 | 直接用途 | 推算或表现 | 不应推断 |
+For every channel record source, original name and units, effective sample rate, axes, signs, time offset, scale, bias, filtering, evidence category and downstream uses. Keep raw and processed values. A 50 Hz export only promises one row every 20 ms. Check repeats, change intervals, spectra and logger settings for effective bandwidth.
+
+| Input | Direct use | Inference or depiction | Unsupported claim |
 |---|---|---|---|
-| Speed、各轮速度 | 显示、轮速相位 | 速度比例、滑动候选、路噪 | 精确地速、轮胎温度 |
-| RPM、挡位、油门 | 曲轴相位、负载包络 | 换挡音、传动接合的候选窗 | 确切扭矩曲线 |
-| 前后制动压力、开关 | 压力读数、制动灯 | 制动尖啸控制、制动区间 | 无测量的 ABS 介入或碟温 |
-| 方向盘、横摆角速度 | 驾驶输入、车头旋转 | 前轮舵角、反打候选 | 瞬时转向机齿比 |
-| ax、ay、az | 加速度和冲击 | 点头、侧倾、垂向、异响 | 真正的避振行程和轮荷 |
-| 三轴陀螺 | 角速度与瞬态 | 车身短时姿态、去漂移 | 绝对车头朝向 |
-| 前摄、赛道 | 视觉位置与地面 | 路肩接触、约束滚转与俯仰 | 遮挡轮胎的真实受力 |
+| Speed and wheel speeds | Display and wheel phase | Speed scale, slip candidates, road noise | Precise ground speed or tire temperature |
+| RPM, gear, throttle | Crank phase and load envelope | Shift sound and likely engagement windows | Exact torque curve |
+| Front and rear pressure, switch | Pressure and brake lights | Squeal control and brake intervals | Unmeasured ABS activation or rotor temperature |
+| Steering wheel and yaw rate | Driver input and body rotation | Front wheel angle and countersteer candidates | Instantaneous steering ratio |
+| ax, ay, az | Acceleration and impacts | Dive, roll, heave and rattles | Actual damper travel and wheel loads |
+| Three-axis gyro | Rates and transients | Short-term pose and drift removal | Absolute heading |
+| Front view and track | Visual position and ground | Kerb contact, roll and pitch constraints | Forces on hidden tires |
 
-### 方向和时间校准
+### Calibrate signs and timing
 
-选不包含目标事件的直道、左弯、右弯、刹车和加速段。逐轴比较相关符号，做带常数项的稳健回归。长期校准可以用三轴安装矩阵及偏置拟合 CAN 或其它可信基准。安装方向应接近正交，若不是，标明是通道映射。先对齐时间再比较比例。写清“校正后 t 取原始 t−δ 的值”这种带方向定义。整圈按时间分块交叉验证，禁止用想要的甩尾峰来调符号。若记录器相对质心偏移 r，刚体加速度还包含 α×r 和 ω×(ω×r)。只有明确位置与轴向时才扣除。
+Choose straights, left and right turns, braking and acceleration outside the target event. Compare correlation signs per axis and use robust regression with an intercept. For long-term calibration fit a three-axis mounting matrix and biases against CAN or another trusted reference. A mount rotation should be nearly orthogonal. Otherwise label it a channel mapping. Align time before comparing scale. State the delay direction explicitly, for example “corrected t samples raw t−δ”. Cross-validate by time blocks across the lap. Never tune signs against a desired slide peak. At logger offset r from the center of mass, rigid-body acceleration also includes α×r and ω×(ω×r). Remove these only with known position and axes.
 
-### 低频与瞬态分支
+### Separate slow motion and transients
 
-1. 原始极值和持续时间始终保留。先核对短尖峰是否有其他通道或影像支持。仅对孤立的无物理对应跳码插值，保留修复索引。
-2. 离线采用三阶 Butterworth 二阶节前后向滤波。示例转向、横摆和轮速 5 Hz，横纵向 4 Hz，车身慢响应 1.8 Hz，动作残差保留到约 10 Hz。双向滤波会改变幅度且在边界有伪影，尽量先取圈外余量再裁圈。不能照搬到实时控制。
-3. 对比 3、5、8 Hz 和原值，报告峰值比、峰时、持续长度和能量。若反打已消失或抬轮发生在压肩前，复核群延迟、帧偶数偏移、平滑窗口和各路时钟。低频路线平滑尺度不应套给冲击。
-4. 对离散挡位、开关和事件状态用零阶保持或迟滞。角度先展开。参考时间不规则时先去重复、标断点，按原时间积分。降采样前先限带。
+1. Always retain raw extremes and durations. Check short spikes against other channels or images. Interpolate only isolated codes without a physical counterpart and log repaired indices.
+2. For offline work use a third-order Butterworth in second-order sections, forward and backward. The example uses 5 Hz for steering, yaw and wheels, 4 Hz for horizontal acceleration, 1.8 Hz for slow body response and residual motion up to about 10 Hz. Two-pass filtering changes amplitudes and can create edge artifacts. Include padding outside the lap before trimming. This is an offline procedure.
+3. Compare 3, 5 and 8 Hz against raw signals. Report peak ratios, timing, durations and energy. If countersteer disappears or wheel lift precedes the kerb, revisit group delay, frame offsets, smoothing windows and channel clocks. Choose a separate timescale for impacts.
+4. Use zero-order hold or hysteresis for gears, switches and discrete states. Unwrap angles first. For irregular references remove duplicates, label breaks and integrate in original time. Band-limit before downsampling.
 
-## 方向盘、轮速和挡位
+## Steering, wheels and gear
 
-方向盘角 θ 经转向比例 i 变成近似的中心前轮角 δ=θ/i。真实车可改成分段函数 δ(θ,v)，有实际轮角优先用。若要区分左右前轮，用 R=L/tan(|δ|)，δ内=atan(L/(R−W/2))，δ外=atan(L/(R+W/2))，按转向符号分配。接近零角时直接归零。实际转向几何可能偏离 Ackermann。手轮控制器用方向盘角，卡钳跟转向节，轮辋与盘随轮轴转，制动卡钳不随轮辋旋转。
+Approximate central road wheel angle δ=θ/i from steering wheel angle θ and ratio i. Substitute a piecewise δ(θ,v) or preferably measured road angle. To split the fronts use R=L/tan(|δ|), δ_inner=atan(L/(R−W/2)) and δ_outer=atan(L/(R+W/2)), assigning sides by steering sign. Set near-zero angles to zero. Real linkage can deviate from Ackermann. Drive the handwheel with steering wheel angle and the caliper with the knuckle. Rim and rotor spin about the axle while the caliper stays with the knuckle.
 
-直行段用中位数估各轮 k_i=median(v_prior/v_i)，得到 ω_i=k_i·v_i/R_eff，按实际间隔梯形积分连续转角。不要对累积角逐帧取模。静态接地半径决定轮心高度，动态滚动半径决定转速，两者可以不同。缺轮速时用车辆速度、横摆和左右轮位置推算轮心速度投影，明确标为估算，取消独立轮速差证据。
+Estimate each k_i=median(v_prior/v_i) on straights. Compute ω_i=k_i·v_i/R_eff and integrate continuous angle by trapezoids over actual intervals. Preserve unwrapped cumulative phase. Static loaded radius sets hub height. Dynamic rolling radius sets rotation rate and can differ. Without wheel speeds, project hub velocity from vehicle speed, yaw and lateral wheel positions. Label estimates and drop independent wheel differential evidence.
 
-检查挡位来源。若是插值后的显示值，先存原始值，舍入再去抖。用驱动轮均速计算 q=RPM/v_drive，在不打滑、无换挡的稳定段按可靠挡位标签估 q_g 中位数。以 log(q/q_g) 绝对值最小的挡作候选，加入持续时间、前后挡序和离合脱开状态。换挡过渡窗可记 unknown。确认转速陡降、油门和视频声音相符再定位。教学求解器默认舍入后做五点中值。已知前驱或后驱时，可在 replay.json 设置 `driven_axle` 为 `front` 或 `rear`。`shifts.py` 检查相邻挡比值过渡两侧的持续证据，原显示值留在 `gear_display`，结果写 `gear`。具体拒绝条件和报告见[第 10 章](10-reuse.md)。
+Check the gear source. Preserve interpolated display values, round and debounce. Compute q=RPM/v_drive using mean driven speed and estimate median q_g per reliable label in stable regions without slip or shifts. Choose the candidate minimizing absolute log(q/q_g) with duration, neighboring gears and clutch state. Label transitions unknown as needed. Confirm timing against RPM drops, throttle and recorded sound. The teaching solver defaults to rounding and a five-sample median. When the drive axle is known, set `driven_axle` to `front` or `rear` in replay.json. `shifts.py` checks for sustained evidence on both sides of adjacent ratio changes. It preserves `gear_display` and writes `gear`. See [chapter 10](10-reuse.md) for rejection criteria and reports.
 
-## 制动如何同时作用于画面和声音
+## How braking drives picture and sound
 
-制动灯优先取实测开关。只有压力时，设灯开启阈值高于释放阈值。例如升至 2 bar 开、降至 1 bar 关，中间保持。压力零漂按未刹车区间估计，真实拖刹要保留。记录进入、峰值、释放、末端。车身点头来自纵向 G、车身俯仰和坡度。压力控制刹车声的门和强度，灯、声音、姿态允许物理上的先后差。松油减速不必有刹车灯。踩刹车也不一定尖叫。
+Prefer the measured brake switch for lamps. With pressure alone use hysteresis. For example, turn on rising through 2 bar, off falling through 1 bar and hold between them. Estimate zero drift in nonbraking windows. Preserve genuine trail braking. Log onset, peak, release and end. Body dive comes from longitudinal G, pitch and grade. Pressure gates and shapes brake sound. Allow physical delays among lamp, sound and body. Lift-off deceleration may leave lamps dark and braking may be silent.
 
-灯光由二值信号直接切换。实测状态列配置在 adapter.json，阈值配置在 replay.json。诊断用的 `pressure_light` 永远保留。只拿到压力时才用迟滞结果驱动灯。若状态码还没有解码，先查清不同数值的含义。禁止将压力或渐变小数直接接到发光强度。
+Switch lights directly from binary state. Map the measured column in adapter.json and define thresholds in replay.json. Always retain `pressure_light` for diagnosis. Drive lamps by pressure hysteresis only if a switch is unavailable. Decode unknown status codes before use. Avoid connecting raw pressure or fractional ramps directly to emission strength.
 
-## 判断滑动和反打
+## Identify slip and countersteer
 
-令 χ 为运动方向，ψ 为车头朝向，β=wrap(χ−ψ)。角速度 r 使用 rad/s，ay 用 m/s²。速度足够快且侧偏较小、重力和安装影响受控时，可用下式在短窗比较变化。
+Let χ be travel direction, ψ body heading and β=wrap(χ−ψ). Use r in rad/s and ay in m/s². For sufficient speed, small sideslip and controlled gravity and mount effects, compare changes in short windows with the following relation.
 
 ```text
 Δψ = ∫ r dt
 Δχ ≈ ∫ ay/v dt
 Δβ ≈ ∫ (ay/v − r) dt
-后前轮相对增速 = (平均后轮速 / 平均前轮速) / 直行基线 − 1
+Relative rear speed gain = (mean rear speed / mean front speed) / straight baseline − 1
 ```
 
-这是变化量。未知初始值、横坡、侧倾、速度误差、横向滑移与加速度计安装都会影响结果。教学脚本对积分去低频得到 beta_proxy，动画保留这种相对变化。它没有测量绝对 β。对前驱或四驱车要重设驱动轮证据，不要把后轮增速判据直接移植。
+This is a change. Unknown starting angle, banking, body roll, speed error, lateral slip and accelerometer mounting all matter. The teaching script removes low frequencies from the integral to produce beta_proxy. Animation preserves the relative change. Absolute β remains unmeasured. Redefine driven wheel evidence for FWD and AWD.
 
-**独立搜事件**　用已校准的 IMU 与速度，先不看方向盘。以约 0.6 秒窗找持续单向转弯，例示门限为 |r|>8°/s 且窗口平均 |r|>15°/s。计算 sign(平均 r)×(Δψ−Δχ)，按值排序，合并相邻峰。保留正、反向窗和容易误判的正常弯作为对照。此为生产分析步骤。
+**Find events independently.** Use calibrated IMU and speed before looking at steering. Search roughly 0.6 s windows for persistent one-way turning, for example |r|&gt;8°/s and mean |r|&gt;15°/s. Rank by sign(mean r)×(Δψ−Δχ) and merge adjacent peaks. Keep positive and negative windows plus ordinary corners prone to false positives as controls. This is a production analysis step.
 
-**再核对驾驶修正**　记录方向盘与 r 反号、|θ|>10°、|r|>3°/s 且持续至少 0.2 秒的区间。查油门、制动、驱动轮增速、横向 G 和固定背景旋转。先有轮速变化、横摆延续，随后反打、轮速差回落、方向盘回正，支持出弯主动修正。弯间换向、内轮减载、压肩、定速急转、转向传感器归零误差都可能触发部分条件。没有持续反打也可能是小滑动。教学脚本只自动列反号候选，其他证据由使用者核对。
+**Check the driver's correction next.** Log intervals where steering and r have opposite signs, |θ|&gt;10° and |r|&gt;3°/s for at least 0.2 s. Inspect throttle, braking, driven wheel gain, lateral G and stationary background rotation. Wheel speed change and continuing yaw followed by opposite lock, closing speed difference and recentering support a deliberate exit correction. Transitions, inside unloading, kerb strikes, abrupt steady-speed turns and steering zero error can trigger some criteria. A small slide can occur without sustained correction. The script flags opposite-sign candidates only. Inspect the rest of the evidence yourself.
 
-**分级报告**　把起止写成半开区间 [a,b)，另报峰值采样时刻、积分窗口、速度、方向盘、横摆、油门、压力、相对轮速差、影像支持、反证和置信描述。改变速度比例、±1–2 个采样的对齐、滤波及横坡补偿，看结论是否翻转。敏感性扫描不能当独立命中率。缺 IMU 则只交付影像与车载证据。缺方向盘则称横摆异常候选，不声称驾驶员实施反打。
+**Report confidence.** Use half-open [a,b) intervals. Include peak time, integration window, speed, steering, yaw, throttle, pressure, relative wheel difference, visual support, counterevidence and confidence. Vary speed scale, alignment by ±1–2 samples, filters and bank compensation. Check whether conclusions change. Sensitivity sweeps cannot establish independent detection rates. Without IMU, report only visual and vehicle evidence. Without steering, label a yaw anomaly candidate and avoid claims of driver countersteer.

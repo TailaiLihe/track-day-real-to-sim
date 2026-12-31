@@ -1,243 +1,243 @@
-# 赛道镜头图集
+# Camera gallery
 
-[项目说明](../README.md) · [交互图集](../index.html#gallery) · [English](gallery.en.md) · [来源与署名](../NOTICE.md)
+[Project](../README.md) · [Interactive gallery](../index.html#gallery) · [简体中文](gallery.zh-CN.md) · [Credits](../NOTICE.md)
 
-两段同步短片各 7 秒，均为静音。[Laguna Seca 过桥压路肩](../web/motion/vp.mp4) · [Sonoma 跑过 Carousel](../web/motion/carousel.mp4)。上排对照实拍与两幅前摄，下排对照车外机位的白模与渲染。也可以[在播放器切换视角](../index.html#sync-vp)。
+Watch both synchronized edits (7 seconds each, silent) · [Laguna Seca, VP Bridge to Turn 6](../web/motion/vp.mp4) · [Sonoma, Carousel](../web/motion/carousel.mp4). The top row follows the onboard view. The bottom row follows the exterior cameras. [Switch angles in the player](../index.html#sync-vp).
 
-每组按车载实拍、白模预演、最终渲染排列。后两张来自同一虚拟机位。同一时刻切换视角时，会重复展示那张实拍前摄。所有车外视角均为虚拟摄影。
+Each row starts with the actual forward-facing camera. The next two images use the same virtual camera, first in clay and then fully shaded. Where two views share a lap time, the recorded image stays the same. The exterior shots are virtual.
 
-帧号从 1 开始，圈内秒数为 `(帧号 − 1) / 24`。实拍取录像中时刻最近的一帧。焦距指虚拟相机参数。点图可查看原始比例。
+Frame numbers start at 1. Lap time is `(frame − 1) / 24` seconds. The reference is the nearest recorded frame. The lens values describe the virtual camera. Click an image for its original aspect ratio.
 
-案例图 © 2026 Tailai Lihe。请随教程保留[图像来源、署名与第三方许可](../NOTICE.md)。
+Case images © 2026 Tailai Lihe. Keep the [image credits and third-party terms](../NOTICE.md) with this tutorial.
 
 ## Laguna Seca
 
-### T2 · Andretti 发卡弯 · 08.000 s
+### T2 · Andretti Hairpin · 08.000 s
 
-**前摄** · 20.1 mm · F0193
+**Onboard** · 20.1 mm · F0193
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Laguna Seca T2 · Andretti 发卡弯 · 实拍前摄](../web/stills/ls-0193-real.webp)](../web/stills/ls-0193-real.webp) | [![Laguna Seca T2 · Andretti 发卡弯 · 白模预演 · 前摄](../web/stills/ls-0193-front-clay.webp)](../web/stills/ls-0193-front-clay.webp) | [![Laguna Seca T2 · Andretti 发卡弯 · 最终渲染 · 前摄](../web/stills/ls-0193-front-render.webp)](../web/stills/ls-0193-front-render.webp) |
+| [![Laguna Seca T2 · Andretti Hairpin · Recorded onboard](../web/stills/ls-0193-real.webp)](../web/stills/ls-0193-real.webp) | [![Laguna Seca T2 · Andretti Hairpin · Clay · Onboard](../web/stills/ls-0193-front-clay.webp)](../web/stills/ls-0193-front-clay.webp) | [![Laguna Seca T2 · Andretti Hairpin · Final render · Onboard](../web/stills/ls-0193-front-render.webp)](../web/stills/ls-0193-front-render.webp) |
 
-看红白路肩左边的绿色缓冲带和黄色凸台。白模保留这些颜色，方便核对弯心位置和缓冲带宽度。
+Look at the green runoff and yellow strip beside the red and white kerb. The clay pass preserves their colors for checking position and width.
 
-### T2 · 第二弯心 · 11.792 s
+### T2 · Second apex · 11.792 s
 
-**弯外摇摄** · 68 mm · F0284
+**Trackside pan** · 68 mm · F0284
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Laguna Seca T2 · 第二弯心 · 实拍前摄](../web/stills/ls-0284-real.webp)](../web/stills/ls-0284-real.webp) | [![Laguna Seca T2 · 第二弯心 · 白模预演 · 弯外摇摄](../web/stills/ls-0284-rig-clay.webp)](../web/stills/ls-0284-rig-clay.webp) | [![Laguna Seca T2 · 第二弯心 · 最终渲染 · 弯外摇摄](../web/stills/ls-0284-rig-render.webp)](../web/stills/ls-0284-rig-render.webp) |
+| [![Laguna Seca T2 · Second apex · Recorded onboard](../web/stills/ls-0284-real.webp)](../web/stills/ls-0284-real.webp) | [![Laguna Seca T2 · Second apex · Clay · Trackside pan](../web/stills/ls-0284-rig-clay.webp)](../web/stills/ls-0284-rig-clay.webp) | [![Laguna Seca T2 · Second apex · Final render · Trackside pan](../web/stills/ls-0284-rig-render.webp)](../web/stills/ls-0284-rig-render.webp) |
 
-先看前摄里的内侧路缘，再看侧面的两个轮心。横向摇摄把前后轮和黄色凸台放进同一画面。
+Find the inside kerb in the onboard image. The side view shows the two wheel centers and the yellow strip together.
 
-### T2–3 · 出弯外抛 · 14.333 s
+### T2–3 · Track out · 14.333 s
 
-**右后轮跟拍** · 32 mm · F0345
+**Right rear** · 32 mm · F0345
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Laguna Seca T2–3 · 出弯外抛 · 实拍前摄](../web/stills/ls-0345-real.webp)](../web/stills/ls-0345-real.webp) | [![Laguna Seca T2–3 · 出弯外抛 · 白模预演 · 右后轮跟拍](../web/stills/ls-0345-rig-clay.webp)](../web/stills/ls-0345-rig-clay.webp) | [![Laguna Seca T2–3 · 出弯外抛 · 最终渲染 · 右后轮跟拍](../web/stills/ls-0345-rig-render.webp)](../web/stills/ls-0345-rig-render.webp) |
+| [![Laguna Seca T2–3 · Track out · Recorded onboard](../web/stills/ls-0345-real.webp)](../web/stills/ls-0345-real.webp) | [![Laguna Seca T2–3 · Track out · Clay · Right rear](../web/stills/ls-0345-rig-clay.webp)](../web/stills/ls-0345-rig-clay.webp) | [![Laguna Seca T2–3 · Track out · Final render · Right rear](../web/stills/ls-0345-rig-render.webp)](../web/stills/ls-0345-rig-render.webp) |
 
-右侧路肩在前摄里由近及远延伸。低机位能看清后轮落在红白带上的位置，成片还能看到轮圈和地面的运动模糊。
+The right kerb stretches into the distance in the onboard shot. From behind, the contact patch is visible against the stripes. The final pass adds motion blur.
 
-### B3 · 制动区 · 33.750 s
+### B3 · Braking zone · 33.750 s
 
-**迎面回拍** · 54 mm · F0811
+**Looking back** · 54 mm · F0811
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Laguna Seca B3 · 制动区 · 实拍前摄](../web/stills/ls-0811-real.webp)](../web/stills/ls-0811-real.webp) | [![Laguna Seca B3 · 制动区 · 白模预演 · 迎面回拍](../web/stills/ls-0811-rig-clay.webp)](../web/stills/ls-0811-rig-clay.webp) | [![Laguna Seca B3 · 制动区 · 最终渲染 · 迎面回拍](../web/stills/ls-0811-rig-render.webp)](../web/stills/ls-0811-rig-render.webp) |
+| [![Laguna Seca B3 · Braking zone · Recorded onboard](../web/stills/ls-0811-real.webp)](../web/stills/ls-0811-real.webp) | [![Laguna Seca B3 · Braking zone · Clay · Looking back](../web/stills/ls-0811-rig-clay.webp)](../web/stills/ls-0811-rig-clay.webp) | [![Laguna Seca B3 · Braking zone · Final render · Looking back](../web/stills/ls-0811-rig-render.webp)](../web/stills/ls-0811-rig-render.webp) |
 
-相机移到车前往回拍，实拍右侧的红白路肩出现在画面左边。对照路肩和围栏，先弄清行驶方向。
+The virtual camera faces the approaching Supra. The right-hand kerb in the onboard image now appears on the left.
 
-### T5–6 · 上坡直道 · 43.292 s
+### T5–6 · Uphill straight · 43.292 s
 
-**车侧并行** · 48 mm · F1040
+**Side tracking** · 48 mm · F1040
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Laguna Seca T5–6 · 上坡直道 · 实拍前摄](../web/stills/ls-1040-real.webp)](../web/stills/ls-1040-real.webp) | [![Laguna Seca T5–6 · 上坡直道 · 白模预演 · 车侧并行](../web/stills/ls-1040-rig-clay.webp)](../web/stills/ls-1040-rig-clay.webp) | [![Laguna Seca T5–6 · 上坡直道 · 最终渲染 · 车侧并行](../web/stills/ls-1040-rig-render.webp)](../web/stills/ls-1040-rig-render.webp) |
+| [![Laguna Seca T5–6 · Uphill straight · Recorded onboard](../web/stills/ls-1040-real.webp)](../web/stills/ls-1040-real.webp) | [![Laguna Seca T5–6 · Uphill straight · Clay · Side tracking](../web/stills/ls-1040-rig-clay.webp)](../web/stills/ls-1040-rig-clay.webp) | [![Laguna Seca T5–6 · Uphill straight · Final render · Side tracking](../web/stills/ls-1040-rig-render.webp)](../web/stills/ls-1040-rig-render.webp) |
 
-相机与车并行，轮心和侧裙在白模里很清楚。成片里车门上的号码依旧清晰，后方的护栏已经拉成了线。
+Check the wheel centers and side skirt in the clay pass. In the final pass the door number stays sharp as the barrier streaks past.
 
-**前摄** · 20.1 mm · F1040
+**Onboard** · 20.1 mm · F1040
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Laguna Seca T5–6 · 上坡直道 · 实拍前摄](../web/stills/ls-1040-real.webp)](../web/stills/ls-1040-real.webp) | [![Laguna Seca T5–6 · 上坡直道 · 白模预演 · 前摄](../web/stills/ls-1040-front-clay.webp)](../web/stills/ls-1040-front-clay.webp) | [![Laguna Seca T5–6 · 上坡直道 · 最终渲染 · 前摄](../web/stills/ls-1040-front-render.webp)](../web/stills/ls-1040-front-render.webp) |
+| [![Laguna Seca T5–6 · Uphill straight · Recorded onboard](../web/stills/ls-1040-real.webp)](../web/stills/ls-1040-real.webp) | [![Laguna Seca T5–6 · Uphill straight · Clay · Onboard](../web/stills/ls-1040-front-clay.webp)](../web/stills/ls-1040-front-clay.webp) | [![Laguna Seca T5–6 · Uphill straight · Final render · Onboard](../web/stills/ls-1040-front-render.webp)](../web/stills/ls-1040-front-render.webp) |
 
-从坡底看向桥洞。近处红白路肩的位置仍有差异，可以用它检查前摄标定和横向位置。
+Look up the hill toward the bridge. The near kerb still differs in position, a useful clue for checking calibration and lateral placement.
 
-### B4 · VP 桥 · 44.708 s
+### B4 · VP Bridge · 44.708 s
 
-**前摄** · 20.1 mm · F1074
+**Onboard** · 20.1 mm · F1074
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Laguna Seca B4 · VP 桥 · 实拍前摄](../web/stills/ls-1074-real.webp)](../web/stills/ls-1074-real.webp) | [![Laguna Seca B4 · VP 桥 · 白模预演 · 前摄](../web/stills/ls-1074-front-clay.webp)](../web/stills/ls-1074-front-clay.webp) | [![Laguna Seca B4 · VP 桥 · 最终渲染 · 前摄](../web/stills/ls-1074-front-render.webp)](../web/stills/ls-1074-front-render.webp) |
+| [![Laguna Seca B4 · VP Bridge · Recorded onboard](../web/stills/ls-1074-real.webp)](../web/stills/ls-1074-real.webp) | [![Laguna Seca B4 · VP Bridge · Clay · Onboard](../web/stills/ls-1074-front-clay.webp)](../web/stills/ls-1074-front-clay.webp) | [![Laguna Seca B4 · VP Bridge · Final render · Onboard](../web/stills/ls-1074-front-render.webp)](../web/stills/ls-1074-front-render.webp) |
 
-先看桥面在画面中的高度，再沿右边的红白路肩往远处看。白模省去了广告牌，桥洞和路缘更容易辨认。
+Compare the height of the bridge with the line of the kerb on the right. The clay pass leaves the signage off so the opening is easier to read.
 
-**车尾追拍** · 26 mm · F1074
+**Rear chase** · 26 mm · F1074
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Laguna Seca B4 · VP 桥 · 实拍前摄](../web/stills/ls-1074-real.webp)](../web/stills/ls-1074-real.webp) | [![Laguna Seca B4 · VP 桥 · 白模预演 · 车尾追拍](../web/stills/ls-1074-rig-clay.webp)](../web/stills/ls-1074-rig-clay.webp) | [![Laguna Seca B4 · VP 桥 · 最终渲染 · 车尾追拍](../web/stills/ls-1074-rig-render.webp)](../web/stills/ls-1074-rig-render.webp) |
+| [![Laguna Seca B4 · VP Bridge · Recorded onboard](../web/stills/ls-1074-real.webp)](../web/stills/ls-1074-real.webp) | [![Laguna Seca B4 · VP Bridge · Clay · Rear chase](../web/stills/ls-1074-rig-clay.webp)](../web/stills/ls-1074-rig-clay.webp) | [![Laguna Seca B4 · VP Bridge · Final render · Rear chase](../web/stills/ls-1074-rig-render.webp)](../web/stills/ls-1074-rig-render.webp) |
 
-机位退到车尾，桥就在车顶上方。用右侧路肩作参照，可以看出右轮和赛道边线之间还留了多少距离。
+Move behind the car and the same right-hand kerb shows the gap between the tires and the edge of the track.
 
-### T6 · 左轮压肩 · 48.375 s
+### T6 · Inside kerb · 48.375 s
 
-**左前低机位** · 37 mm · F1162
+**Low front left** · 37 mm · F1162
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Laguna Seca T6 · 左轮压肩 · 实拍前摄](../web/stills/ls-1162-real.webp)](../web/stills/ls-1162-real.webp) | [![Laguna Seca T6 · 左轮压肩 · 白模预演 · 左前低机位](../web/stills/ls-1162-rig-clay.webp)](../web/stills/ls-1162-rig-clay.webp) | [![Laguna Seca T6 · 左轮压肩 · 最终渲染 · 左前低机位](../web/stills/ls-1162-rig-render.webp)](../web/stills/ls-1162-rig-render.webp) |
+| [![Laguna Seca T6 · Inside kerb · Recorded onboard](../web/stills/ls-1162-real.webp)](../web/stills/ls-1162-real.webp) | [![Laguna Seca T6 · Inside kerb · Clay · Low front left](../web/stills/ls-1162-rig-clay.webp)](../web/stills/ls-1162-rig-clay.webp) | [![Laguna Seca T6 · Inside kerb · Final render · Low front left](../web/stills/ls-1162-rig-render.webp)](../web/stills/ls-1162-rig-render.webp) |
 
-前摄里，路肩已经钻进了引擎盖下方。把相机移到左前轮外侧，就能看见轮胎、红白路肩和黄色凸台的相对位置。
+The kerb has disappeared below the hood. Moving the camera outside reveals the tire, the painted kerb and the raised yellow strip.
 
-**前摄** · 20.1 mm · F1162
+**Onboard** · 20.1 mm · F1162
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Laguna Seca T6 · 左轮压肩 · 实拍前摄](../web/stills/ls-1162-real.webp)](../web/stills/ls-1162-real.webp) | [![Laguna Seca T6 · 左轮压肩 · 白模预演 · 前摄](../web/stills/ls-1162-front-clay.webp)](../web/stills/ls-1162-front-clay.webp) | [![Laguna Seca T6 · 左轮压肩 · 最终渲染 · 前摄](../web/stills/ls-1162-front-render.webp)](../web/stills/ls-1162-front-render.webp) |
+| [![Laguna Seca T6 · Inside kerb · Recorded onboard](../web/stills/ls-1162-real.webp)](../web/stills/ls-1162-real.webp) | [![Laguna Seca T6 · Inside kerb · Clay · Onboard](../web/stills/ls-1162-front-clay.webp)](../web/stills/ls-1162-front-clay.webp) | [![Laguna Seca T6 · Inside kerb · Final render · Onboard](../web/stills/ls-1162-front-render.webp)](../web/stills/ls-1162-front-render.webp) |
 
-沿左侧白线看它消失在机盖下的位置。弯道向上爬，远处护墙在画面里向右下方倾斜。
+Follow the white line until it disappears under the hood. The outside wall slopes down to the right as the road climbs.
 
-### T6 · 沿坡拉升 · 50.167 s
+### T6 · Uphill exit · 50.167 s
 
-**斜上方跟拍** · 44 mm · F1205
+**Rising chase** · 44 mm · F1205
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Laguna Seca T6 · 沿坡拉升 · 实拍前摄](../web/stills/ls-1205-real.webp)](../web/stills/ls-1205-real.webp) | [![Laguna Seca T6 · 沿坡拉升 · 白模预演 · 斜上方跟拍](../web/stills/ls-1205-rig-clay.webp)](../web/stills/ls-1205-rig-clay.webp) | [![Laguna Seca T6 · 沿坡拉升 · 最终渲染 · 斜上方跟拍](../web/stills/ls-1205-rig-render.webp)](../web/stills/ls-1205-rig-render.webp) |
+| [![Laguna Seca T6 · Uphill exit · Recorded onboard](../web/stills/ls-1205-real.webp)](../web/stills/ls-1205-real.webp) | [![Laguna Seca T6 · Uphill exit · Clay · Rising chase](../web/stills/ls-1205-rig-clay.webp)](../web/stills/ls-1205-rig-clay.webp) | [![Laguna Seca T6 · Uphill exit · Final render · Rising chase](../web/stills/ls-1205-rig-render.webp)](../web/stills/ls-1205-rig-render.webp) |
 
-车辆从左侧弯心跑向右侧出口。把相机抬高，观察轮胎轨迹和右侧绿色缓冲带之间的距离。
+As the car tracks out to the right, the higher view reveals the distance to the green strip.
 
-### T8 · Corkscrew 螺旋弯 · 61.125 s
+### T8 · The Corkscrew · 61.125 s
 
-**垂直俯拍** · 31 mm · F1468
+**Overhead** · 31 mm · F1468
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Laguna Seca T8 · Corkscrew 螺旋弯 · 实拍前摄](../web/stills/ls-1468-real.webp)](../web/stills/ls-1468-real.webp) | [![Laguna Seca T8 · Corkscrew 螺旋弯 · 白模预演 · 垂直俯拍](../web/stills/ls-1468-rig-clay.webp)](../web/stills/ls-1468-rig-clay.webp) | [![Laguna Seca T8 · Corkscrew 螺旋弯 · 最终渲染 · 垂直俯拍](../web/stills/ls-1468-rig-render.webp)](../web/stills/ls-1468-rig-render.webp) |
+| [![Laguna Seca T8 · The Corkscrew · Recorded onboard](../web/stills/ls-1468-real.webp)](../web/stills/ls-1468-real.webp) | [![Laguna Seca T8 · The Corkscrew · Clay · Overhead](../web/stills/ls-1468-rig-clay.webp)](../web/stills/ls-1468-rig-clay.webp) | [![Laguna Seca T8 · The Corkscrew · Final render · Overhead](../web/stills/ls-1468-rig-render.webp)](../web/stills/ls-1468-rig-render.webp) |
 
-前摄越过坡顶时，下一段路被坡度挡住了。垂直俯拍把两个弯心放进同一张图里，能看清左转接右转的路线。
+The crest hides the next section from the driver. The overhead view puts both apexes in one frame.
 
-### T8A · 螺旋弯落坡 · 63.208 s
+### T8A · Corkscrew descent · 63.208 s
 
-**贴地追车** · 49 mm · F1518
+**Low chase** · 49 mm · F1518
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Laguna Seca T8A · 螺旋弯落坡 · 实拍前摄](../web/stills/ls-1518-real.webp)](../web/stills/ls-1518-real.webp) | [![Laguna Seca T8A · 螺旋弯落坡 · 白模预演 · 贴地追车](../web/stills/ls-1518-rig-clay.webp)](../web/stills/ls-1518-rig-clay.webp) | [![Laguna Seca T8A · 螺旋弯落坡 · 最终渲染 · 贴地追车](../web/stills/ls-1518-rig-render.webp)](../web/stills/ls-1518-rig-render.webp) |
+| [![Laguna Seca T8A · Corkscrew descent · Recorded onboard](../web/stills/ls-1518-real.webp)](../web/stills/ls-1518-real.webp) | [![Laguna Seca T8A · Corkscrew descent · Clay · Low chase](../web/stills/ls-1518-rig-clay.webp)](../web/stills/ls-1518-rig-clay.webp) | [![Laguna Seca T8A · Corkscrew descent · Final render · Low chase](../web/stills/ls-1518-rig-render.webp)](../web/stills/ls-1518-rig-render.webp) |
 
-对照尾翼上缘、轮胎和远处护墙。贴近路面的相机保留了路面横坡和车身姿态在画面中的夹角。
+Compare the rear wing to the road and the distant barrier. A low camera preserves the apparent angle between the body and the banked surface.
 
-### T10 · 右弯切入 · 75.792 s
+### T10 · Right-hand apex · 75.792 s
 
-**右前低机位** · 35 mm · F1820
+**Low front right** · 35 mm · F1820
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Laguna Seca T10 · 右弯切入 · 实拍前摄](../web/stills/ls-1820-real.webp)](../web/stills/ls-1820-real.webp) | [![Laguna Seca T10 · 右弯切入 · 白模预演 · 右前低机位](../web/stills/ls-1820-rig-clay.webp)](../web/stills/ls-1820-rig-clay.webp) | [![Laguna Seca T10 · 右弯切入 · 最终渲染 · 右前低机位](../web/stills/ls-1820-rig-render.webp)](../web/stills/ls-1820-rig-render.webp) |
+| [![Laguna Seca T10 · Right-hand apex · Recorded onboard](../web/stills/ls-1820-real.webp)](../web/stills/ls-1820-real.webp) | [![Laguna Seca T10 · Right-hand apex · Clay · Low front right](../web/stills/ls-1820-rig-clay.webp)](../web/stills/ls-1820-rig-clay.webp) | [![Laguna Seca T10 · Right-hand apex · Final render · Low front right](../web/stills/ls-1820-rig-render.webp)](../web/stills/ls-1820-rig-render.webp) |
 
-近看右前轮经过红白路肩的位置。白模把几个颜色分区保留下来，渲染补上了树影、轮胎阴影和漆面反射。
+Look at the front tire passing over the kerb. The clay pass keeps the color bands, and the final pass adds shadows and reflections.
 
 ## Sonoma
 
-### T1 · 上坡过桥 · 04.292 s
+### T1 · Uphill bridge · 04.292 s
 
-**前摄** · 20 mm · F0104
+**Onboard** · 20 mm · F0104
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Sonoma T1 · 上坡过桥 · 实拍前摄](../web/stills/so-0104-real.webp)](../web/stills/so-0104-real.webp) | [![Sonoma T1 · 上坡过桥 · 白模预演 · 前摄](../web/stills/so-0104-front-clay.webp)](../web/stills/so-0104-front-clay.webp) | [![Sonoma T1 · 上坡过桥 · 最终渲染 · 前摄](../web/stills/so-0104-front-render.webp)](../web/stills/so-0104-front-render.webp) |
+| [![Sonoma T1 · Uphill bridge · Recorded onboard](../web/stills/so-0104-real.webp)](../web/stills/so-0104-real.webp) | [![Sonoma T1 · Uphill bridge · Clay · Onboard](../web/stills/so-0104-front-clay.webp)](../web/stills/so-0104-front-clay.webp) | [![Sonoma T1 · Uphill bridge · Final render · Onboard](../web/stills/so-0104-front-render.webp)](../web/stills/so-0104-front-render.webp) |
 
-从左侧白墙延伸到天桥下方，核对桥墩的位置和道路上升的角度。再看右边草坡遮住了多少桥面。
+Follow the white wall to the foot of the bridge. Compare the uphill grade and how much of the bridge the grass bank hides.
 
-### T4 · 下坡右弯 · 25.708 s
+### T4 · Downhill right · 25.708 s
 
-**高位摇摄** · 64 mm · F0618
+**Elevated pan** · 64 mm · F0618
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Sonoma T4 · 下坡右弯 · 实拍前摄](../web/stills/so-0618-real.webp)](../web/stills/so-0618-real.webp) | [![Sonoma T4 · 下坡右弯 · 白模预演 · 高位摇摄](../web/stills/so-0618-rig-clay.webp)](../web/stills/so-0618-rig-clay.webp) | [![Sonoma T4 · 下坡右弯 · 最终渲染 · 高位摇摄](../web/stills/so-0618-rig-render.webp)](../web/stills/so-0618-rig-render.webp) |
+| [![Sonoma T4 · Downhill right · Recorded onboard](../web/stills/so-0618-real.webp)](../web/stills/so-0618-real.webp) | [![Sonoma T4 · Downhill right · Clay · Elevated pan](../web/stills/so-0618-rig-clay.webp)](../web/stills/so-0618-rig-clay.webp) | [![Sonoma T4 · Downhill right · Final render · Elevated pan](../web/stills/so-0618-rig-render.webp)](../web/stills/so-0618-rig-render.webp) |
 
-实拍前方的蓝车没有进入这一圈的重建。右侧路肩是共同参照，侧面可以看到 159 号车与弯心的距离。
+The blue car ahead was outside the scope of this reconstruction. Use the inside kerb to locate car 159 at the apex.
 
-### T6 · Carousel 入弯 · 39.125 s
+### T6 · Carousel entry · 39.125 s
 
-**前摄** · 20 mm · F0940
+**Onboard** · 20 mm · F0940
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Sonoma T6 · Carousel 入弯 · 实拍前摄](../web/stills/so-0940-real.webp)](../web/stills/so-0940-real.webp) | [![Sonoma T6 · Carousel 入弯 · 白模预演 · 前摄](../web/stills/so-0940-front-clay.webp)](../web/stills/so-0940-front-clay.webp) | [![Sonoma T6 · Carousel 入弯 · 最终渲染 · 前摄](../web/stills/so-0940-front-render.webp)](../web/stills/so-0940-front-render.webp) |
+| [![Sonoma T6 · Carousel entry · Recorded onboard](../web/stills/so-0940-real.webp)](../web/stills/so-0940-real.webp) | [![Sonoma T6 · Carousel entry · Clay · Onboard](../web/stills/so-0940-front-clay.webp)](../web/stills/so-0940-front-clay.webp) | [![Sonoma T6 · Carousel entry · Final render · Onboard](../web/stills/so-0940-front-render.webp)](../web/stills/so-0940-front-render.webp) |
 
-左边山坡、右边计时塔和远处看台分处不同距离。对照它们在三张图里的位置，可以分别看近景和远景的偏差。
+The bank, tower and grandstand are at different depths. Compare their positions to spot near and far alignment differences.
 
-**弯外横移** · 63 mm · F0940
+**Outside tracking** · 63 mm · F0940
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Sonoma T6 · Carousel 入弯 · 实拍前摄](../web/stills/so-0940-real.webp)](../web/stills/so-0940-real.webp) | [![Sonoma T6 · Carousel 入弯 · 白模预演 · 弯外横移](../web/stills/so-0940-rig-clay.webp)](../web/stills/so-0940-rig-clay.webp) | [![Sonoma T6 · Carousel 入弯 · 最终渲染 · 弯外横移](../web/stills/so-0940-rig-render.webp)](../web/stills/so-0940-rig-render.webp) |
+| [![Sonoma T6 · Carousel entry · Recorded onboard](../web/stills/so-0940-real.webp)](../web/stills/so-0940-real.webp) | [![Sonoma T6 · Carousel entry · Clay · Outside tracking](../web/stills/so-0940-rig-clay.webp)](../web/stills/so-0940-rig-clay.webp) | [![Sonoma T6 · Carousel entry · Final render · Outside tracking](../web/stills/so-0940-rig-render.webp)](../web/stills/so-0940-rig-render.webp) |
 
-从弯外看向车侧，白模的轮拱和轮胎之间留有空隙。渲染补上玻璃反光和侧面的涂装。
+Look at the clearance above the tires in the clay pass, then the window reflections and livery in the final pass.
 
-### T6 · Carousel 弯心 · 41.000 s
+### T6 · Carousel apex · 41.000 s
 
-**前摄** · 20 mm · F0985
+**Onboard** · 20 mm · F0985
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Sonoma T6 · Carousel 弯心 · 实拍前摄](../web/stills/so-0985-real.webp)](../web/stills/so-0985-real.webp) | [![Sonoma T6 · Carousel 弯心 · 白模预演 · 前摄](../web/stills/so-0985-front-clay.webp)](../web/stills/so-0985-front-clay.webp) | [![Sonoma T6 · Carousel 弯心 · 最终渲染 · 前摄](../web/stills/so-0985-front-render.webp)](../web/stills/so-0985-front-render.webp) |
+| [![Sonoma T6 · Carousel apex · Recorded onboard](../web/stills/so-0985-real.webp)](../web/stills/so-0985-real.webp) | [![Sonoma T6 · Carousel apex · Clay · Onboard](../web/stills/so-0985-front-clay.webp)](../web/stills/so-0985-front-clay.webp) | [![Sonoma T6 · Carousel apex · Final render · Onboard](../web/stills/so-0985-front-render.webp)](../web/stills/so-0985-front-render.webp) |
 
-沿内侧红白路肩看弧线，再看外侧白墙从哪里开始露出。实拍与模拟的天气不同，几何位置比明暗更适合做参照。
+Compare the inside kerb and the start of the outside wall. Conditions differ between the two views, so geometry is a better reference than brightness.
 
-**高位俯跟** · 37 mm · F0985
+**High chase** · 37 mm · F0985
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Sonoma T6 · Carousel 弯心 · 实拍前摄](../web/stills/so-0985-real.webp)](../web/stills/so-0985-real.webp) | [![Sonoma T6 · Carousel 弯心 · 白模预演 · 高位俯跟](../web/stills/so-0985-rig-clay.webp)](../web/stills/so-0985-rig-clay.webp) | [![Sonoma T6 · Carousel 弯心 · 最终渲染 · 高位俯跟](../web/stills/so-0985-rig-render.webp)](../web/stills/so-0985-rig-render.webp) |
+| [![Sonoma T6 · Carousel apex · Recorded onboard](../web/stills/so-0985-real.webp)](../web/stills/so-0985-real.webp) | [![Sonoma T6 · Carousel apex · Clay · High chase](../web/stills/so-0985-rig-clay.webp)](../web/stills/so-0985-rig-clay.webp) | [![Sonoma T6 · Carousel apex · Final render · High chase](../web/stills/so-0985-rig-render.webp)](../web/stills/so-0985-rig-render.webp) |
 
-从车顶上方往下看，车身和左侧路肩之间的空隙一目了然。白模去掉了车漆和投影，方便先核对横向位置。
+From above, look at the gap between the body and the left kerb. The clay pass makes the edge easy to read without reflections or shadows.
 
-### T6 · Carousel 出弯 · 42.417 s
+### T6 · Carousel exit · 42.417 s
 
-**低位追车** · 49 mm · F1019
+**Low chase** · 49 mm · F1019
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Sonoma T6 · Carousel 出弯 · 实拍前摄](../web/stills/so-1019-real.webp)](../web/stills/so-1019-real.webp) | [![Sonoma T6 · Carousel 出弯 · 白模预演 · 低位追车](../web/stills/so-1019-rig-clay.webp)](../web/stills/so-1019-rig-clay.webp) | [![Sonoma T6 · Carousel 出弯 · 最终渲染 · 低位追车](../web/stills/so-1019-rig-render.webp)](../web/stills/so-1019-rig-render.webp) |
+| [![Sonoma T6 · Carousel exit · Recorded onboard](../web/stills/so-1019-real.webp)](../web/stills/so-1019-real.webp) | [![Sonoma T6 · Carousel exit · Clay · Low chase](../web/stills/so-1019-rig-clay.webp)](../web/stills/so-1019-rig-clay.webp) | [![Sonoma T6 · Carousel exit · Final render · Low chase](../web/stills/so-1019-rig-render.webp)](../web/stills/so-1019-rig-render.webp) |
 
-镜头沿行驶路线跟随，车身转动时相机不跟着一起转。对照尾翼和路缘能看清车头朝向，单帧无法确定侧滑角。
+The camera follows the path without inheriting every change in body yaw. The wing and road edge give a visual reference. A single frame cannot establish a slip angle.
 
-**前摄** · 20 mm · F1019
+**Onboard** · 20 mm · F1019
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Sonoma T6 · Carousel 出弯 · 实拍前摄](../web/stills/so-1019-real.webp)](../web/stills/so-1019-real.webp) | [![Sonoma T6 · Carousel 出弯 · 白模预演 · 前摄](../web/stills/so-1019-front-clay.webp)](../web/stills/so-1019-front-clay.webp) | [![Sonoma T6 · Carousel 出弯 · 最终渲染 · 前摄](../web/stills/so-1019-front-render.webp)](../web/stills/so-1019-front-render.webp) |
+| [![Sonoma T6 · Carousel exit · Recorded onboard](../web/stills/so-1019-real.webp)](../web/stills/so-1019-real.webp) | [![Sonoma T6 · Carousel exit · Clay · Onboard](../web/stills/so-1019-front-clay.webp)](../web/stills/so-1019-front-clay.webp) | [![Sonoma T6 · Carousel exit · Final render · Onboard](../web/stills/so-1019-front-render.webp)](../web/stills/so-1019-front-render.webp) |
 
-左边的草坡遮住了弯道出口。观察树丛、黑色防护墙和左侧白线在画面中的交点。
+The bank hides the exit. Compare where the bushes, the dark barrier and the left edge line meet.
 
-### T7 · 绕过中心岛 · 56.583 s
+### T7 · Island hairpin · 56.583 s
 
-**垂直俯拍** · 25 mm · F1359
+**Overhead** · 25 mm · F1359
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Sonoma T7 · 绕过中心岛 · 实拍前摄](../web/stills/so-1359-real.webp)](../web/stills/so-1359-real.webp) | [![Sonoma T7 · 绕过中心岛 · 白模预演 · 垂直俯拍](../web/stills/so-1359-rig-clay.webp)](../web/stills/so-1359-rig-clay.webp) | [![Sonoma T7 · 绕过中心岛 · 最终渲染 · 垂直俯拍](../web/stills/so-1359-rig-render.webp)](../web/stills/so-1359-rig-render.webp) |
+| [![Sonoma T7 · Island hairpin · Recorded onboard](../web/stills/so-1359-real.webp)](../web/stills/so-1359-real.webp) | [![Sonoma T7 · Island hairpin · Clay · Overhead](../web/stills/so-1359-rig-clay.webp)](../web/stills/so-1359-rig-clay.webp) | [![Sonoma T7 · Island hairpin · Final render · Overhead](../web/stills/so-1359-rig-render.webp)](../web/stills/so-1359-rig-render.webp) |
 
-前摄里，右侧中心岛只露出岛头和锥桶。俯拍能看到路肩沿岛头弯过去的形状和车的切入角度。
+Only the tip of the island and a few cones appear in the onboard view. The overhead camera reveals the curve of the kerb and the approach angle.
 
-### T10 · 长焦看弯心 · 78.000 s
+### T10 · Long-lens pan · 78.000 s
 
-**远侧长焦** · 97 mm · F1873
+**Long-lens pan** · 97 mm · F1873
 
-| 实拍前摄 | 白模预演 | 最终渲染 |
+| Recorded onboard | Clay | Final render |
 | :--- | :--- | :--- |
-| [![Sonoma T10 · 长焦看弯心 · 实拍前摄](../web/stills/so-1873-real.webp)](../web/stills/so-1873-real.webp) | [![Sonoma T10 · 长焦看弯心 · 白模预演 · 远侧长焦](../web/stills/so-1873-rig-clay.webp)](../web/stills/so-1873-rig-clay.webp) | [![Sonoma T10 · 长焦看弯心 · 最终渲染 · 远侧长焦](../web/stills/so-1873-rig-render.webp)](../web/stills/so-1873-rig-render.webp) |
+| [![Sonoma T10 · Long-lens pan · Recorded onboard](../web/stills/so-1873-real.webp)](../web/stills/so-1873-real.webp) | [![Sonoma T10 · Long-lens pan · Clay · Long-lens pan](../web/stills/so-1873-rig-clay.webp)](../web/stills/so-1873-rig-clay.webp) | [![Sonoma T10 · Long-lens pan · Final render · Long-lens pan](../web/stills/so-1873-rig-render.webp)](../web/stills/so-1873-rig-render.webp) |
 
-前摄里右边的红白路肩变成了侧拍里的横向参照。长焦把画面收在车身附近，容易看清轮胎与路肩边缘的关系。
+The right kerb becomes a horizontal reference in the side view. The long lens isolates the tire against the edge of the kerb.

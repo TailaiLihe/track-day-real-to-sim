@@ -15,7 +15,7 @@
   // On a standard project Pages host, resolve the repository from its public URL.
   const owner = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
   const firstPart = location.pathname.split("/").filter(Boolean)[0];
-  const repoName = firstPart && firstPart !== "index.html" ? firstPart : location.hostname;
+  const repoName = firstPart && !/^index(?:\.zh-CN)?\.html$/i.test(firstPart) ? firstPart : location.hostname;
   if (owner && /^[\w.-]+$/i.test(repoName)) {
     const url = "https://github.com/" + owner[1] + "/" + repoName;
     const source = $("#source");
@@ -28,10 +28,10 @@
   }
 
   const views = [
-    ["sonoma-clay", "sonoma-color", "Sonoma · 159 号 GR Supra", "侧前方跟拍 159 号 GR Supra"],
-    ["hood-clay", "hood-color", "Laguna Seca · 车载前摄", "从机盖上方看坡顶的红白路肩"],
-    ["track-clay", "track-new", "Sonoma · T4 入弯", "从车手视角看入弯路面和看台"],
-    ["laguna-clay", "laguna-color", "Laguna Seca · 迎车", "向后看 159 号 GR Supra 车头"]
+    ["sonoma-clay", "sonoma-color", "Sonoma · GR Supra 159", "Front three-quarter tracking shot of GR Supra 159"],
+    ["hood-clay", "hood-color", "Laguna Seca · Onboard", "Painted kerb on the crest above the hood"],
+    ["track-clay", "track-new", "Sonoma · T4 entry", "Pavement and grandstand at turn-in from the driver’s seat"],
+    ["laguna-clay", "laguna-color", "Laguna Seca · Head-on", "Looking back at the nose of GR Supra 159"]
   ];
   let page = 0;
   const split = $("#split");
@@ -40,7 +40,7 @@
     $("#compare").style.setProperty("--split", pct + "%");
     $(".clay-tag").style.opacity = pct < 17 ? 0 : 1;
     $(".color-tag").style.opacity = pct > 83 ? 0 : 1;
-    split.setAttribute("aria-valuetext", "白模 " + pct + "%，渲染 " + (100 - pct) + "%");
+    split.setAttribute("aria-valuetext", "Clay " + pct + "%, render " + (100 - pct) + "%");
   }
   function change(step) {
     page = (page + step + views.length) % views.length;
@@ -48,8 +48,8 @@
     const base = "skills/build-blender-circuit/assets/case/";
     $("#clayImage").src = base + clay + ".webp";
     $("#colorImage").src = base + color + ".webp";
-    $("#clayImage").alt = alt + "，白模";
-    $("#colorImage").alt = alt + "，彩色渲染";
+    $("#clayImage").alt = alt + ", clay";
+    $("#colorImage").alt = alt + ", final render";
     $("#counter").textContent = pad(page + 1) + " / " + pad(views.length);
     $("#viewName").textContent = caption;
   }
@@ -63,7 +63,7 @@
     const text = document.getElementById(button.dataset.copy).textContent.trim();
     try {
       await navigator.clipboard.writeText(text);
-      message(button.dataset.copy.startsWith("p-") ? "提示词已复制，可粘贴到 Codex" : "命令已复制");
+      message(button.dataset.copy.startsWith("p-") ? "Prompt copied. Paste into Codex" : "Command copied");
     } catch {
       const dialog = $("#manual-copy");
       const area = dialog.querySelector("textarea");
@@ -89,17 +89,17 @@
   if (!data || data.length !== 288) {
     $(".instruments").hidden = true;
     $("#events").hidden = true;
-    $("#readtip").textContent = "未找到练习数据。请完整解压后再打开。";
+    $("#readtip").textContent = "Practice data missing. Extract the full archive and reopen this page.";
     return;
   }
   const fps = 24;
-  const labels = ["跟拍", "跟拍", "定点", "前轮", "路肩", "俯拍", "跟拍"];
+  const labels = ["Chase", "Chase", "Fixed", "Front wheel", "Kerb", "Overhead", "Chase"];
   const hints = {
-    97: "制动压力升到约 26 bar，车尾的刹车灯点亮。按播放可听到松开后消失的啸叫。",
-    157: "方向盘向右，车身仍向左转。看右前轮的朝向，再对照横摆角速度的符号。",
-    176: "轮胎越过连续凸齿。播放这一段，和 9.46 秒的单次轻响作比较。",
-    203: "从三挡升到四挡。退回一帧，对照挡位和发动机转速的变化。",
-    228: "车轮离开凸起路肩时有一声短促的低音。这里没有连续的齿纹。"
+    97: "Pressure rises to about 26 bar and the brake lights come on. Play to hear the squeal fade as the brakes release.",
+    157: "Steering points right while the body still turns left. Compare the right front wheel with the sign of the yaw rate.",
+    176: "The tires cross a row of teeth. Compare the sound with the single soft impact at 9.46 s.",
+    203: "Third to fourth. Step back one frame and compare gear and engine speed.",
+    228: "Listen for a short low thump as the wheel leaves the raised kerb. This one has no repeated teeth."
   };
   const defaultTip = $("#readtip").textContent;
   const scrub = $("#scrub");
@@ -122,10 +122,10 @@
     $("#brake").textContent = bar.toFixed(1);
     $("#wheel").textContent = wheel.toFixed(1);
     $("#yaw").textContent = yaw.toFixed(1);
-    $("#lamp").textContent = light ? "亮" : "灭";
+    $("#lamp").textContent = light ? "On" : "Off";
     $("#lamp").classList.toggle("on", Boolean(light));
     scrub.value = frame;
-    scrub.setAttribute("aria-valuetext", "第 " + frame + " 帧，" + clock + " 秒");
+    scrub.setAttribute("aria-valuetext", "Frame " + frame + ", " + clock + " seconds");
     $("#cursor").setAttribute("d", "M" + (1 + 478 * (frame - 1) / (data.length - 1)) + " 0V88");
     buttons.forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.frame) === frame)));
     const note = video.paused && hints[frame] || defaultTip;
@@ -150,7 +150,7 @@
   video.addEventListener("play", () => { cancelAnimationFrame(ticker); previous = 0; clock(); });
   video.addEventListener("pause", () => { cancelAnimationFrame(ticker); previous = 0; sync(); });
   video.addEventListener("error", () => {
-    $("#readtip").textContent = "此浏览器无法直接播放。请下载短片或改用支持 H.264 的浏览器。";
+    $("#readtip").textContent = "Playback is unavailable. Download the clip or use a browser with H.264 support.";
   });
   draw(1);
 })();

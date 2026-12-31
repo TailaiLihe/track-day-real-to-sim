@@ -1,51 +1,53 @@
-# 照片够不够近
+# Is the photo close enough?
 
-## 先在图上测量
+[Chinese edition](photo-tool.zh-CN.md)
 
-打开[离线图册](../index.html)，在第一章展开「在图上量两点」。159 侧面渲染中，两轮中心的示例选点相距约 700 px。点击「重新选点」，分别点两只轮圈中心。改选 100% 或 200% 放大复查，读数始终按原图坐标计算。轮心有透视差，这组点只演示像素跨度。
+## Measure on the image
 
-1. 选本机清晰的 JPG、PNG 或 WebP，单张最多 35 MB。可在浏览器支持时直接打开 HEIC 或 HEIF。遇到解码错误，可在本机另存同尺寸 PNG。图像只在当前页解码。核对显示的宽高与转正后的照片一致。浏览器可能对大图降采样，尺寸不一致时用原图查看器复核。不要靠插值放大补像素。
-2. 量出目标特征的两端，点「填入特征跨度」，再补成片同两点计划跨度。若有紧邻、同面、同向的尺寸参照，量它的两端，点「填入标尺跨度」，补毫米数。前后景或不同照片的标尺不可混用。
-3. 把结果填入观察表。换图会清空上张图的试算值。需要结束本机查看时按「恢复 159 示例」。若编辑照片前后有不同裁切，记录原画幅和偏移。
+Open the [offline handbook](../index.html) and expand “Measure two points” in chapter one. The example hubs on the No. 159 profile are about 700 px apart. Click “Pick again” and select both rim centers. Switch to 100% or 200% to check. Measurements always use original image coordinates. The hubs differ in perspective, so this pair demonstrates pixel span only.
 
-## 根据观察表筛选
+1. Choose a clear local JPG, PNG or WebP up to 35 MB. HEIC and HEIF work in supporting browsers. If decoding fails, save a same-size PNG locally. The current page decodes the image locally. Check displayed dimensions against the oriented original. Browsers may downsample large images. Verify mismatches in an original-size viewer. Upsampling adds no detail.
+2. Pick both ends of a feature, click “Use feature span” and enter the planned output span between the same points. For a parallel, adjacent reference in the same plane, measure its ends, click “Use ruler span” and enter millimeters. Avoid mixing depths or photos.
+3. Log results in the observation table. Loading another image resets estimates. Click “Restore No. 159” to finish local viewing. For crops record original dimensions and offsets.
 
-在技能目录运行。需要 Python 3.9 或更新版本，只读人工标注的 CSV，无需安装依赖、提供照片或联网。
+## Filter by observations
+
+Run in the skill directory with Python 3.9 or later. The tool reads only a manually annotated CSV. No extra dependencies, images or connection required.
 
 ```sh
 python3 scripts/photo_evidence.py assets/templates/observations.csv
 python3 scripts/photo_evidence.py assets/templates/observations.csv --require-scale --out review.txt
 ```
 
-第一条在终端显示报告。第二条额外提示需要标尺的拟合视角，写入新文件，已有同名文件时会停止。缺图属于正常报告，表格格式或数值有误时退出码为 2。
+The first command prints a report. The second flags fit views needing a scale and writes a fresh file. Existing filenames stop the run. Missing views are valid results. Invalid format or values return exit code 2.
 
-**先试虚构样例。** 6048 像素宽的 A1 只给了翼端 212 像素。2400 像素宽的 A2 拍得更近，两端相距 1440 像素。要在成片中呈现 640 像素宽的翼端，A2 提供 2.25 倍线性覆盖，优先用它描边。邻近的 80 mm 标尺横跨 480 像素，局部密度约 6 px/mm。A3 留作复核。B1 至 B3 虽有近照，仍需补齐同版本、两孔均清晰可见的俯视图。
+**Start with the fictional example.** A1 is 6048 pixels wide but the chord occupies only 212 pixels. A2 is 2400 pixels wide with 1440 pixels across the closer subject. For a 640-pixel output A2 gives 2.25× linear coverage. Trace A2 first. A nearby 80 mm ruler spans 480 pixels, or about 6 px/mm locally. Hold out A3. Despite B1 to B3 close-ups, a matching overhead view with both holes clearly visible is still missing.
 
-只核对尾翼时，可按 `part` 列精确筛选，先校验整表，再只显示所选特征的结果。
+For just the wing, filter by exact `part` value. The entire table is validated before displaying only selected features.
 
 ```sh
-python3 scripts/photo_evidence.py assets/templates/observations.csv --part 翼端前后缘 --part 翼座两孔 --require-scale
+python3 scripts/photo_evidence.py assets/templates/observations.csv --part wing-chord --part mount-holes --require-scale
 ```
 
-**两组示例相互独立。** [相机示例](camera-tool.md)的 1600 × 1000 标定图与 2400 × 1600 的 A2 无关。请勿直接把相机矩阵或焦距套给 A2。实际工作中用[机位表](../assets/templates/cameras.csv)关联原片编号、画幅、去畸变与裁切。
+**Two independent examples.** The [camera example](camera-tool.md) uses a 1600 × 1000 fixture unrelated to the 2400 × 1600 A2. Do not apply its camera matrix or focal length directly to A2. Use the [camera log](../assets/templates/cameras.csv) to associate source ID, frame, undistortion and crop.
 
-## 换成自己的参考
+## Supply your own references
 
-复制 [观察表](../assets/templates/observations.csv)，保留表头，替换示例行。使用 UTF-8、逗号分隔。每行对应一张原片中的一段直线，放大到 100% 核对边界。多个裁剪沿用原片编号与原始像素坐标。给斜视和正视、不同装配状态分别命名。
+Copy the [inventory](../assets/templates/observations.csv), keep its header and replace the sample rows. Use UTF-8 and comma separation. Each row describes one straight segment on one original. Check edges at 100%. Crops share the original ID and native pixel coordinates. Give distinct names to oblique and square views and different assembly states.
 
-| 列 | 填法 |
+| Column | Value |
 | --- | --- |
-| `photo` | 给原片取匿名编号。裁剪、镜像或二次压缩不会增加独立视角。 |
-| `part`、`view` | 写清两个端点和机位。同一组只比同一特征、相近透视和相同装配状态。 |
-| `role` | `fit` 拟合，`check` 独立留出，`context` 旁证。缺图时用 `need`，仅填此列、特征、机位与可选目标跨度。 |
-| `stage` | `same` 目标配置，`other` 异期或不同配置，`unknown` 未核实。 |
-| `clarity`、`visibility` | 按局部填清晰 `sharp`、偏软 `soft`、模糊 `blur`。可见度填完整 `full`、部分 `partial`、不可见 `hidden`。 |
-| `width_px`、`height_px` | 原片宽和高，用整数像素。 |
-| `span_px`、`target_px` | 原片两端直线距离，可有小数。未完整可见时留空。目标为拟定输出中同段的整数像素跨度，同组共享，未知留空。 |
-| `scale`、`ruler_px`、`ruler_mm` | 标尺与特征紧邻、同面、同向且局部透视变化可忽略时填 `local`，连同尺上两点像素距与实际毫米数。标尺不可比填 `other`，两数可一并省略。无标尺填 `none`，两数留空。 |
+| `photo` | Give the source an anonymous ID. Cropping, mirroring and recompression do not add independent views. |
+| `part`, `view` | Specify endpoints and viewpoint. Compare the same feature at similar perspectives and identical assembly states within each group. |
+| `role` | `fit` for fitting, `check` for independent validation, `context` for background. For a missing shot use `need` and enter only role, feature, view and optional target span. |
+| `stage` | `same` for target setup, `other` for another stage or configuration, `unknown` for unverified. |
+| `clarity`, `visibility` | Rate local detail as `sharp`, `soft` or `blur`. Set visibility to `full`, `partial` or `hidden`. |
+| `width_px`, `height_px` | Native width and height in whole pixels. |
+| `span_px`, `target_px` | Native endpoint distance may be fractional. Leave blank when incomplete. Target is the shared integer output span for the group. Leave blank if unknown. |
+| `scale`, `ruler_px`, `ruler_mm` | Use `local` with ruler span in pixels and mm only for adjacent, coplanar, parallel references with negligible perspective change. Use `other` for incomparable scales and optionally omit both values. For `none` leave both blank. |
 
-只有同配置、清晰、完整的拟合图进入候选。留出图单列，同一原片同时用在留出组和开发组会报错。脚本按视角名称提示缺失，无法识别改过编号的重复图。用留出图改过形状后，重新挑一张验证。
+Only sharp, complete same-state fit photos qualify. Holdouts are separate. Reusing a photo ID in validation and development causes an error. The script flags missing views by name and cannot detect duplicate images with new IDs. Pick a new holdout after using one to edit.
 
-跨度比 = 原片跨度 ÷ 目标跨度。低于 1 时优先找更近的原图，仍可用原照确定朝向。目标留空时只比较原片像素。像素充足也要核对透视、眩光、遮挡和真实焦点。局部像素密度不代表测量精度，不能外推到另一深度或由插值放大得到。
+Span ratio = native span ÷ target span. Below 1 seek a closer original. Keep the wider shot for orientation. Without a target compare only native pixels. Even dense coverage needs perspective, glare, occlusion and focus checks. Local pixel density alone cannot establish accuracy, transfer to a different depth or grow through interpolation.
 
 © 2026 Tailai Lihe · MIT

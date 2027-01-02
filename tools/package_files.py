@@ -15,6 +15,7 @@ SPECIAL = {"LICENSE", ".gitignore", ".gitattributes", ".nojekyll"}
 SAFE = re.compile(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*")
 GALLERY_STILL = re.compile(r"web/stills/(?:ls|so)-[0-9]{4}-(?:real|(?:front|rig)-(?:clay|render))\.webp")
 ALLOWED_MEDIA = {
+    "web/cyberbrain-stacked-3-black.png", "web/cyberbrain-stacked-3-white.png",
     "web/motion/vp.mp4", "web/motion/carousel.mp4",
     "web/practice.jpg", "skills/replay-track-lap/assets/practice.mp4"
 }

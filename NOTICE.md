@@ -4,6 +4,8 @@
 
 © 2026 **Tailai Lihe**. Original skill instructions, scripts, tutorial text, site, general-purpose templates and fictional exercises are released under the [MIT license](LICENSE). Retain the copyright and full permission notice in copies or substantial portions.
 
+CyberBrain supports Track Day Real to SIM. The two [official CyberBrain logos](https://pages.cyberbrain.us/design-policy#brand) in `web/` are used unchanged for sponsor credit. The project’s MIT license does not cover these marks.
+
 ## Images and sound
 
 | Section | Included here | Terms |

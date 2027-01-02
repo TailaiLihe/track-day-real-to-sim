@@ -82,6 +82,9 @@ def render(source):
                          extensions=["tables", "fenced_code"]), "html.parser")
     for a in page.select("a[href]"):
         a["href"] = href(source, a["href"])
+    # The offline reader uses a light background even when GitHub is in dark mode.
+    for variant in page.select('picture source[media="(prefers-color-scheme: dark)"]'):
+        variant.decompose()
     for img in page.select("img[src]"):
         img["src"] = href(source, img["src"])
         img["loading"] = "lazy"

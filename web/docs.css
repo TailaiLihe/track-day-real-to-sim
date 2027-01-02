@@ -65,6 +65,7 @@
 .reading .onpage {gap:5px}
 .reading article h3 {line-height:1.45}
 .reading article img {display:block}
+.reading article p[align="center"] img {margin-inline:auto}
 .reading h3:not(:first-of-type) {margin-top:38px}
 @media(max-width:600px){
   .reading .triptych table,.reading .triptych tbody,.reading .triptych tr,.reading .triptych td {display:block;width:100%}

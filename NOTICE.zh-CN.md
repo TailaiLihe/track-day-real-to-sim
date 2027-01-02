@@ -4,6 +4,8 @@
 
 © 2026 **Tailai Lihe**。原创 Skill 指令、脚本、说明文字、网站、通用模板及虚构练习按 [MIT](LICENSE) 发布。分发相关副本或实质部分时保留版权与完整许可声明。
 
+本项目由 CyberBrain 赞助。`web/` 中的黑白两版 [CyberBrain 官方标志](https://pages.cyberbrain.us/design-policy#brand) 均保留原样，用于赞助署名。项目的 MIT 许可不涵盖这两款标志。
+
 ## 图像与声音
 
 | 部分 | 本包内容 | 使用范围 |

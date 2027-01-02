@@ -1,5 +1,15 @@
 # Track Day Real to SIM
 
+<p align="center">
+  <strong>本项目由 CyberBrain 赞助</strong><br><br>
+  <a href="https://cyberbrain.us/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="web/cyberbrain-stacked-3-white.png">
+      <img src="web/cyberbrain-stacked-3-black.png" width="420" alt="CYBERBRAIN">
+    </picture>
+  </a>
+</p>
+
 用车载视频和遥测数据，在 Blender 里重建一圈驾驶。三套开源 Skill 分别处理单圈回放、车辆建模和赛道建模。完成重建后，可以从车外看压路肩，也可以把相机抬到赛道正上方，看完整的过弯路线。
 
 [English](README.md) · **简体中文** · [下载 ZIP](https://github.com/TailaiLihe/track-day-real-to-sim/archive/refs/heads/main.zip)　·　[24 组镜头图集](docs/gallery.zh-CN.md)　·　[安装到 Codex](#安装到-codex)　·　[接入自己的数据](docs/first-lap.zh-CN.md)　·　[图像署名](NOTICE.zh-CN.md)

@@ -1,5 +1,15 @@
 # Track Day Real to SIM
 
+<p align="center">
+  <strong>Supported by CyberBrain</strong><br><br>
+  <a href="https://cyberbrain.us/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="web/cyberbrain-stacked-3-white.png">
+      <img src="web/cyberbrain-stacked-3-black.png" width="420" alt="CYBERBRAIN">
+    </picture>
+  </a>
+</p>
+
 Reconstruct a track day in Blender using onboard video and telemetry. Three open-source Skills cover lap replay, vehicle modeling and circuit modeling. Once the lap is in 3D, move the camera down to a wheel or straight above a corner to see the entire line.
 
 **English** · [简体中文](README.zh-CN.md) · [Download ZIP](https://github.com/TailaiLihe/track-day-real-to-sim/archive/refs/heads/main.zip) · [All 24 camera comparisons](docs/gallery.md) · [Install](#install-the-skills) · [Your own data](docs/first-lap.md) · [Credits](NOTICE.md)
